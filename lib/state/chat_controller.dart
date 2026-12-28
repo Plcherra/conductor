@@ -1,0 +1,214 @@
+import "package:flutter_riverpod/flutter_riverpod.dart";
+
+import "../models/chat_message.dart";
+import "../models/conversation.dart";
+import "../services/assistant_service.dart";
+import "../services/history_store.dart";
+
+final assistantServiceProvider = Provider<AssistantService>(
+  (ref) => AssistantService(),
+);
+final historyStoreProvider = Provider<HistoryStore>((ref) => HistoryStore());
+
+final chatControllerProvider = NotifierProvider<ChatController, ChatState>(
+  ChatController.new,
+);
+
+class ChatState {
+  const ChatState({
+    required this.language,
+    required this.conversations,
+    required this.activeId,
+    required this.isSending,
+    required this.ready,
+    this.error,
+  });
+
+  final String language;
+  final List<Conversation> conversations;
+  final String? activeId;
+  final bool isSending;
+  final bool ready;
+  final String? error;
+
+  Conversation? get active {
+    if (activeId == null) return null;
+    for (final conversation in conversations) {
+      if (conversation.id == activeId) return conversation;
+    }
+    return null;
+  }
+
+  List<ChatMessage> get messages => active?.messages ?? const [];
+
+  List<String> get suggestions {
+    for (final message in messages.reversed) {
+      if (!message.isUser && message.suggestions.isNotEmpty) {
+        return message.suggestions;
+      }
+    }
+    return language == "es"
+        ? const [
+            "Necesito hacer una cita en la clínica.",
+            "Quiero renovar mi licencia de conducir.",
+            "Necesito ayuda con un formulario.",
+          ]
+        : const [
+            "Quero renovar minha carteira de motorista no RMV.",
+            "Preciso marcar horário no RMV.",
+            "Preciso de ajuda com um formulário.",
+          ];
+  }
+
+  ChatState copyWith({
+    String? language,
+    List<Conversation>? conversations,
+    String? activeId,
+    bool clearActive = false,
+    bool? isSending,
+    bool? ready,
+    String? error,
+    bool clearError = false,
+  }) {
+    return ChatState(
+      language: language ?? this.language,
+      conversations: conversations ?? this.conversations,
+      activeId: clearActive ? null : (activeId ?? this.activeId),
+      isSending: isSending ?? this.isSending,
+      ready: ready ?? this.ready,
+      error: clearError ? null : (error ?? this.error),
+    );
+  }
+}
+
+class ChatController extends Notifier<ChatState> {
+  @override
+  ChatState build() {
+    Future<void>.microtask(_restore);
+    return const ChatState(
+      language: "pt",
+      conversations: [],
+      activeId: null,
+      isSending: false,
+      ready: false,
+    );
+  }
+
+  Future<void> _restore() async {
+    final conversations = await ref.read(historyStoreProvider).load();
+    state = state.copyWith(
+      conversations: conversations,
+      activeId: conversations.isEmpty ? null : conversations.first.id,
+      language: conversations.isEmpty
+          ? state.language
+          : conversations.first.language,
+      ready: true,
+    );
+  }
+
+  Future<void> setLanguage(String language) async {
+    final next = language == "es" ? "es" : "pt";
+    state = state.copyWith(language: next);
+  }
+
+  Future<void> startNewChat() async {
+    state = state.copyWith(clearActive: true, clearError: true);
+  }
+
+  Future<void> openConversation(String id) async {
+    Conversation? match;
+    for (final conversation in state.conversations) {
+      if (conversation.id == id) match = conversation;
+    }
+    if (match == null) return;
+    state = state.copyWith(
+      activeId: id,
+      language: match.language,
+      clearError: true,
+    );
+  }
+
+  Future<void> send(String raw) async {
+    final text = raw.trim();
+    if (text.isEmpty || state.isSending) return;
+
+    final now = DateTime.now();
+    var conversation =
+        state.active ??
+        Conversation(
+          id: "c-${now.microsecondsSinceEpoch}",
+          title: text,
+          language: state.language,
+          updatedAt: now,
+          messages: const [],
+        );
+
+    final userMessage = ChatMessage(
+      id: "m-${now.microsecondsSinceEpoch}",
+      role: MessageRole.user,
+      text: text,
+      createdAt: now,
+      language: state.language,
+    );
+
+    conversation = conversation.copyWith(
+      title: conversation.messages.isEmpty ? text : conversation.title,
+      messages: [...conversation.messages, userMessage],
+      updatedAt: now,
+    );
+
+    state = state.copyWith(
+      conversations: _upsert(conversation),
+      activeId: conversation.id,
+      isSending: true,
+      clearError: true,
+    );
+
+    try {
+      final reply = await ref
+          .read(assistantServiceProvider)
+          .send(
+            message: text,
+            language: state.language,
+            history: conversation.messages,
+          );
+
+      final assistantMessage = ChatMessage(
+        id: "m-${DateTime.now().microsecondsSinceEpoch}",
+        role: MessageRole.assistant,
+        text: reply.reply,
+        createdAt: DateTime.now(),
+        nextSteps: reply.nextSteps,
+        englishScript: reply.englishScript,
+        suggestions: reply.suggestions,
+        intent: reply.intent,
+        language: reply.language,
+      );
+
+      conversation = conversation.copyWith(
+        language: reply.language,
+        messages: [...conversation.messages, assistantMessage],
+        updatedAt: DateTime.now(),
+      );
+
+      state = state.copyWith(
+        language: reply.language,
+        conversations: _upsert(conversation),
+        isSending: false,
+        error: reply.warning,
+      );
+      await ref.read(historyStoreProvider).save(state.conversations);
+    } catch (_) {
+      state = state.copyWith(isSending: false, error: "failed");
+    }
+  }
+
+  List<Conversation> _upsert(Conversation conversation) {
+    final next = [
+      conversation,
+      ...state.conversations.where((item) => item.id != conversation.id),
+    ];
+    next.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    return next;
+  }
+}
