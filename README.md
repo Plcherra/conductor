@@ -1,6 +1,6 @@
 # Conductor
 
-Conductor is a bilingual assistant prototype for Portuguese and Spanish speakers in the United States. People can type in Portuguese or Spanish, get calm next steps for real tasks (RMV, clinics, government offices, forms), and see the English they would use on a real call.
+Conductor is a bilingual assistant prototype for Portuguese and Spanish speakers in the United States. People create a local profile with language, dialect, and state, then use Conductor as the hub for service plugins such as RMV, DMV, MassHealth, and MyChart. People can type in Portuguese or Spanish, get calm next steps for real tasks (RMV, clinics, government offices, forms), and see the English they would use on a real call.
 
 This version is a Flutter chat app with a local mock assistant. An optional Node.js backend can sit in front of OpenAI (or a compatible API). Conductor can prepare a packet, open the official site, and help with a call for Massachusetts RMV, other state DMVs, MyChart, and MassHealth. The user logs in and submits themselves. Conductor does not take over the phone or browser, and it never asks for a password.
 

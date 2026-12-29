@@ -46,6 +46,8 @@ app.post("/api/chat", async (req, res) => {
   const message = String(req.body?.message || "").trim();
   const history = Array.isArray(req.body?.history) ? req.body.history : [];
   const preferred = req.body?.language === "es" || req.body?.language === "pt" ? req.body.language : null;
+  const profileState = typeof req.body?.profileState === "string" ? req.body.profileState.toUpperCase() : null;
+  const dialect = typeof req.body?.dialect === "string" ? req.body.dialect : null;
 
   if (!message) {
     res.status(400).json({ error: "message is required" });
@@ -57,8 +59,19 @@ app.post("/api/chat", async (req, res) => {
   }
 
   const language = detectLanguage(message, preferred || "pt");
-  const intent = detectIntent(message);
-  const state = detectStateCode(message);
+  let intent = detectIntent(message);
+  let state = detectStateCode(message);
+  const mentionsMassachusetts = /rmv|massachusetts|mass\.gov|myrmv/i.test(message);
+  if (
+    profileState &&
+    profileState !== "MA" &&
+    !mentionsMassachusetts &&
+    (intent === "rmv_renewal" || intent === "rmv_appointment")
+  ) {
+    intent = "dmv_other";
+    state = profileState;
+  }
+  if (intent === "dmv_other" && !state) state = profileState;
   const config = openaiConfig();
 
   try {
@@ -68,6 +81,8 @@ app.post("/api/chat", async (req, res) => {
         language: preferred || language,
         history,
         config,
+        dialect,
+        profileState,
       });
       res.json({ ...result, intent: result.intent || intent, state: result.state || state });
       return;

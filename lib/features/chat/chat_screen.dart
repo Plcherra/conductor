@@ -172,7 +172,13 @@ class _Header extends ConsumerWidget {
           final compact = constraints.maxWidth < 560;
           return Row(
             children: [
-              if (!wide)
+              if (Navigator.of(context).canPop())
+                IconButton(
+                  tooltip: copy.history,
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.arrow_back),
+                )
+              else if (!wide)
                 IconButton(
                   tooltip: copy.history,
                   onPressed: () => _openHistory(context, copy),

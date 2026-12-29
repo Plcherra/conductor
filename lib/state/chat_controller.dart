@@ -4,6 +4,7 @@ import "../models/chat_message.dart";
 import "../models/conversation.dart";
 import "../services/assistant_service.dart";
 import "../services/history_store.dart";
+import "profile_controller.dart";
 
 final assistantServiceProvider = Provider<AssistantService>(
   (ref) => AssistantService(),
@@ -167,12 +168,15 @@ class ChatController extends Notifier<ChatState> {
     );
 
     try {
+      final profile = ref.read(profileControllerProvider).profile;
       final reply = await ref
           .read(assistantServiceProvider)
           .send(
             message: text,
             language: state.language,
             history: conversation.messages,
+            profileState: profile.stateCode,
+            dialect: profile.dialect,
           );
 
       final assistantMessage = ChatMessage(

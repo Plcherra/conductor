@@ -25,12 +25,16 @@ class AssistantService {
     required String message,
     required String language,
     required List<ChatMessage> history,
+    String? profileState,
+    String? dialect,
   }) async {
     if (!usesRemote) {
       return _mock.respond(
         message: message,
         language: language,
         history: history,
+        profileState: profileState,
+        dialect: dialect,
       );
     }
 
@@ -42,6 +46,8 @@ class AssistantService {
             body: jsonEncode({
               "message": message,
               "language": language,
+              "profileState": profileState,
+              "dialect": dialect,
               "history": history
                   .map(
                     (item) => {
@@ -69,6 +75,8 @@ class AssistantService {
       message: message,
       language: language,
       history: history,
+      profileState: profileState,
+      dialect: dialect,
     );
     return AssistantReply(
       language: fallback.language,

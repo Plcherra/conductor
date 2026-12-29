@@ -9,7 +9,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({
+      "conductor.profile.v1": '{"displayName":"Ana","language":"pt","dialect":"pt-BR","stateCode":"MA","completed":true}',
+    });
   });
 
   test("detects Portuguese RMV renewal", () {
@@ -58,6 +60,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 80));
 
     expect(find.text("Conductor"), findsOneWidget);
+    expect(find.text("Olá, Ana"), findsOneWidget);
+    expect(find.text("RMV Massachusetts"), findsOneWidget);
+
+    await tester.tap(find.text("Falar com o Conductor"));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text("Como posso ajudar hoje?"), findsOneWidget);
 
     await tester.tap(
@@ -85,5 +93,43 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text("Preparar a renovação"), findsOneWidget);
     expect(find.textContaining("não pede senha"), findsOneWidget);
+  });
+
+  testWidgets("onboarding saves language, dialect, and state", (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ConductorApp());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+
+    expect(find.textContaining("Crie seu perfil"), findsOneWidget);
+    await tester.enterText(find.byType(TextField), "Ana");
+    await tester.tap(find.text("Continuar"));
+    await tester.pump();
+    await tester.tap(find.text("Español"));
+    await tester.pump();
+    await tester.tap(find.text("Continuar"));
+    await tester.pump();
+    expect(find.text("Español de México"), findsOneWidget);
+    await tester.tap(find.text("Continuar"));
+    await tester.pump();
+    await tester.scrollUntilVisible(
+      find.text("California (CA)"),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text("California (CA)"));
+    await tester.pump();
+    await tester.tap(find.text("Entrar a Conductor"));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+
+    expect(find.text("Hola, Ana"), findsOneWidget);
+    expect(find.text("DMV de tu estado"), findsOneWidget);
+    expect(find.text("California"), findsOneWidget);
   });
 }

@@ -1,4 +1,5 @@
 import "../features/tasks/state_dmvs.dart";
+import "../models/user_profile.dart";
 import "../models/assistant_reply.dart";
 import "../models/chat_message.dart";
 import "detect.dart";
@@ -10,16 +11,34 @@ class MockAssistant {
     required String message,
     required String language,
     List<ChatMessage> history = const [],
+    String? profileState,
+    String? dialect,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 850));
     final detected = detectLanguage(message, fallback: language);
-    final intent = detectIntent(message);
+    var intent = detectIntent(message);
+    var state = detectStateCode(message);
+    final mentionsMassachusetts = RegExp(
+      r"rmv|massachusetts|mass\.gov|myrmv",
+      caseSensitive: false,
+    ).hasMatch(message);
+    if (profileState != null &&
+        profileState != "MA" &&
+        !mentionsMassachusetts &&
+        (intent == "rmv_renewal" || intent == "rmv_appointment")) {
+      intent = "dmv_other";
+      state = profileState;
+    }
+    if (intent == "dmv_other" && state == null) {
+      state = profileState;
+    }
     return buildReply(
       message: message,
       language: detected,
       intent: intent,
       history: history,
-      state: detectStateCode(message),
+      state: state,
+      dialect: dialect,
     );
   }
 
@@ -37,6 +56,7 @@ class MockAssistant {
     required String intent,
     List<ChatMessage> history = const [],
     String? state,
+    String? dialect,
   }) {
     final lang = language == "es" ? "es" : "pt";
     final pack = _copy[lang]![intent] ?? _copy[lang]!["general_help"]!;
@@ -47,6 +67,12 @@ class MockAssistant {
     ).hasMatch(message);
 
     var reply = pack.reply;
+    if (dialect != null && dialect.isNotEmpty) {
+      final dialectLabel = ProfileCatalog.dialect(dialect).label(lang);
+      reply = lang == "es"
+          ? "$reply\n\nEstoy usando tu perfil: $dialectLabel."
+          : "$reply\n\nEstou usando o seu perfil: $dialectLabel.";
+    }
     if (intent == "dmv_other") {
       final stateName = StateDmvs.byCode(resolvedState)?.name;
       if (stateName != null) {
