@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { detectIntent, detectLanguage } from "../src/detect.js";
+import { detectIntent, detectLanguage, detectStateCode } from "../src/detect.js";
 import { buildMockReply } from "../src/replies.js";
 
 test("detects Portuguese RMV renewal", () => {
@@ -13,6 +13,13 @@ test("detects Spanish clinic appointment", () => {
   const message = "Necesito hacer una cita en la clínica.";
   assert.equal(detectLanguage(message), "es");
   assert.equal(detectIntent(message), "clinic_appointment");
+});
+
+test("detects MyChart, MassHealth, and another state's DMV", () => {
+  assert.equal(detectIntent("Preciso entrar no MyChart."), "mychart");
+  assert.equal(detectIntent("Preciso de ajuda com o MassHealth."), "masshealth");
+  assert.equal(detectIntent("Quero renovar a carteira na Califórnia."), "dmv_other");
+  assert.equal(detectStateCode("Quero renovar a carteira na Califórnia."), "CA");
 });
 
 test("mock reply includes next steps and an English script", () => {

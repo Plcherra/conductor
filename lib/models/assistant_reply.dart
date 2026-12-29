@@ -8,6 +8,7 @@ class AssistantReply {
     required this.source,
     this.englishScript,
     this.warning,
+    this.state,
   });
 
   final String language;
@@ -18,6 +19,7 @@ class AssistantReply {
   final List<String> suggestions;
   final String source;
   final String? warning;
+  final String? state;
 
   factory AssistantReply.fromJson(Map<String, dynamic> json) {
     return AssistantReply(
@@ -29,6 +31,7 @@ class AssistantReply {
       suggestions: _stringList(json["suggestions"]),
       source: (json["source"] as String?) ?? "remote",
       warning: json["warning"] as String?,
+      state: json["state"] as String?,
     );
   }
 
@@ -41,6 +44,7 @@ class AssistantReply {
     "suggestions": suggestions,
     "source": source,
     "warning": warning,
+    "state": state,
   };
 
   static List<String> _stringList(Object? value) {

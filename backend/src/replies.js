@@ -11,8 +11,59 @@ const COPY = {
       englishScript: null,
       suggestions: [
         "Quero renovar minha carteira de motorista no RMV.",
-        "Preciso marcar horário no RMV.",
-        "Preciso de ajuda com um formulário.",
+        "Preciso entrar no MyChart.",
+        "Preciso de ajuda com o MassHealth.",
+      ],
+    },
+    mychart: {
+      reply:
+        "O MyChart é o portal do seu hospital ou clínica, não um site único para todos. Use os botões abaixo para preparar o pedido, abrir o buscador oficial Find your MyChart e treinar a ligação. Você entra com o seu usuário. O Conductor não pede a senha e não envia nada por você.",
+      nextSteps: [
+        "Anote o nome do hospital ou da clínica.",
+        "Abra Find your MyChart e busque essa organização.",
+        "Entre você mesmo, ou use o código de ativação se ainda não tem conta.",
+        "Se precisar, ligue para o telefone que está no cartão ou no site da clínica.",
+      ],
+      englishScript:
+        "Hello, my name is [your name]. I need help with my MyChart account. I would like to [schedule an appointment / see my test results / send a message to my doctor]. Can you help me, or tell me the MyChart website for this clinic? Thank you.",
+      suggestions: [
+        "Não consigo entrar no MyChart.",
+        "Quero marcar consulta pelo MyChart.",
+        "Prepare a ligação em inglês.",
+      ],
+    },
+    masshealth: {
+      reply:
+        "O MassHealth é o seguro de saúde de Massachusetts. Você pode pedir, renovar ou tirar dúvidas pelo site oficial ou pelo telefone 800-841-2900, que tem intérprete.\n\nUse os botões abaixo para montar o pacote, abrir a página oficial e ligar. A conta MA Login, o envio e os documentos ficam com você.",
+      nextSteps: [
+        "Separe identidade, renda e informações da casa.",
+        "Se tiver menos de 65 anos, a via mais rápida é uma conta MA Login.",
+        "Abra a página oficial de inscrição do MassHealth.",
+        "Não digite SSN nem senha neste chat.",
+      ],
+      englishScript:
+        "Hello, my name is [your name]. I need help with MassHealth. I would like to [apply / renew my coverage / replace my card]. I live in [city], Massachusetts. I would also like a Portuguese interpreter if one is available. Thank you.",
+      suggestions: [
+        "Quero me inscrever no MassHealth.",
+        "Preciso renovar o MassHealth.",
+        "Prepare a ligação em inglês.",
+      ],
+    },
+    dmv_other: {
+      reply:
+        "Cada estado tem o próprio DMV, com regras e site diferentes do RMV de Massachusetts. Use os botões abaixo para preparar o pedido, escolher o estado e abrir o site oficial. O login e o envio ficam com você.",
+      nextSteps: [
+        "Diga o estado da sua carteira, se ainda não disse.",
+        "Confira a validade e os documentos pedidos.",
+        "Abra o site oficial desse estado.",
+        "Se precisar ligar, use o telefone que aparece no site oficial.",
+      ],
+      englishScript:
+        "Hello, my name is [your name]. I would like to renew my driver's license. Can you tell me if I can renew online, or if I need an appointment? Thank you.",
+      suggestions: [
+        "Quero renovar a carteira na Califórnia.",
+        "Preciso do DMV do Texas.",
+        "Prepare a ligação em inglês.",
       ],
     },
     rmv_renewal: {
@@ -129,8 +180,59 @@ const COPY = {
       englishScript: null,
       suggestions: [
         "Necesito hacer una cita en la clínica.",
-        "Quiero renovar mi licencia de conducir.",
-        "Necesito ayuda con un formulario.",
+        "Necesito entrar a MyChart.",
+        "Necesito ayuda con MassHealth.",
+      ],
+    },
+    mychart: {
+      reply:
+        "MyChart es el portal de tu hospital o clínica, no un solo sitio para todos. Usa los botones de abajo para preparar el pedido, abrir el buscador oficial Find your MyChart y practicar la llamada. Tú entras con tu usuario. Conductor no pide la contraseña y no envía nada por ti.",
+      nextSteps: [
+        "Anota el nombre del hospital o de la clínica.",
+        "Abre Find your MyChart y busca esa organización.",
+        "Entra tú mismo, o usa el código de activación si aún no tienes cuenta.",
+        "Si hace falta, llama al teléfono de tu tarjeta o del sitio de la clínica.",
+      ],
+      englishScript:
+        "Hello, my name is [your name]. I need help with my MyChart account. I would like to [schedule an appointment / see my test results / send a message to my doctor]. Can you help me, or tell me the MyChart website for this clinic? Thank you.",
+      suggestions: [
+        "No puedo entrar a MyChart.",
+        "Quiero pedir una cita por MyChart.",
+        "Prepara la llamada en inglés.",
+      ],
+    },
+    masshealth: {
+      reply:
+        "MassHealth es el seguro de salud de Massachusetts. Puedes pedir, renovar o hacer preguntas en el sitio oficial o al 800-841-2900, que tiene intérprete.\n\nUsa los botones de abajo para armar el paquete, abrir la página oficial y llamar. La cuenta MA Login, el envío y los documentos quedan contigo.",
+      nextSteps: [
+        "Reúne identificación, ingresos e información del hogar.",
+        "Si tienes menos de 65 años, lo más rápido es una cuenta MA Login.",
+        "Abre la página oficial de solicitud de MassHealth.",
+        "No escribas el SSN ni la contraseña en este chat.",
+      ],
+      englishScript:
+        "Hello, my name is [your name]. I need help with MassHealth. I would like to [apply / renew my coverage / replace my card]. I live in [city], Massachusetts. I would also like a Spanish interpreter if one is available. Thank you.",
+      suggestions: [
+        "Quiero inscribirme en MassHealth.",
+        "Necesito renovar MassHealth.",
+        "Prepara la llamada en inglés.",
+      ],
+    },
+    dmv_other: {
+      reply:
+        "Cada estado tiene su propio DMV, con reglas y sitio distintos del RMV de Massachusetts. Usa los botones de abajo para preparar el pedido, elegir el estado y abrir el sitio oficial. El inicio de sesión y el envío quedan contigo.",
+      nextSteps: [
+        "Di el estado de tu licencia, si aún no lo dijiste.",
+        "Revisa el vencimiento y los documentos que piden.",
+        "Abre el sitio oficial de ese estado.",
+        "Si necesitas llamar, usa el teléfono que aparece en el sitio oficial.",
+      ],
+      englishScript:
+        "Hello, my name is [your name]. I would like to renew my driver's license. Can you tell me if I can renew online, or if I need an appointment? Thank you.",
+      suggestions: [
+        "Quiero renovar la licencia en California.",
+        "Necesito el DMV de Texas.",
+        "Prepara la llamada en inglés.",
       ],
     },
     rmv_renewal: {
@@ -239,13 +341,33 @@ const COPY = {
 
 const SCRIPT_REQUEST = /(ingl[eê]s|english|liga[cç][aã]o|llamada|roteiro|guion|script|o que eu digo|qu[eé] digo)/i;
 
-export function buildMockReply({ message, language, intent, history = [] }) {
+export function buildMockReply({ message, language, intent, history = [], state = null }) {
   const lang = language === "es" ? "es" : "pt";
   const pack = COPY[lang][intent] || COPY[lang].general_help;
   const wantsScript = SCRIPT_REQUEST.test(message);
   const lastAssistant = [...history].reverse().find((item) => item.role === "assistant");
 
   let reply = pack.reply;
+  if (intent === "dmv_other" && state) {
+    const names = {
+      AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California",
+      CO: "Colorado", CT: "Connecticut", DE: "Delaware", DC: "District of Columbia",
+      FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois",
+      IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana",
+      ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota",
+      MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada",
+      NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico", NY: "New York",
+      NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon",
+      PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota",
+      TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia",
+      WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming",
+    };
+    const stateName = names[state] || state;
+    reply =
+      lang === "es"
+        ? `Vamos a resolver esto en el DMV de ${stateName}. Cada estado tiene su propio sitio y sus propias reglas.\n\n${reply}`
+        : `Vamos resolver isso no DMV de ${stateName}. Cada estado tem o próprio site e as próprias regras.\n\n${reply}`;
+  }
   if (wantsScript && pack.englishScript) {
     reply =
       lang === "es"
@@ -266,6 +388,7 @@ export function buildMockReply({ message, language, intent, history = [] }) {
     englishScript: pack.englishScript || lastAssistant?.englishScript || null,
     suggestions: pack.suggestions,
     source: "mock",
+    state,
   };
 }
 

@@ -50,13 +50,15 @@ class ChatState {
     return language == "es"
         ? const [
             "Necesito hacer una cita en la clínica.",
-            "Quiero renovar mi licencia de conducir.",
-            "Necesito ayuda con un formulario.",
+            "Necesito entrar a MyChart.",
+            "Necesito ayuda con MassHealth.",
+            "Quiero renovar la licencia en California.",
           ]
         : const [
             "Quero renovar minha carteira de motorista no RMV.",
-            "Preciso marcar horário no RMV.",
-            "Preciso de ajuda com um formulário.",
+            "Preciso entrar no MyChart.",
+            "Preciso de ajuda com o MassHealth.",
+            "Quero renovar a carteira na Califórnia.",
           ];
   }
 
@@ -183,6 +185,7 @@ class ChatController extends Notifier<ChatState> {
         suggestions: reply.suggestions,
         intent: reply.intent,
         language: reply.language,
+        state: reply.state,
       );
 
       conversation = conversation.copyWith(

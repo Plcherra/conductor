@@ -11,6 +11,7 @@ class ChatMessage {
     this.suggestions = const [],
     this.intent,
     this.language,
+    this.state,
   });
 
   final String id;
@@ -22,6 +23,7 @@ class ChatMessage {
   final List<String> suggestions;
   final String? intent;
   final String? language;
+  final String? state;
 
   bool get isUser => role == MessageRole.user;
 
@@ -35,6 +37,7 @@ class ChatMessage {
     "suggestions": suggestions,
     "intent": intent,
     "language": language,
+    "state": state,
   };
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) {
@@ -58,6 +61,7 @@ class ChatMessage {
           const [],
       intent: json["intent"] as String?,
       language: json["language"] as String?,
+      state: json["state"] as String?,
     );
   }
 }

@@ -1,7 +1,7 @@
 import cors from "cors";
 import dotenv from "dotenv";
 import express from "express";
-import { detectIntent, detectLanguage } from "./detect.js";
+import { detectIntent, detectLanguage, detectStateCode } from "./detect.js";
 import { completeWithOpenAI } from "./openai.js";
 import { buildMockReply, welcomePayload } from "./replies.js";
 
@@ -58,6 +58,7 @@ app.post("/api/chat", async (req, res) => {
 
   const language = detectLanguage(message, preferred || "pt");
   const intent = detectIntent(message);
+  const state = detectStateCode(message);
   const config = openaiConfig();
 
   try {
@@ -68,11 +69,11 @@ app.post("/api/chat", async (req, res) => {
         history,
         config,
       });
-      res.json(result);
+      res.json({ ...result, intent: result.intent || intent, state: result.state || state });
       return;
     }
 
-    res.json(buildMockReply({ message, language: preferred || language, intent, history }));
+    res.json(buildMockReply({ message, language: preferred || language, intent, history, state }));
   } catch (error) {
     console.error("chat_failed", error.message);
     const fallback = buildMockReply({
@@ -80,6 +81,7 @@ app.post("/api/chat", async (req, res) => {
       language: preferred || language,
       intent,
       history,
+      state,
     });
     res.json({
       ...fallback,

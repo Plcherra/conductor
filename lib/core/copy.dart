@@ -44,7 +44,7 @@ class UiCopy {
   static const portuguese = UiCopy(
     tagline: "Seu guia calmo para a vida nos EUA",
     emptyTitle: "Como posso ajudar hoje?",
-    emptyBody: "Fale em português ou espanhol. Eu explico os próximos passos e, se precisar, preparo o que dizer em inglês.",
+    emptyBody: "Fale em português ou espanhol. Posso ajudar com RMV, DMV de outros estados, MyChart, MassHealth e ligações em inglês.",
     composerHint: "Escreva em português ou espanhol",
     send: "Enviar",
     history: "Conversas",
@@ -66,7 +66,7 @@ class UiCopy {
   static const spanish = UiCopy(
     tagline: "Tu guía serena para la vida en EE. UU.",
     emptyTitle: "¿Cómo puedo ayudarte hoy?",
-    emptyBody: "Habla en español o portugués. Te explico los siguientes pasos y, si hace falta, preparo lo que debes decir en inglés.",
+    emptyBody: "Habla en español o portugués. Puedo ayudarte con el RMV, el DMV de otros estados, MyChart, MassHealth y llamadas en inglés.",
     composerHint: "Escribe en español o portugués",
     send: "Enviar",
     history: "Conversaciones",

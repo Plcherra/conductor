@@ -24,6 +24,16 @@ void main() {
     expect(detectIntent(message), "clinic_appointment");
   });
 
+  test("detects MyChart, MassHealth, and another state's DMV", () {
+    expect(detectIntent("Preciso entrar no MyChart."), "mychart");
+    expect(detectIntent("Preciso de ajuda com o MassHealth."), "masshealth");
+    expect(
+      detectIntent("Quero renovar a carteira na Califórnia."),
+      "dmv_other",
+    );
+    expect(detectStateCode("Quero renovar a carteira na Califórnia."), "CA");
+  });
+
   test("mock assistant returns steps and an English script", () async {
     const assistant = MockAssistant();
     final reply = await assistant.respond(

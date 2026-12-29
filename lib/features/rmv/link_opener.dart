@@ -1,7 +1,8 @@
 import "package:flutter/foundation.dart";
 import "package:url_launcher/url_launcher.dart";
 
-import "link_opener_stub.dart" if (dart.library.js_interop) "link_opener_web.dart";
+import "link_opener_stub.dart"
+    if (dart.library.js_interop) "link_opener_web.dart";
 
 class LinkOpener {
   const LinkOpener();

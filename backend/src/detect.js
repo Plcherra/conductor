@@ -89,7 +89,84 @@ export function detectLanguage(input, fallback = "pt") {
   return ranked[0][0];
 }
 
+const STATE_NAMES = [
+  ["AL", ["alabama"]],
+  ["AK", ["alaska"]],
+  ["AZ", ["arizona"]],
+  ["AR", ["arkansas"]],
+  ["CA", ["california", "califórnia"]],
+  ["CO", ["colorado"]],
+  ["CT", ["connecticut"]],
+  ["DE", ["delaware"]],
+  ["DC", ["district of columbia", "washington dc", "washington, dc"]],
+  ["FL", ["florida", "flórida"]],
+  ["GA", ["georgia", "geórgia"]],
+  ["HI", ["hawaii", "havaí"]],
+  ["ID", ["idaho"]],
+  ["IL", ["illinois"]],
+  ["IN", ["indiana"]],
+  ["IA", ["iowa"]],
+  ["KS", ["kansas"]],
+  ["KY", ["kentucky"]],
+  ["LA", ["louisiana", "luisiana"]],
+  ["ME", ["maine"]],
+  ["MD", ["maryland"]],
+  ["MA", ["massachusetts"]],
+  ["MI", ["michigan"]],
+  ["MN", ["minnesota"]],
+  ["MS", ["mississippi"]],
+  ["MO", ["missouri"]],
+  ["MT", ["montana"]],
+  ["NE", ["nebraska"]],
+  ["NV", ["nevada"]],
+  ["NH", ["new hampshire"]],
+  ["NJ", ["new jersey", "nova jersey", "nueva jersey"]],
+  ["NM", ["new mexico", "novo méxico", "nuevo méxico", "nuevo mexico"]],
+  ["NY", ["new york", "nova york", "nueva york"]],
+  ["NC", ["north carolina", "carolina do norte", "carolina del norte"]],
+  ["ND", ["north dakota", "dakota do norte", "dakota del norte"]],
+  ["OH", ["ohio"]],
+  ["OK", ["oklahoma"]],
+  ["OR", ["oregon"]],
+  ["PA", ["pennsylvania", "pensilvânia", "pensilvania"]],
+  ["RI", ["rhode island"]],
+  ["SC", ["south carolina", "carolina do sul", "carolina del sur"]],
+  ["SD", ["south dakota", "dakota do sul", "dakota del sur"]],
+  ["TN", ["tennessee"]],
+  ["TX", ["texas"]],
+  ["UT", ["utah"]],
+  ["VT", ["vermont"]],
+  ["VA", ["virginia", "virgínia"]],
+  ["WA", ["washington", "washington state", "estado de washington"]],
+  ["WV", ["west virginia", "virgínia ocidental", "virginia occidental"]],
+  ["WI", ["wisconsin"]],
+  ["WY", ["wyoming"]],
+];
+
+export function detectStateCode(input) {
+  const text = ` ${String(input || "").toLowerCase()} `;
+  let match = null;
+  let longest = 0;
+  for (const [code, names] of STATE_NAMES) {
+    for (const name of names) {
+      if (name.length >= 4 && text.includes(name) && name.length > longest) {
+        match = code;
+        longest = name.length;
+      }
+    }
+  }
+  return match;
+}
+
 const INTENT_RULES = [
+  {
+    intent: "mychart",
+    patterns: [/mychart/, /my chart/],
+  },
+  {
+    intent: "masshealth",
+    patterns: [/masshealth/, /mass health/, /mahix/],
+  },
   {
     intent: "rmv_renewal",
     patterns: [
@@ -139,7 +216,14 @@ const INTENT_RULES = [
 
 export function detectIntent(input) {
   const text = String(input || "").toLowerCase();
+  if (/mychart|my chart/.test(text)) return "mychart";
+  if (/masshealth|mass health|mahix/.test(text)) return "masshealth";
+  const state = detectStateCode(input);
+  const licenseTalk = /renov|carteira|licen[cç]ia|driver.?s? license|motorista|conducir|dmv|rmv/.test(text);
+  if (state && state !== "MA" && licenseTalk) return "dmv_other";
+  if (/\bdmv\b/.test(text) && !/rmv|massachusetts|mass\.gov/.test(text)) return "dmv_other";
   for (const rule of INTENT_RULES) {
+    if (rule.intent === "mychart" || rule.intent === "masshealth") continue;
     if (rule.patterns.some((pattern) => pattern.test(text))) {
       return rule.intent;
     }

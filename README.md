@@ -2,7 +2,7 @@
 
 Conductor is a bilingual assistant prototype for Portuguese and Spanish speakers in the United States. People can type in Portuguese or Spanish, get calm next steps for real tasks (RMV, clinics, government offices, forms), and see the English they would use on a real call.
 
-This version is a Flutter chat app with a local mock assistant. An optional Node.js backend can sit in front of OpenAI (or a compatible API). For RMV renewals, Conductor can prepare a form packet, open the official myRMV site, and start a real call from the user's phone. The user logs in and submits the form themselves. Conductor does not take over the phone or browser, and it never asks for a MyMassGov password.
+This version is a Flutter chat app with a local mock assistant. An optional Node.js backend can sit in front of OpenAI (or a compatible API). Conductor can prepare a packet, open the official site, and help with a call for Massachusetts RMV, other state DMVs, MyChart, and MassHealth. The user logs in and submits themselves. Conductor does not take over the phone or browser, and it never asks for a password.
 
 ## Run the Flutter app
 
@@ -22,7 +22,8 @@ The app starts in **local assistant** mode, so you can try it immediately with n
 3. Conductor replies in Portuguese with next steps and an English call script.
 4. Use **Preparar renovação** to build a packet, then open the official myRMV site and submit it yourself.
 5. Use **Ligar para o RMV** to practice the call and dial the official Contact Center from your phone.
-6. Switch to **ES** and try **Necesito hacer una cita en la clínica.**
+6. Try **Preciso entrar no MyChart.**, **Preciso de ajuda com o MassHealth.**, or **Quero renovar a carteira na Califórnia.**
+7. Switch to **ES** and try **Necesito hacer una cita en la clínica.**
 
 You can also type freely, for example `Preciso marcar horário no RMV.`
 
@@ -71,9 +72,18 @@ lib/
   services/       assistant client, mock engine, history, voice stubs
   state/          Riverpod chat controller
   features/chat/  assistant-style chat UI and animations
-  features/rmv/   form packet, official myRMV handoff, call practice and dialer
+  features/rmv/   Massachusetts RMV packet, official myRMV handoff, call practice
+  features/tasks/ MyChart, MassHealth, and other-state DMV flows
 backend/          Express API with mock + OpenAI modes
 ```
+
+## Official sites and calls
+
+The same pattern applies to MyChart, MassHealth, and other state DMVs: prepare a short packet, open the official site, and keep login and submission with the user.
+
+- MyChart: [Find your MyChart](https://www.mychart.org/l/en-us/login/). Each hospital has its own portal and phone number.
+- MassHealth: [official apply page](https://www.mass.gov/how-to/apply-for-masshealth-the-health-safety-net-or-the-childrens-medical-security-plan) and customer service at 800-841-2900.
+- Other states: pick the state and open that state's official motor-vehicle site. The USAGov directory is [usa.gov/state-motor-vehicle-services](https://www.usa.gov/state-motor-vehicle-services).
 
 ## RMV forms and calls
 

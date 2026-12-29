@@ -1,3 +1,5 @@
+import "../features/tasks/state_dmvs.dart";
+
 const _portugueseMarkers = [
   "preciso",
   "quero",
@@ -65,8 +67,27 @@ String detectLanguage(String input, {String fallback = "pt"}) {
   return fallback;
 }
 
+String? detectStateCode(String input) => StateDmvs.detect(input)?.code;
+
 String detectIntent(String input) {
   final text = input.toLowerCase();
+  if (RegExp(r"mychart|my chart").hasMatch(text)) {
+    return "mychart";
+  }
+  if (RegExp(r"masshealth|mass health|mahix").hasMatch(text)) {
+    return "masshealth";
+  }
+  final state = StateDmvs.detect(input);
+  final licenseTalk = RegExp(
+    r"renov|carteira|licen[cç]ia|driver.?s? license|motorista|conducir|dmv|rmv",
+  ).hasMatch(text);
+  if (state != null && state.code != "MA" && licenseTalk) {
+    return "dmv_other";
+  }
+  if (RegExp(r"\bdmv\b").hasMatch(text) &&
+      !RegExp(r"rmv|massachusetts|mass\.gov").hasMatch(text)) {
+    return "dmv_other";
+  }
   if (RegExp(
     r"renov|carteira|licen[cç]ia|driver.?s? license|motorista|conducir",
   ).hasMatch(text)) {
