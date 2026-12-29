@@ -17,7 +17,7 @@ const COPY = {
     },
     rmv_renewal: {
       reply:
-        "Vamos renovar sua carteira de motorista no RMV. Em Massachusetts, a renovação costuma ser feita pelo site do RMV, por correio ou em uma agência, conforme o tipo da sua licença e se ela ainda está válida.\n\nTenha em mãos: sua carteira atual, um comprovante de endereço em Massachusetts e um documento de identidade. Se a licença já venceu há muito tempo, pode ser preciso marcar um horário presencial.\n\nQuer que eu prepare o que você diria se ligasse para o RMV em inglês?",
+        "Vamos renovar sua carteira de motorista no RMV. Em Massachusetts, a renovação costuma ser feita pelo site do RMV, por correio ou em uma agência, conforme o tipo da sua licença e se ela ainda está válida.\n\nTenha em mãos: sua carteira atual, um comprovante de endereço em Massachusetts e um documento de identidade. Se a licença já venceu há muito tempo, pode ser preciso marcar um horário presencial.\n\nUse os botões abaixo para preparar o pedido, abrir o myRMV ou ligar para o RMV. O login e o envio ficam com você no site oficial.",
       nextSteps: [
         "Confira a data de validade da sua carteira.",
         "Separe identidade, comprovante de endereço e a licença atual.",
@@ -135,7 +135,7 @@ const COPY = {
     },
     rmv_renewal: {
       reply:
-        "Vamos a renovar tu licencia de conducir en el RMV. En Massachusetts, la renovación suele hacerse en el sitio del RMV, por correo o en una oficina, según el tipo de licencia y si todavía está vigente.\n\nTen a mano: tu licencia actual, un comprobante de domicilio en Massachusetts y una identificación. Si la licencia venció hace tiempo, puede que necesites una cita presencial.\n\n¿Quieres que prepare lo que dirías si llamas al RMV en inglés?",
+        "Vamos a renovar tu licencia de conducir en el RMV. En Massachusetts, la renovación suele hacerse en el sitio del RMV, por correo o en una oficina, según el tipo de licencia y si todavía está vigente.\n\nTen a mano: tu licencia actual, un comprobante de domicilio en Massachusetts y una identificación. Si la licencia venció hace tiempo, puede que necesites una cita presencial.\n\nUsa los botones de abajo para preparar la solicitud, abrir myRMV o llamar al RMV. El inicio de sesión y el envío quedan contigo en el sitio oficial.",
       nextSteps: [
         "Revisa la fecha de vencimiento de tu licencia.",
         "Reúne identificación, comprobante de domicilio y la licencia actual.",

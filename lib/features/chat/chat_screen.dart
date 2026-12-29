@@ -380,6 +380,7 @@ class _ConversationBody extends ConsumerWidget {
     }
 
     return ListView.builder(
+      key: const Key("conversation-list"),
       controller: scroll,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
       itemCount: state.messages.length + (state.isSending ? 1 : 0),

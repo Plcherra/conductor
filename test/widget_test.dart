@@ -62,5 +62,18 @@ void main() {
     expect(find.textContaining("Vamos renovar sua carteira"), findsOneWidget);
     expect(find.text("Próximos passos"), findsOneWidget);
     expect(find.text("Na ligação, diga"), findsOneWidget);
+    expect(find.text("Preparar renovação"), findsOneWidget);
+    expect(find.text("Ligar para o RMV"), findsOneWidget);
+
+    await tester.drag(
+      find.byKey(const Key("conversation-list")),
+      const Offset(0, -1400),
+    );
+    await tester.pump();
+    await tester.tap(find.text("Preparar renovação"));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text("Preparar a renovação"), findsOneWidget);
+    expect(find.textContaining("não pede senha"), findsOneWidget);
   });
 }

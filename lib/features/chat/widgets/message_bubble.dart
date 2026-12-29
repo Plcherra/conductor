@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 import "../../../core/copy.dart";
 import "../../../core/theme.dart";
 import "../../../models/chat_message.dart";
+import "../../../features/rmv/rmv_actions.dart";
 import "assistant_orb.dart";
 import "english_script_card.dart";
 
@@ -138,6 +139,12 @@ class MessageBubble extends StatelessWidget {
                     EnglishScriptCard(
                       script: message.englishScript!,
                       copy: copy,
+                    ),
+                  if (message.intent != null)
+                    RmvActions(
+                      language: message.language ?? "pt",
+                      intent: message.intent!,
+                      englishScript: message.englishScript,
                     ),
                 ],
               ),
