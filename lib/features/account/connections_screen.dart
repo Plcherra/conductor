@@ -34,6 +34,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   bool _ready = false;
   String? _syncError;
   Future<void> Function()? _retrySync;
+  final _pendingLinked = <String, bool>{};
 
   bool get _es => widget.language == "es";
 
@@ -56,20 +57,27 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
             ? "No se pudieron sincronizar las cuentas. Inténtalo de nuevo."
             : "Não foi possível sincronizar as contas. Tente de novo.";
         _retrySync = _restore;
-      } else if (_syncError != null && _retrySync == _restore) {
+      } else if (_pendingLinked.isEmpty) {
         _syncError = null;
         _retrySync = null;
       }
     });
   }
 
-  void _showLinkedSaveError(String id, bool linked) {
+  void _showLinkedSaveError() {
     setState(() {
       _syncError = _es
           ? "No se pudo guardar la cuenta conectada. Inténtalo de nuevo."
           : "Não foi possível salvar a conta conectada. Tente de novo.";
-      _retrySync = () => _setLinked(id, linked);
+      _retrySync = _retryPendingLinked;
     });
+  }
+
+  Future<void> _retryPendingLinked() async {
+    final pending = Map<String, bool>.from(_pendingLinked);
+    for (final entry in pending.entries) {
+      await _setLinked(entry.key, entry.value);
+    }
   }
 
   Future<void> _setLinked(String id, bool linked) async {
@@ -82,8 +90,11 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
         } else {
           _linked.remove(id);
         }
-        _syncError = null;
-        _retrySync = null;
+        _pendingLinked.remove(id);
+        if (_pendingLinked.isEmpty) {
+          _syncError = null;
+          _retrySync = null;
+        }
       });
     } on SyncFailure {
       if (!mounted) return;
@@ -93,8 +104,9 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
         } else {
           _linked.remove(id);
         }
+        _pendingLinked[id] = linked;
       });
-      _showLinkedSaveError(id, linked);
+      _showLinkedSaveError();
     }
   }
 

@@ -136,11 +136,11 @@ class ChatController extends Notifier<ChatState> {
 
   Future<void> retrySave() async {
     try {
+      await ref.read(historyStoreProvider).save(state.conversations);
       if (state.saveError == "sync") {
         await _restore();
         return;
       }
-      await ref.read(historyStoreProvider).save(state.conversations);
       state = state.copyWith(clearSaveError: true);
     } on SyncFailure {
       state = state.copyWith(saveError: state.saveError ?? "save");

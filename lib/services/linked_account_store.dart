@@ -1,3 +1,5 @@
+import "dart:convert";
+
 import "package:shared_preferences/shared_preferences.dart";
 
 import "conductor_supabase.dart";
@@ -17,19 +19,39 @@ class LinkedAccountStore {
   Future<LinkedAccountSnapshot> load() async {
     await ConductorSupabase.claimLocalKeys(LocalKeys.userScoped);
     final local = await _loadLocal();
+    final pending = await _loadPending();
     try {
       final remote = await _loadRemote();
       if (remote != null) {
-        if (remote.isEmpty && local.isNotEmpty) {
-          for (final id in local) {
-            await _saveRemote(id, true);
+        final next = {...remote};
+        pending.forEach((id, linked) {
+          if (linked) {
+            next.add(id);
+          } else {
+            next.remove(id);
           }
-          return LinkedAccountSnapshot(ids: local);
+        });
+        if (pending.isEmpty && remote.isEmpty && local.isNotEmpty) {
+          for (final id in local) {
+            pending[id] = true;
+            next.add(id);
+          }
         }
-        await _saveLocal(remote);
-        return LinkedAccountSnapshot(ids: remote);
+        var syncFailed = false;
+        final remaining = <String, bool>{};
+        for (final entry in pending.entries) {
+          try {
+            await _saveRemote(entry.key, entry.value);
+          } on SyncFailure {
+            remaining[entry.key] = entry.value;
+            syncFailed = true;
+          }
+        }
+        await _savePending(remaining);
+        await _saveLocal(next);
+        return LinkedAccountSnapshot(ids: next, syncFailed: syncFailed);
       }
-      return LinkedAccountSnapshot(ids: local);
+      return LinkedAccountSnapshot(ids: local, syncFailed: pending.isNotEmpty);
     } on SyncFailure {
       return LinkedAccountSnapshot(ids: local, syncFailed: true);
     }
@@ -43,7 +65,16 @@ class LinkedAccountStore {
       current.remove(id);
     }
     await _saveLocal(current);
-    await _saveRemote(id, linked);
+    final pending = await _loadPending();
+    pending[id] = linked;
+    await _savePending(pending);
+    try {
+      await _saveRemote(id, linked);
+      pending.remove(id);
+      await _savePending(pending);
+    } on SyncFailure {
+      rethrow;
+    }
   }
 
   Future<Set<String>> _loadLocal() async {
@@ -60,6 +91,31 @@ class LinkedAccountStore {
       ConductorSupabase.localKey(LocalKeys.linkedAccounts),
       ids.toList(),
     );
+  }
+
+  Future<Map<String, bool>> _loadPending() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(
+      ConductorSupabase.localKey(LocalKeys.linkedAccountsPending),
+    );
+    if (raw == null || raw.isEmpty) return <String, bool>{};
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map) return <String, bool>{};
+    return {
+      for (final entry in decoded.entries)
+        if (entry.key is String && entry.value is bool)
+          entry.key as String: entry.value as bool,
+    };
+  }
+
+  Future<void> _savePending(Map<String, bool> pending) async {
+    final prefs = await SharedPreferences.getInstance();
+    final key = ConductorSupabase.localKey(LocalKeys.linkedAccountsPending);
+    if (pending.isEmpty) {
+      await prefs.remove(key);
+      return;
+    }
+    await prefs.setString(key, jsonEncode(pending));
   }
 
   Future<Set<String>?> _loadRemote() async {

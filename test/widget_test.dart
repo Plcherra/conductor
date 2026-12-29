@@ -3,6 +3,7 @@ import "package:conductor/core/copy.dart";
 import "package:conductor/features/account/auth_screen.dart";
 import "package:conductor/features/account/connections_screen.dart";
 import "package:conductor/features/chat/chat_screen.dart";
+import "package:conductor/models/chat_message.dart";
 import "package:conductor/models/conversation.dart";
 import "package:conductor/services/detect.dart";
 import "package:conductor/services/history_store.dart";
@@ -398,6 +399,40 @@ void main() {
   });
 
   test(
+    "merge keeps local messages when remote conversations are incomplete",
+    () {
+      final local = [
+        Conversation(
+          id: "c-1",
+          title: "Placa",
+          language: "pt",
+          updatedAt: DateTime.utc(2026, 12, 29, 4),
+          messages: [
+            ChatMessage(
+              id: "m-1",
+              role: MessageRole.user,
+              text: "Quero renovar a placa do carro.",
+              createdAt: DateTime.utc(2026, 12, 29, 4),
+            ),
+          ],
+        ),
+      ];
+      final remote = [
+        Conversation(
+          id: "c-1",
+          title: "Placa",
+          language: "pt",
+          updatedAt: DateTime.utc(2026, 12, 29, 4),
+          messages: const [],
+        ),
+      ];
+      final merged = mergeConversationHistory(local, remote);
+      expect(merged.single.messages.single.id, "m-1");
+      expect(conversationHistoryNeedsUpload(merged, remote), isTrue);
+    },
+  );
+
+  test(
     "history store keeps a local copy when there is no remote session",
     () async {
       const store = HistoryStore();
@@ -500,6 +535,68 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets("a later successful account save keeps an earlier failed retry", (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final store = _FailingLinkedAccountStore()
+      ..failSave = false
+      ..failIds.add("gmail");
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ConnectionsScreen(
+          language: "pt",
+          stateCode: "MA",
+          linkedAccountStore: store,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+
+    await tester.tap(find.text("Conectar exemplo").first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(
+      find.text("Não foi possível salvar a conta conectada. Tente de novo."),
+      findsOneWidget,
+    );
+
+    await tester.scrollUntilVisible(
+      find.text("Outlook"),
+      240,
+      scrollable: find.byType(Scrollable).last,
+    );
+    final outlookConnect = find.descendant(
+      of: find.ancestor(
+        of: find.text("Outlook"),
+        matching: find.byType(Container),
+      ),
+      matching: find.text("Conectar exemplo"),
+    );
+    await tester.ensureVisible(outlookConnect);
+    await tester.pump();
+    await tester.tap(outlookConnect);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(store.ids, containsAll(["gmail", "outlook"]));
+    expect(find.text("Tirar exemplo", skipOffstage: false), findsNWidgets(2));
+    await tester.scrollUntilVisible(
+      find.text("Não foi possível salvar a conta conectada. Tente de novo."),
+      -240,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(
+      find.text("Não foi possível salvar a conta conectada. Tente de novo."),
+      findsOneWidget,
+    );
+    expect(find.text("Tentar de novo"), findsOneWidget);
+  });
 }
 
 class _FailingHistoryStore extends HistoryStore {
@@ -514,10 +611,21 @@ class _FailingHistoryStore extends HistoryStore {
 
 class _FailingLinkedAccountStore extends LinkedAccountStore {
   bool failSave = true;
+  final failIds = <String>{};
+  final ids = <String>{};
+
+  @override
+  Future<LinkedAccountSnapshot> load() async {
+    return LinkedAccountSnapshot(ids: {...ids});
+  }
 
   @override
   Future<void> setLinked(String id, bool linked) async {
-    await super.setLinked(id, linked);
-    if (failSave) throw const SyncFailure();
+    if (linked) {
+      ids.add(id);
+    } else {
+      ids.remove(id);
+    }
+    if (failSave || failIds.contains(id)) throw const SyncFailure();
   }
 }

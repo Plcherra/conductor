@@ -15,6 +15,59 @@ class HistorySnapshot {
   final bool syncFailed;
 }
 
+List<Conversation> mergeConversationHistory(
+  List<Conversation> local,
+  List<Conversation> remote,
+) {
+  final merged = <String, Conversation>{
+    for (final conversation in remote) conversation.id: conversation,
+  };
+  for (final localConversation in local) {
+    final remoteConversation = merged[localConversation.id];
+    if (remoteConversation == null) {
+      merged[localConversation.id] = localConversation;
+      continue;
+    }
+    final messages = <String, ChatMessage>{
+      for (final message in remoteConversation.messages) message.id: message,
+    };
+    for (final message in localConversation.messages) {
+      messages.putIfAbsent(message.id, () => message);
+    }
+    final sorted = messages.values.toList()..sort(compareChatMessages);
+    final newer =
+        localConversation.updatedAt.isAfter(remoteConversation.updatedAt)
+        ? localConversation
+        : remoteConversation;
+    merged[localConversation.id] = newer.copyWith(messages: sorted);
+  }
+  final result = merged.values.toList()
+    ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+  return result;
+}
+
+bool conversationHistoryNeedsUpload(
+  List<Conversation> merged,
+  List<Conversation> remote,
+) {
+  final remoteById = {
+    for (final conversation in remote) conversation.id: conversation,
+  };
+  for (final conversation in merged) {
+    final remoteConversation = remoteById[conversation.id];
+    if (remoteConversation == null) return true;
+    final remoteIds = remoteConversation.messages
+        .map((message) => message.id)
+        .toSet();
+    if (conversation.messages.any(
+      (message) => !remoteIds.contains(message.id),
+    )) {
+      return true;
+    }
+  }
+  return false;
+}
+
 class HistoryStore {
   const HistoryStore();
 
@@ -24,12 +77,17 @@ class HistoryStore {
     try {
       final remote = await _loadRemote();
       if (remote != null) {
-        if (remote.isEmpty && local.isNotEmpty) {
-          await _saveRemote(local);
-          return HistorySnapshot(conversations: local);
+        final merged = mergeConversationHistory(local, remote);
+        var syncFailed = false;
+        if (conversationHistoryNeedsUpload(merged, remote)) {
+          try {
+            await _saveRemote(merged);
+          } on SyncFailure {
+            syncFailed = true;
+          }
         }
-        await _saveLocal(remote);
-        return HistorySnapshot(conversations: remote);
+        await _saveLocal(merged);
+        return HistorySnapshot(conversations: merged, syncFailed: syncFailed);
       }
       return HistorySnapshot(conversations: local);
     } on SyncFailure {
