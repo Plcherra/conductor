@@ -1,11 +1,11 @@
 import "package:shared_preferences/shared_preferences.dart";
 
 import "conductor_supabase.dart";
+import "local_keys.dart";
 
 class LinkedAccountStore {
-  static const _key = "conductor.linked_accounts.v1";
-
   Future<Set<String>> load() async {
+    await ConductorSupabase.claimLocalKeys(LocalKeys.userScoped);
     final local = await _loadLocal();
     final remote = await _loadRemote();
     if (remote != null) {
@@ -34,12 +34,18 @@ class LinkedAccountStore {
 
   Future<Set<String>> _loadLocal() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getStringList(_key)?.toSet() ?? <String>{};
+    return prefs
+            .getStringList(ConductorSupabase.localKey(LocalKeys.linkedAccounts))
+            ?.toSet() ??
+        <String>{};
   }
 
   Future<void> _saveLocal(Set<String> ids) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_key, ids.toList());
+    await prefs.setStringList(
+      ConductorSupabase.localKey(LocalKeys.linkedAccounts),
+      ids.toList(),
+    );
   }
 
   Future<Set<String>?> _loadRemote() async {

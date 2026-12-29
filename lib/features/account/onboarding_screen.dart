@@ -6,6 +6,7 @@ import "package:material_ui/material_ui.dart";
 import "../../core/theme.dart";
 import "../../features/tasks/state_dmvs.dart";
 import "../../models/user_profile.dart";
+import "../../state/auth_controller.dart";
 import "../../state/profile_controller.dart";
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -90,7 +91,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return Scaffold(
       backgroundColor: ConductorColors.ivory,
       appBar: widget.editing
-          ? AppBar(title: Text(_es ? "Tu cuenta" : "Sua conta"))
+          ? AppBar(
+              title: Text(_es ? "Tu cuenta" : "Sua conta"),
+              actions: [
+                if (ref.watch(authControllerProvider).signedIn)
+                  TextButton(
+                    onPressed: () async {
+                      await ref.read(authControllerProvider.notifier).signOut();
+                      if (context.mounted) Navigator.of(context).pop();
+                    },
+                    child: Text(_es ? "Salir" : "Sair"),
+                  ),
+              ],
+            )
           : null,
       body: SafeArea(
         child: Padding(
@@ -113,6 +126,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     : "O idioma, o país e o estado ajudam o Conductor a entender você.",
                 style: const TextStyle(height: 1.45, fontSize: 16),
               ),
+              if (ref.watch(authControllerProvider).email != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  ref.watch(authControllerProvider).email!,
+                  style: const TextStyle(color: ConductorColors.muted),
+                ),
+              ],
               const SizedBox(height: 20),
               Expanded(child: _stepBody()),
               const SizedBox(height: 12),
@@ -267,8 +287,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             const SizedBox(height: 16),
             Text(
               _es
-                  ? "Este perfil queda en este aparato. Conductor no pide la contraseña de otros sitios."
-                  : "Este perfil fica neste aparelho. O Conductor não pede a senha de outros sites.",
+                  ? "Este perfil queda en tu cuenta de Conductor. Conductor no pide la contraseña de otros sitios."
+                  : "Este perfil fica na sua conta do Conductor. O Conductor não pede a senha de outros sites.",
               style: const TextStyle(color: ConductorColors.muted, height: 1.4),
             ),
           ],

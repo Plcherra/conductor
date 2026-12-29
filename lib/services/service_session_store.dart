@@ -3,6 +3,7 @@ import "dart:convert";
 import "package:shared_preferences/shared_preferences.dart";
 
 import "conductor_supabase.dart";
+import "local_keys.dart";
 
 class ServiceSession {
   const ServiceSession({
@@ -37,9 +38,8 @@ class ServiceSession {
 }
 
 class ServiceSessionStore {
-  static const _key = "conductor.service_sessions.v1";
-
   Future<Map<String, ServiceSession>> load() async {
+    await ConductorSupabase.claimLocalKeys(LocalKeys.userScoped);
     final local = await _loadLocal();
     final remote = await _loadRemote();
     if (remote != null) {
@@ -70,7 +70,9 @@ class ServiceSessionStore {
 
   Future<Map<String, ServiceSession>> _loadLocal() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_key);
+    final raw = prefs.getString(
+      ConductorSupabase.localKey(LocalKeys.serviceSessions),
+    );
     if (raw == null || raw.isEmpty) return {};
     final decoded = jsonDecode(raw);
     if (decoded is! Map) return {};
@@ -85,7 +87,7 @@ class ServiceSessionStore {
   Future<void> _saveLocal(Map<String, ServiceSession> sessions) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-      _key,
+      ConductorSupabase.localKey(LocalKeys.serviceSessions),
       jsonEncode(sessions.map((key, value) => MapEntry(key, value.toJson()))),
     );
   }

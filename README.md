@@ -1,6 +1,6 @@
 # Conductor
 
-Conductor is a bilingual assistant prototype for Portuguese and Spanish speakers in the United States. The app starts by asking for a language, then a name, country, and US state. After that, the home screen is the chat, like a Grok-style assistant: skills, services, and accounts sit beside the conversation. Gmail, Outlook, Yahoo Mail, and Google Calendar can be connected when official authorization exists; this prototype shows a labeled example until those keys are added. myRMV, MyMassGov, DMV, USCIS, and Social Security accounts cannot be handed to Conductor. For a plate renewal or an RMV appointment, Conductor prepares the official steps, and you finish on myRMV.
+Conductor is a bilingual assistant prototype for Portuguese and Spanish speakers in the United States. The app starts by asking for a language, then a Conductor account, then a name, country, and US state. After that, the home screen is the chat, like a Grok-style assistant: skills, services, and accounts sit beside the conversation. Gmail, Outlook, Yahoo Mail, and Google Calendar can be connected when official authorization exists; this prototype shows a labeled example until those keys are added. myRMV, MyMassGov, DMV, USCIS, and Social Security accounts cannot be handed to Conductor. For a plate renewal or an RMV appointment, Conductor prepares the official steps, and you finish on myRMV.
 
 This version is a Flutter chat app with a local mock assistant. An optional Node.js backend can sit in front of OpenAI (or a compatible API). Conductor can prepare a packet, open the official site, and help with a call for Massachusetts RMV, other state DMVs, MyChart, and MassHealth. The user logs in and submits themselves. Conductor does not take over the phone or browser, and it never asks for a password.
 
@@ -17,7 +17,7 @@ The app starts in **local assistant** mode, so you can try it immediately with n
 
 ### Example conversation
 
-1. Choose **Português** or **Español**, then enter a name, country, and US state.
+1. Choose **Português** or **Español**, create a Conductor account with email and password, then enter a name, country, and US state.
 2. The chat opens. Tap **Quero renovar a placa do carro.** or **Quero renovar minha carteira de motorista no RMV.**
 3. Conductor replies in Portuguese with next steps and an English call script.
 4. For a plate, use **Preparar a placa**, confirm insurance and the plate number, then open myRMV and pay yourself.
@@ -29,11 +29,11 @@ The app starts in **local assistant** mode, so you can try it immediately with n
 
 You can also type freely, for example `Preciso marcar horário no RMV.`
 
-Conversation history, the profile, official session notes, and sample account flags are stored on the device. When Supabase anonymous sign-in is on, the same data also syncs to the Conductor project, and each person only sees their own rows. Conductor does not store passwords, Social Security numbers, or full license numbers.
+Each person creates a Conductor account with email and password. Conversation history, the profile, official session notes, and sample account flags belong to that account. Row-level security keeps one person from reading another person's rows. Conductor does not store Social Security numbers, full license numbers, or passwords for RMV, MyChart, MassHealth, or email.
 
 The Flutter app uses the public Supabase URL and publishable key. You can override them with `--dart-define=SUPABASE_URL=...` and `--dart-define=SUPABASE_PUBLISHABLE_KEY=...`. Never put a secret or service-role key in the app.
 
-Anonymous sign-in has to be enabled in the Conductor Supabase project before remote sync starts. Until then, the app keeps working from local storage.
+If the Conductor project still requires email confirmation, a new account has to confirm the email before sign-in. Password reset emails need the app URL in the project's Auth redirect list.
 
 ## Optional backend
 

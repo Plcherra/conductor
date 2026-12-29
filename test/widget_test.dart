@@ -1,4 +1,6 @@
 import "package:conductor/app.dart";
+import "package:conductor/features/account/auth_screen.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:conductor/services/detect.dart";
 import "package:conductor/services/mock_assistant.dart";
 import "package:flutter/rendering.dart";
@@ -96,6 +98,28 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text("Preparar a renovação"), findsOneWidget);
     expect(find.textContaining("não pede senha"), findsOneWidget);
+  });
+
+  testWidgets("account screen can create an account or sign in", (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const ProviderScope(child: MaterialApp(home: AuthScreen())),
+    );
+    await tester.pump();
+
+    expect(find.text("Criar conta"), findsWidgets);
+    expect(find.text("Entrar"), findsWidgets);
+    expect(find.text("Esqueci minha senha"), findsOneWidget);
+    await tester.tap(find.text("Español"));
+    await tester.pump();
+    expect(find.text("Crear cuenta"), findsWidgets);
+    expect(find.text("Olvidé mi contraseña"), findsOneWidget);
   });
 
   testWidgets("onboarding starts with language, then country and state", (

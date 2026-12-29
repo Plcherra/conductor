@@ -1,3 +1,4 @@
+import "package:shared_preferences/shared_preferences.dart";
 import "package:supabase_flutter/supabase_flutter.dart";
 
 import "../core/config.dart";
@@ -6,16 +7,22 @@ class ConductorSupabase {
   const ConductorSupabase._();
 
   static bool _started = false;
-  static bool _ready = false;
+  static bool _initialized = false;
 
-  static bool get ready => _ready;
+  static bool get initialized => _initialized;
+
+  static bool get ready => _initialized && userId != null;
 
   static SupabaseClient? get client {
-    if (!_ready) return null;
+    if (!_initialized) return null;
     return Supabase.instance.client;
   }
 
-  static String? get userId => client?.auth.currentUser?.id;
+  static User? get user => client?.auth.currentUser;
+
+  static String? get userId => user?.id;
+
+  static String? get email => user?.email;
 
   static Future<void> start() async {
     if (_started || !AppConfig.hasSupabase) return;
@@ -25,13 +32,32 @@ class ConductorSupabase {
         url: AppConfig.supabaseUrl,
         publishableKey: AppConfig.supabasePublishableKey,
       );
-      final auth = Supabase.instance.client.auth;
-      if (auth.currentSession == null) {
-        await auth.signInAnonymously();
-      }
-      _ready = auth.currentUser != null;
+      _initialized = true;
     } catch (_) {
-      _ready = false;
+      _initialized = false;
+    }
+  }
+
+  static String localKey(String base) {
+    final id = userId;
+    if (id == null || id.isEmpty) return base;
+    return "$base.$id";
+  }
+
+  static Future<void> claimLocalKeys(List<String> bases) async {
+    final id = userId;
+    if (id == null || id.isEmpty) return;
+    final prefs = await SharedPreferences.getInstance();
+    for (final base in bases) {
+      final scoped = "$base.$id";
+      if (prefs.containsKey(scoped) || !prefs.containsKey(base)) continue;
+      final value = prefs.get(base);
+      if (value is String) {
+        await prefs.setString(scoped, value);
+      } else if (value is List<String>) {
+        await prefs.setStringList(scoped, value);
+      }
+      await prefs.remove(base);
     }
   }
 }

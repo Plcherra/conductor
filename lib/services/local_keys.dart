@@ -1,0 +1,18 @@
+class LocalKeys {
+  const LocalKeys._();
+
+  static const profile = "conductor.profile.v1";
+  static const conversations = "conductor.conversations.v1";
+  static const serviceSessions = "conductor.service_sessions.v1";
+  static const linkedAccounts = "conductor.linked_accounts.v1";
+  static const formPrep = "conductor.rmv.formprep.v1";
+  static const language = "conductor.language.v1";
+
+  static const userScoped = [
+    profile,
+    conversations,
+    serviceSessions,
+    linkedAccounts,
+    formPrep,
+  ];
+}

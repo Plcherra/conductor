@@ -4,6 +4,7 @@ import "../models/chat_message.dart";
 import "../models/conversation.dart";
 import "../services/assistant_service.dart";
 import "../services/history_store.dart";
+import "auth_controller.dart";
 import "profile_controller.dart";
 
 final assistantServiceProvider = Provider<AssistantService>(
@@ -87,6 +88,12 @@ class ChatState {
 class ChatController extends Notifier<ChatState> {
   @override
   ChatState build() {
+    ref.listen(authControllerProvider, (previous, next) {
+      if (previous?.signedIn != next.signedIn ||
+          previous?.email != next.email) {
+        Future<void>.microtask(_restore);
+      }
+    });
     Future<void>.microtask(_restore);
     return const ChatState(
       language: "pt",
@@ -98,6 +105,15 @@ class ChatController extends Notifier<ChatState> {
   }
 
   Future<void> _restore() async {
+    final auth = ref.read(authControllerProvider);
+    if (auth.requiresAccount && !auth.signedIn) {
+      state = state.copyWith(
+        conversations: const [],
+        clearActive: true,
+        ready: true,
+      );
+      return;
+    }
     final conversations = await ref.read(historyStoreProvider).load();
     state = state.copyWith(
       conversations: conversations,

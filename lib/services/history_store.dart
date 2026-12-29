@@ -5,11 +5,11 @@ import "package:shared_preferences/shared_preferences.dart";
 import "../models/chat_message.dart";
 import "../models/conversation.dart";
 import "conductor_supabase.dart";
+import "local_keys.dart";
 
 class HistoryStore {
-  static const _key = "conductor.conversations.v1";
-
   Future<List<Conversation>> load() async {
+    await ConductorSupabase.claimLocalKeys(LocalKeys.userScoped);
     final local = await _loadLocal();
     final remote = await _loadRemote();
     if (remote != null) {
@@ -30,7 +30,9 @@ class HistoryStore {
 
   Future<List<Conversation>> _loadLocal() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_key);
+    final raw = prefs.getString(
+      ConductorSupabase.localKey(LocalKeys.conversations),
+    );
     if (raw == null || raw.isEmpty) return [];
     final decoded = jsonDecode(raw);
     if (decoded is! List) return [];
@@ -43,7 +45,7 @@ class HistoryStore {
   Future<void> _saveLocal(List<Conversation> conversations) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-      _key,
+      ConductorSupabase.localKey(LocalKeys.conversations),
       jsonEncode(conversations.map((item) => item.toJson()).toList()),
     );
   }

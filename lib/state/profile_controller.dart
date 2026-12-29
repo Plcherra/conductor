@@ -2,6 +2,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../models/user_profile.dart";
 import "../services/profile_store.dart";
+import "auth_controller.dart";
 
 final profileStoreProvider = Provider<ProfileStore>((ref) => ProfileStore());
 
@@ -18,11 +19,23 @@ class ProfileState {
 class ProfileController extends Notifier<ProfileState> {
   @override
   ProfileState build() {
+    ref.listen(authControllerProvider, (previous, next) {
+      if (previous?.signedIn != next.signedIn ||
+          previous?.email != next.email) {
+        Future<void>.microtask(_restore);
+      }
+    });
     Future<void>.microtask(_restore);
     return const ProfileState(ready: false, profile: UserProfile.empty);
   }
 
   Future<void> _restore() async {
+    state = const ProfileState(ready: false, profile: UserProfile.empty);
+    final auth = ref.read(authControllerProvider);
+    if (auth.requiresAccount && !auth.signedIn) {
+      state = const ProfileState(ready: true, profile: UserProfile.empty);
+      return;
+    }
     final profile = await ref.read(profileStoreProvider).load();
     state = ProfileState(ready: true, profile: profile);
   }
