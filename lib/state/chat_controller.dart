@@ -4,6 +4,7 @@ import "../models/chat_message.dart";
 import "../models/conversation.dart";
 import "../services/assistant_service.dart";
 import "../services/history_store.dart";
+import "../services/sync_failure.dart";
 import "auth_controller.dart";
 import "profile_controller.dart";
 
@@ -24,6 +25,7 @@ class ChatState {
     required this.isSending,
     required this.ready,
     this.error,
+    this.saveError,
   });
 
   final String language;
@@ -32,6 +34,7 @@ class ChatState {
   final bool isSending;
   final bool ready;
   final String? error;
+  final String? saveError;
 
   Conversation? get active {
     if (activeId == null) return null;
@@ -73,6 +76,8 @@ class ChatState {
     bool? ready,
     String? error,
     bool clearError = false,
+    String? saveError,
+    bool clearSaveError = false,
   }) {
     return ChatState(
       language: language ?? this.language,
@@ -81,6 +86,7 @@ class ChatState {
       isSending: isSending ?? this.isSending,
       ready: ready ?? this.ready,
       error: clearError ? null : (error ?? this.error),
+      saveError: clearSaveError ? null : (saveError ?? this.saveError),
     );
   }
 }
@@ -114,7 +120,8 @@ class ChatController extends Notifier<ChatState> {
       );
       return;
     }
-    final conversations = await ref.read(historyStoreProvider).load();
+    final snapshot = await ref.read(historyStoreProvider).load();
+    final conversations = snapshot.conversations;
     state = state.copyWith(
       conversations: conversations,
       activeId: conversations.isEmpty ? null : conversations.first.id,
@@ -122,7 +129,22 @@ class ChatController extends Notifier<ChatState> {
           ? state.language
           : conversations.first.language,
       ready: true,
+      saveError: snapshot.syncFailed ? "sync" : null,
+      clearSaveError: !snapshot.syncFailed,
     );
+  }
+
+  Future<void> retrySave() async {
+    try {
+      await ref.read(historyStoreProvider).save(state.conversations);
+      if (state.saveError == "sync") {
+        await _restore();
+        return;
+      }
+      state = state.copyWith(clearSaveError: true);
+    } on SyncFailure {
+      state = state.copyWith(saveError: state.saveError ?? "save");
+    }
   }
 
   Future<void> setLanguage(String language) async {
@@ -221,7 +243,12 @@ class ChatController extends Notifier<ChatState> {
         isSending: false,
         error: reply.warning,
       );
-      await ref.read(historyStoreProvider).save(state.conversations);
+      try {
+        await ref.read(historyStoreProvider).save(state.conversations);
+        state = state.copyWith(clearSaveError: true);
+      } on SyncFailure {
+        state = state.copyWith(saveError: "save");
+      }
     } catch (_) {
       state = state.copyWith(isSending: false, error: "failed");
     }

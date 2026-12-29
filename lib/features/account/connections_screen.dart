@@ -6,6 +6,7 @@ import "../../features/tasks/state_dmvs.dart";
 import "../../plugins/connectable_catalog.dart";
 import "../../services/linked_account_store.dart";
 import "../../services/service_session_store.dart";
+import "../../services/sync_failure.dart";
 
 class ConnectionsScreen extends StatefulWidget {
   const ConnectionsScreen({
@@ -13,11 +14,13 @@ class ConnectionsScreen extends StatefulWidget {
     required this.language,
     required this.stateCode,
     this.inShell = false,
+    this.linkedAccountStore = const LinkedAccountStore(),
   });
 
   final String language;
   final String stateCode;
   final bool inShell;
+  final LinkedAccountStore linkedAccountStore;
 
   @override
   State<ConnectionsScreen> createState() => _ConnectionsScreenState();
@@ -25,10 +28,13 @@ class ConnectionsScreen extends StatefulWidget {
 
 class _ConnectionsScreenState extends State<ConnectionsScreen> {
   final _store = ServiceSessionStore();
-  final _linkedStore = LinkedAccountStore();
+  LinkedAccountStore get _linkedStore => widget.linkedAccountStore;
   Map<String, ServiceSession> _sessions = {};
   Set<String> _linked = {};
   bool _ready = false;
+  String? _syncError;
+  Future<void> Function()? _retrySync;
+  final _pendingLinked = <String, bool>{};
 
   bool get _es => widget.language == "es";
 
@@ -41,11 +47,67 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   Future<void> _restore() async {
     final sessions = await _store.load();
     final linked = await _linkedStore.load();
+    if (!mounted) return;
     setState(() {
       _sessions = sessions;
-      _linked = linked;
+      _linked = linked.ids;
       _ready = true;
+      if (linked.syncFailed) {
+        _syncError = _es
+            ? "No se pudieron sincronizar las cuentas. Inténtalo de nuevo."
+            : "Não foi possível sincronizar as contas. Tente de novo.";
+        _retrySync = _restore;
+      } else if (_pendingLinked.isEmpty) {
+        _syncError = null;
+        _retrySync = null;
+      }
     });
+  }
+
+  void _showLinkedSaveError() {
+    setState(() {
+      _syncError = _es
+          ? "No se pudo guardar la cuenta conectada. Inténtalo de nuevo."
+          : "Não foi possível salvar a conta conectada. Tente de novo.";
+      _retrySync = _retryPendingLinked;
+    });
+  }
+
+  Future<void> _retryPendingLinked() async {
+    final pending = Map<String, bool>.from(_pendingLinked);
+    for (final entry in pending.entries) {
+      await _setLinked(entry.key, entry.value);
+    }
+  }
+
+  Future<void> _setLinked(String id, bool linked) async {
+    try {
+      await _linkedStore.setLinked(id, linked);
+      if (!mounted) return;
+      setState(() {
+        if (linked) {
+          _linked.add(id);
+        } else {
+          _linked.remove(id);
+        }
+        _pendingLinked.remove(id);
+        if (_pendingLinked.isEmpty) {
+          _syncError = null;
+          _retrySync = null;
+        }
+      });
+    } on SyncFailure {
+      if (!mounted) return;
+      setState(() {
+        if (linked) {
+          _linked.add(id);
+        } else {
+          _linked.remove(id);
+        }
+        _pendingLinked[id] = linked;
+      });
+      _showLinkedSaveError();
+    }
   }
 
   List<OfficialService> get _services {
@@ -103,6 +165,28 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
               children: [
+                if (_syncError != null) ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _syncError!,
+                          style: const TextStyle(
+                            color: ConductorColors.clay,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _retrySync == null
+                            ? null
+                            : () => _retrySync!(),
+                        child: Text(_es ? "Reintentar" : "Tentar de novo"),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 Text(
                   _es
                       ? "Algunas cuentas se pueden conectar con permiso oficial. El RMV y el DMV no. Para esas, tú entras en el sitio oficial y Conductor sigue la tarea cuando vuelves."
@@ -171,10 +255,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
             const SizedBox(height: 12),
             if (account.canSampleConnect)
               FilledButton(
-                onPressed: () async {
-                  await _linkedStore.setLinked(account.id, !linked);
-                  await _restore();
-                },
+                onPressed: () => _setLinked(account.id, !linked),
                 style: FilledButton.styleFrom(
                   backgroundColor: ConductorColors.sage,
                 ),

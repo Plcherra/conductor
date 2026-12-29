@@ -18,6 +18,9 @@ class UiCopy {
     required this.errorRetry,
     required this.thinking,
     required this.tryExample,
+    required this.saveFailed,
+    required this.syncFailed,
+    required this.retry,
   });
 
   final String tagline;
@@ -38,6 +41,9 @@ class UiCopy {
   final String errorRetry;
   final String thinking;
   final String tryExample;
+  final String saveFailed;
+  final String syncFailed;
+  final String retry;
 
   static UiCopy of(String language) => language == "es" ? spanish : portuguese;
 
@@ -61,6 +67,9 @@ class UiCopy {
     errorRetry: "Não consegui responder agora. Tente de novo.",
     thinking: "Conductor está pensando",
     tryExample: "Experimente um exemplo",
+    saveFailed: "Não foi possível salvar a conversa. Tente de novo.",
+    syncFailed: "Não foi possível sincronizar as conversas. Tente de novo.",
+    retry: "Tentar de novo",
   );
 
   static const spanish = UiCopy(
@@ -83,5 +92,9 @@ class UiCopy {
     errorRetry: "No pude responder ahora. Inténtalo de nuevo.",
     thinking: "Conductor está pensando",
     tryExample: "Prueba un ejemplo",
+    saveFailed: "No se pudo guardar la conversación. Inténtalo de nuevo.",
+    syncFailed:
+        "No se pudieron sincronizar las conversaciones. Inténtalo de nuevo.",
+    retry: "Reintentar",
   );
 }

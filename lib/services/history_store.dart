@@ -6,21 +6,93 @@ import "../models/chat_message.dart";
 import "../models/conversation.dart";
 import "conductor_supabase.dart";
 import "local_keys.dart";
+import "sync_failure.dart";
+
+class HistorySnapshot {
+  const HistorySnapshot({required this.conversations, this.syncFailed = false});
+
+  final List<Conversation> conversations;
+  final bool syncFailed;
+}
+
+List<Conversation> mergeConversationHistory(
+  List<Conversation> local,
+  List<Conversation> remote,
+) {
+  final merged = <String, Conversation>{
+    for (final conversation in remote) conversation.id: conversation,
+  };
+  for (final localConversation in local) {
+    final remoteConversation = merged[localConversation.id];
+    if (remoteConversation == null) {
+      merged[localConversation.id] = localConversation;
+      continue;
+    }
+    final messages = <String, ChatMessage>{
+      for (final message in remoteConversation.messages) message.id: message,
+    };
+    for (final message in localConversation.messages) {
+      messages.putIfAbsent(message.id, () => message);
+    }
+    final sorted = messages.values.toList()..sort(compareChatMessages);
+    final newer =
+        localConversation.updatedAt.isAfter(remoteConversation.updatedAt)
+        ? localConversation
+        : remoteConversation;
+    merged[localConversation.id] = newer.copyWith(messages: sorted);
+  }
+  final result = merged.values.toList()
+    ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+  return result;
+}
+
+bool conversationHistoryNeedsUpload(
+  List<Conversation> merged,
+  List<Conversation> remote,
+) {
+  final remoteById = {
+    for (final conversation in remote) conversation.id: conversation,
+  };
+  for (final conversation in merged) {
+    final remoteConversation = remoteById[conversation.id];
+    if (remoteConversation == null) return true;
+    final remoteIds = remoteConversation.messages
+        .map((message) => message.id)
+        .toSet();
+    if (conversation.messages.any(
+      (message) => !remoteIds.contains(message.id),
+    )) {
+      return true;
+    }
+  }
+  return false;
+}
 
 class HistoryStore {
-  Future<List<Conversation>> load() async {
+  const HistoryStore();
+
+  Future<HistorySnapshot> load() async {
     await ConductorSupabase.claimLocalKeys(LocalKeys.userScoped);
     final local = await _loadLocal();
-    final remote = await _loadRemote();
-    if (remote != null) {
-      if (remote.isEmpty && local.isNotEmpty) {
-        await _saveRemote(local);
-        return local;
+    try {
+      final remote = await _loadRemote();
+      if (remote != null) {
+        final merged = mergeConversationHistory(local, remote);
+        var syncFailed = false;
+        if (conversationHistoryNeedsUpload(merged, remote)) {
+          try {
+            await _saveRemote(merged);
+          } on SyncFailure {
+            syncFailed = true;
+          }
+        }
+        await _saveLocal(merged);
+        return HistorySnapshot(conversations: merged, syncFailed: syncFailed);
       }
-      await _saveLocal(remote);
-      return remote;
+      return HistorySnapshot(conversations: local);
+    } on SyncFailure {
+      return HistorySnapshot(conversations: local, syncFailed: true);
     }
-    return local;
   }
 
   Future<void> save(List<Conversation> conversations) async {
@@ -101,7 +173,7 @@ class HistoryStore {
           )
           .toList();
     } catch (_) {
-      return null;
+      throw const SyncFailure();
     }
   }
 
@@ -161,6 +233,8 @@ class HistoryStore {
       if (messages.isNotEmpty) {
         await client.from("messages").upsert(messages);
       }
-    } catch (_) {}
+    } catch (_) {
+      throw const SyncFailure();
+    }
   }
 }

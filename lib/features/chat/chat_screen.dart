@@ -132,6 +132,35 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                   ),
                                 ),
                               ),
+                            if (state.saveError != null)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  0,
+                                  20,
+                                  8,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        state.saveError == "sync"
+                                            ? copy.syncFailed
+                                            : copy.saveFailed,
+                                        style: const TextStyle(
+                                          color: ConductorColors.clay,
+                                        ),
+                                      ),
+                                    ),
+                                    TextButton(
+                                      onPressed: () => ref
+                                          .read(chatControllerProvider.notifier)
+                                          .retrySave(),
+                                      child: Text(copy.retry),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ColoredBox(
                               color: ConductorColors.ivory,
                               child: Column(
