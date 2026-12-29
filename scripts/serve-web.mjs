@@ -17,9 +17,11 @@ const types = {
   ".json": "application/json; charset=utf-8",
   ".png": "image/png",
   ".svg": "image/svg+xml",
+  ".ttf": "font/ttf",
   ".txt": "text/plain; charset=utf-8",
   ".wasm": "application/wasm",
   ".webp": "image/webp",
+  ".xml": "application/xml; charset=utf-8",
 };
 
 function safePath(urlPath) {
@@ -28,6 +30,14 @@ function safePath(urlPath) {
   const resolved = resolve(root, normalize(relative));
   if (resolved !== root && !resolved.startsWith(root + sep)) return null;
   return resolved;
+}
+
+function existingFile(filePath) {
+  if (!filePath) return null;
+  if (existsSync(filePath) && statSync(filePath).isFile()) return filePath;
+  const index = join(filePath, "index.html");
+  if (existsSync(index) && statSync(index).isFile()) return index;
+  return null;
 }
 
 function send(res, status, filePath, method) {
@@ -58,13 +68,24 @@ createServer((req, res) => {
     return;
   }
 
+  const urlPath = (req.url || "/").split("?")[0] || "/";
   const requested = safePath(req.url || "/");
-  const index = join(root, "index.html");
-  let filePath = requested;
-  if (!filePath || !existsSync(filePath) || !statSync(filePath).isFile()) {
-    filePath = index;
+  const direct = existingFile(requested);
+  if (direct) {
+    send(res, 200, direct, method);
+    return;
   }
-  send(res, 200, filePath, method);
+
+  if (urlPath === "/app" || urlPath.startsWith("/app/")) {
+    const appIndex = join(root, "app", "index.html");
+    if (existsSync(appIndex)) {
+      send(res, 200, appIndex, method);
+      return;
+    }
+  }
+
+  res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+  res.end("Not found");
 }).listen(port, host, () => {
   console.log(`Elpis web listening on http://${host}:${port}`);
 });

@@ -2,6 +2,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
+import "../../core/legal_links.dart";
 import "../../core/theme.dart";
 import "../../services/local_keys.dart";
 import "../../state/auth_controller.dart";
@@ -262,6 +263,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   : "O Elpis guarda a senha desta conta. Ele nunca pede a senha do RMV, do MyChart, do MassHealth nem do e-mail.",
               style: const TextStyle(color: ElpisColors.muted, height: 1.4),
             ),
+            const SizedBox(height: 8),
+            LegalLinks(language: _language),
           ],
         ),
       ),

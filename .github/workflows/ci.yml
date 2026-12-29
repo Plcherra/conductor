@@ -43,8 +43,13 @@ jobs:
         working-directory: backend
         run: npm test
 
+      - name: Build and test the marketing site
+        run: |
+          node --test site/build.test.mjs
+          node site/build.mjs --out public
+
       - name: Build the Flutter web app
-        run: flutter build web --release --base-href / --output public
+        run: flutter build web --release --base-href /app/ --output public/app
 
       - name: Upload the web build
         uses: actions/upload-artifact@v4
