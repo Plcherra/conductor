@@ -6,21 +6,35 @@ import "../models/chat_message.dart";
 import "../models/conversation.dart";
 import "conductor_supabase.dart";
 import "local_keys.dart";
+import "sync_failure.dart";
+
+class HistorySnapshot {
+  const HistorySnapshot({required this.conversations, this.syncFailed = false});
+
+  final List<Conversation> conversations;
+  final bool syncFailed;
+}
 
 class HistoryStore {
-  Future<List<Conversation>> load() async {
+  const HistoryStore();
+
+  Future<HistorySnapshot> load() async {
     await ConductorSupabase.claimLocalKeys(LocalKeys.userScoped);
     final local = await _loadLocal();
-    final remote = await _loadRemote();
-    if (remote != null) {
-      if (remote.isEmpty && local.isNotEmpty) {
-        await _saveRemote(local);
-        return local;
+    try {
+      final remote = await _loadRemote();
+      if (remote != null) {
+        if (remote.isEmpty && local.isNotEmpty) {
+          await _saveRemote(local);
+          return HistorySnapshot(conversations: local);
+        }
+        await _saveLocal(remote);
+        return HistorySnapshot(conversations: remote);
       }
-      await _saveLocal(remote);
-      return remote;
+      return HistorySnapshot(conversations: local);
+    } on SyncFailure {
+      return HistorySnapshot(conversations: local, syncFailed: true);
     }
-    return local;
   }
 
   Future<void> save(List<Conversation> conversations) async {
@@ -101,7 +115,7 @@ class HistoryStore {
           )
           .toList();
     } catch (_) {
-      return null;
+      throw const SyncFailure();
     }
   }
 
@@ -161,6 +175,8 @@ class HistoryStore {
       if (messages.isNotEmpty) {
         await client.from("messages").upsert(messages);
       }
-    } catch (_) {}
+    } catch (_) {
+      throw const SyncFailure();
+    }
   }
 }

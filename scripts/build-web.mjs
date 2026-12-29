@@ -1,4 +1,3 @@
-import { cpSync, existsSync, rmSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
 function run(command, args) {
@@ -9,12 +8,20 @@ function run(command, args) {
 }
 
 const flutter = spawnSync("flutter", ["--version"], { encoding: "utf8" });
-if (flutter.status === 0) {
-  run("flutter", ["pub", "get"]);
-  run("flutter", ["build", "web", "--release", "--base-href", "/"]);
-  rmSync("public", { recursive: true, force: true });
-  cpSync("build/web", "public", { recursive: true });
-} else if (!existsSync("public/index.html")) {
-  console.error("Flutter is not available, and public/index.html is missing.");
+if (flutter.status !== 0) {
+  console.error(
+    "Flutter is required to build the Conductor web app. Install Flutter 3.50.4, then run npm run build.",
+  );
   process.exit(1);
 }
+
+run("flutter", ["pub", "get"]);
+run("flutter", [
+  "build",
+  "web",
+  "--release",
+  "--base-href",
+  "/",
+  "--output",
+  "public",
+]);

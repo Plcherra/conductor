@@ -63,6 +63,12 @@ app.*.symbols
 # Obfuscation related
 app.*.map.json
 
+# Compiled Flutter web output (rebuild with npm run build)
+/public/
+*.symbols
+*.map
+*.js.map
+
 # Android Studio will place build artifacts here
 /android/app/debug
 /android/app/profile

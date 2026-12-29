@@ -2,23 +2,37 @@ import "package:shared_preferences/shared_preferences.dart";
 
 import "conductor_supabase.dart";
 import "local_keys.dart";
+import "sync_failure.dart";
+
+class LinkedAccountSnapshot {
+  const LinkedAccountSnapshot({required this.ids, this.syncFailed = false});
+
+  final Set<String> ids;
+  final bool syncFailed;
+}
 
 class LinkedAccountStore {
-  Future<Set<String>> load() async {
+  const LinkedAccountStore();
+
+  Future<LinkedAccountSnapshot> load() async {
     await ConductorSupabase.claimLocalKeys(LocalKeys.userScoped);
     final local = await _loadLocal();
-    final remote = await _loadRemote();
-    if (remote != null) {
-      if (remote.isEmpty && local.isNotEmpty) {
-        for (final id in local) {
-          await _saveRemote(id, true);
+    try {
+      final remote = await _loadRemote();
+      if (remote != null) {
+        if (remote.isEmpty && local.isNotEmpty) {
+          for (final id in local) {
+            await _saveRemote(id, true);
+          }
+          return LinkedAccountSnapshot(ids: local);
         }
-        return local;
+        await _saveLocal(remote);
+        return LinkedAccountSnapshot(ids: remote);
       }
-      await _saveLocal(remote);
-      return remote;
+      return LinkedAccountSnapshot(ids: local);
+    } on SyncFailure {
+      return LinkedAccountSnapshot(ids: local, syncFailed: true);
     }
-    return local;
   }
 
   Future<void> setLinked(String id, bool linked) async {
@@ -62,7 +76,7 @@ class LinkedAccountStore {
           if (row["account_id"] is String) row["account_id"] as String,
       };
     } catch (_) {
-      return null;
+      throw const SyncFailure();
     }
   }
 
@@ -84,6 +98,8 @@ class LinkedAccountStore {
             .eq("user_id", userId)
             .eq("account_id", id);
       }
-    } catch (_) {}
+    } catch (_) {
+      throw const SyncFailure();
+    }
   }
 }

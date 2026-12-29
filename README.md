@@ -6,17 +6,22 @@ This version is a Flutter chat app with a local mock assistant. An optional Node
 
 ## Run the Flutter app
 
-You need [Flutter](https://docs.flutter.dev/get-started/install) 3.50 or newer.
+You need [Flutter](https://docs.flutter.dev/get-started/install) 3.50.4.
 
 ```bash
 flutter pub get
 flutter run
 ```
 
-For a production web build:
+The compiled site is not stored in git. From a fresh clone, build it with one command:
 
 ```bash
 npm run build
+```
+
+That runs `scripts/build-web.mjs`, which calls `flutter build web --release --base-href / --output public`. Then serve the local build:
+
+```bash
 npm start
 ```
 
@@ -92,8 +97,11 @@ lib/
   features/rmv/   Massachusetts RMV packet, official myRMV handoff, call practice
   features/tasks/ MyChart, MassHealth, and other-state DMV flows
 backend/          Express API with mock + OpenAI modes
+scripts/          web build and local static server
 supabase/         Conductor tables and row-level security
 ```
+
+GitHub Actions runs `flutter analyze`, `flutter test`, the backend tests, and `flutter build web` on pull requests and on pushes to `main`. The workflow uploads the web build as an artifact and does not deploy it.
 
 ## Official sites and calls
 
@@ -120,6 +128,7 @@ On a desktop browser, **Ligar agora** may not place a call. Copy the number or u
 ## Tests
 
 ```bash
+flutter analyze
 flutter test
-cd backend && npm test
+cd backend && npm ci && npm test
 ```

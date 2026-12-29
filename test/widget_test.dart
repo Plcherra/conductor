@@ -1,10 +1,17 @@
 import "package:conductor/app.dart";
+import "package:conductor/core/copy.dart";
 import "package:conductor/features/account/auth_screen.dart";
+import "package:conductor/features/account/connections_screen.dart";
+import "package:conductor/features/chat/chat_screen.dart";
 import "package:conductor/models/conversation.dart";
-import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:conductor/services/detect.dart";
+import "package:conductor/services/history_store.dart";
+import "package:conductor/services/linked_account_store.dart";
 import "package:conductor/services/mock_assistant.dart";
+import "package:conductor/services/sync_failure.dart";
+import "package:conductor/state/chat_controller.dart";
 import "package:flutter/rendering.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:shared_preferences/shared_preferences.dart";
@@ -376,4 +383,141 @@ void main() {
     expect(find.textContaining("Boston"), findsWidgets);
     expect(find.text("Abrir myRMV"), findsOneWidget);
   });
+
+  test("save and sync errors are translated in Portuguese and Spanish", () {
+    expect(
+      UiCopy.portuguese.saveFailed,
+      "Não foi possível salvar a conversa. Tente de novo.",
+    );
+    expect(
+      UiCopy.spanish.saveFailed,
+      "No se pudo guardar la conversación. Inténtalo de nuevo.",
+    );
+    expect(UiCopy.portuguese.retry, "Tentar de novo");
+    expect(UiCopy.spanish.retry, "Reintentar");
+  });
+
+  test(
+    "history store keeps a local copy when there is no remote session",
+    () async {
+      const store = HistoryStore();
+      await store.save([
+        Conversation(
+          id: "c-local",
+          title: "Oi",
+          language: "pt",
+          updatedAt: DateTime.utc(2026, 12, 29),
+          messages: const [],
+        ),
+      ]);
+      final snapshot = await store.load();
+      expect(snapshot.syncFailed, isFalse);
+      expect(snapshot.conversations.single.id, "c-local");
+    },
+  );
+
+  testWidgets("chat shows a retryable save error when history sync fails", (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final store = _FailingHistoryStore();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [historyStoreProvider.overrideWithValue(store)],
+        child: const MaterialApp(home: ChatScreen()),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+
+    await tester.enterText(
+      find.byType(TextField),
+      "Quero renovar a placa do carro.",
+    );
+    await tester.tap(find.byIcon(Icons.arrow_upward_rounded));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 900));
+    await tester.pump(const Duration(milliseconds: 450));
+
+    expect(
+      find.text("Não foi possível salvar a conversa. Tente de novo."),
+      findsOneWidget,
+    );
+    expect(find.text("Tentar de novo"), findsOneWidget);
+
+    store.failSave = false;
+    await tester.tap(find.text("Tentar de novo"));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(
+      find.text("Não foi possível salvar a conversa. Tente de novo."),
+      findsNothing,
+    );
+  });
+
+  testWidgets("linked-account save errors stay visible with a retry", (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final store = _FailingLinkedAccountStore();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ConnectionsScreen(
+          language: "pt",
+          stateCode: "MA",
+          linkedAccountStore: store,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+
+    await tester.tap(find.text("Conectar exemplo").first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+
+    expect(
+      find.text("Não foi possível salvar a conta conectada. Tente de novo."),
+      findsOneWidget,
+    );
+    expect(find.text("Tentar de novo"), findsOneWidget);
+    expect(find.text("Tirar exemplo"), findsOneWidget);
+
+    store.failSave = false;
+    await tester.tap(find.text("Tentar de novo"));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(
+      find.text("Não foi possível salvar a conta conectada. Tente de novo."),
+      findsNothing,
+    );
+  });
+}
+
+class _FailingHistoryStore extends HistoryStore {
+  bool failSave = true;
+
+  @override
+  Future<void> save(List<Conversation> conversations) async {
+    await super.save(conversations);
+    if (failSave) throw const SyncFailure();
+  }
+}
+
+class _FailingLinkedAccountStore extends LinkedAccountStore {
+  bool failSave = true;
+
+  @override
+  Future<void> setLinked(String id, bool linked) async {
+    await super.setLinked(id, linked);
+    if (failSave) throw const SyncFailure();
+  }
 }
