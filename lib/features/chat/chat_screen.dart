@@ -128,7 +128,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                       ? copy.errorRetry
                                       : state.error!,
                                   style: const TextStyle(
-                                    color: ConductorColors.clay,
+                                    color: ElpisColors.clay,
                                   ),
                                 ),
                               ),
@@ -148,7 +148,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                             ? copy.syncFailed
                                             : copy.saveFailed,
                                         style: const TextStyle(
-                                          color: ConductorColors.clay,
+                                          color: ElpisColors.clay,
                                         ),
                                       ),
                                     ),
@@ -162,7 +162,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                 ),
                               ),
                             ColoredBox(
-                              color: ConductorColors.ivory,
+                              color: ElpisColors.ivory,
                               child: Column(
                                 children: [
                                   if (state.messages.isNotEmpty)
@@ -305,7 +305,7 @@ class _Header extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "Conductor",
+                      "Elpis",
                       maxLines: 1,
                       softWrap: false,
                       overflow: TextOverflow.ellipsis,
@@ -313,7 +313,7 @@ class _Header extends ConsumerWidget {
                         fontFamily: "Fraunces",
                         fontSize: narrow ? 22 : 26,
                         height: 1,
-                        color: ConductorColors.deep,
+                        color: ElpisColors.deep,
                       ),
                     ),
                     if (!narrow)
@@ -326,7 +326,7 @@ class _Header extends ConsumerWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: ConductorColors.muted,
+                          color: ElpisColors.muted,
                           fontSize: 13,
                         ),
                       ),
@@ -340,9 +340,9 @@ class _Header extends ConsumerWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: ConductorColors.paper,
+                    color: ElpisColors.paper,
                     borderRadius: BorderRadius.circular(99),
-                    border: Border.all(color: ConductorColors.line),
+                    border: Border.all(color: ElpisColors.line),
                   ),
                   child: Text(
                     remote || AppConfig.hasRemoteBackend
@@ -350,7 +350,7 @@ class _Header extends ConsumerWidget {
                         : copy.localMode,
                     style: const TextStyle(
                       fontSize: 11,
-                      color: ConductorColors.muted,
+                      color: ElpisColors.muted,
                     ),
                   ),
                 ),
@@ -406,7 +406,7 @@ class _Header extends ConsumerWidget {
   void _openHistory(BuildContext context, UiCopy copy) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: ConductorColors.paper,
+      backgroundColor: ElpisColors.paper,
       showDragHandle: true,
       builder: (context) =>
           SizedBox(height: 560, child: _HistoryRail(copy: copy, inSheet: true)),
@@ -423,9 +423,9 @@ class _LanguageToggle extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: ConductorColors.paper,
+        color: ElpisColors.paper,
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: ConductorColors.line),
+        border: Border.all(color: ElpisColors.line),
       ),
       child: Row(
         children: [
@@ -466,13 +466,13 @@ class _LangChip extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: selected ? ConductorColors.sage : Colors.transparent,
+          color: selected ? ElpisColors.sage : Colors.transparent,
           borderRadius: BorderRadius.circular(99),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? Colors.white : ConductorColors.muted,
+            color: selected ? Colors.white : ElpisColors.muted,
             fontWeight: FontWeight.w700,
             fontSize: 12,
           ),
@@ -499,7 +499,7 @@ class _ConversationBody extends ConsumerWidget {
 
     if (!state.ready) {
       return const Center(
-        child: CircularProgressIndicator(color: ConductorColors.sage),
+        child: CircularProgressIndicator(color: ElpisColors.sage),
       );
     }
 
@@ -517,7 +517,7 @@ class _ConversationBody extends ConsumerWidget {
             style: TextStyle(
               fontFamily: "Fraunces",
               fontSize: narrow ? 28 : 32,
-              color: ConductorColors.deep,
+              color: ElpisColors.deep,
             ),
           ),
           const SizedBox(height: 10),
@@ -525,7 +525,7 @@ class _ConversationBody extends ConsumerWidget {
             copy.emptyBody,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              color: ConductorColors.muted,
+              color: ElpisColors.muted,
               height: 1.5,
               fontSize: 16,
             ),
@@ -536,7 +536,7 @@ class _ConversationBody extends ConsumerWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontWeight: FontWeight.w700,
-              color: ConductorColors.sage,
+              color: ElpisColors.sage,
             ),
           ),
           const SizedBox(height: 12),
@@ -579,10 +579,10 @@ class _ExampleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: ConductorColors.paper,
+      color: ElpisColors.paper,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: ConductorColors.line),
+        side: const BorderSide(color: ElpisColors.line),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -615,8 +615,8 @@ class _SuggestionRow extends StatelessWidget {
           return ActionChip(
             label: Text(text),
             onPressed: onTap == null ? null : () => onTap!(text),
-            backgroundColor: ConductorColors.paper,
-            side: const BorderSide(color: ConductorColors.line),
+            backgroundColor: ElpisColors.paper,
+            side: const BorderSide(color: ElpisColors.line),
           );
         },
       ),
@@ -640,12 +640,12 @@ class _HistoryRail extends ConsumerWidget {
       stateCode: profile.stateCode,
     );
     return Material(
-      color: ConductorColors.paper.withValues(alpha: inSheet ? 1 : 0.72),
+      color: ElpisColors.paper.withValues(alpha: inSheet ? 1 : 0.72),
       child: DecoratedBox(
         decoration: BoxDecoration(
           border: inSheet
               ? null
-              : const Border(right: BorderSide(color: ConductorColors.line)),
+              : const Border(right: BorderSide(color: ElpisColors.line)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -676,7 +676,7 @@ class _HistoryRail extends ConsumerWidget {
                       padding: const EdgeInsets.all(18),
                       child: Text(
                         copy.historyEmpty,
-                        style: const TextStyle(color: ConductorColors.muted),
+                        style: const TextStyle(color: ElpisColors.muted),
                       ),
                     )
                   else
@@ -761,7 +761,7 @@ class _HistoryRail extends ConsumerWidget {
         label,
         style: const TextStyle(
           fontWeight: FontWeight.w700,
-          color: ConductorColors.sage,
+          color: ElpisColors.sage,
         ),
       ),
     );

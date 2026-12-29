@@ -66,5 +66,5 @@ createServer((req, res) => {
   }
   send(res, 200, filePath, method);
 }).listen(port, host, () => {
-  console.log(`Conductor web listening on http://${host}:${port}`);
+  console.log(`Elpis web listening on http://${host}:${port}`);
 });

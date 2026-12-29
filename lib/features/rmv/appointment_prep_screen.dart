@@ -29,7 +29,7 @@ class _AppointmentPrepScreenState extends State<AppointmentPrepScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ConductorColors.ivory,
+      backgroundColor: ElpisColors.ivory,
       appBar: AppBar(
         title: Text(_es ? "Preparar la cita" : "Preparar o horário"),
       ),
@@ -38,8 +38,8 @@ class _AppointmentPrepScreenState extends State<AppointmentPrepScreen> {
         children: [
           Text(
             _es
-                ? "En Massachusetts, la cita del RMV empieza en myRMV. El sitio pide nombre, correo y teléfono, y después envía un enlace personal que vence en 24 horas. Conductor prepara el pedido. Tú completas el captcha, eliges el horario y confirmas."
-                : "Em Massachusetts, o horário do RMV começa no myRMV. O site pede nome, e-mail e telefone, e depois envia um link pessoal que vence em 24 horas. O Conductor prepara o pedido. Você completa o captcha, escolhe o horário e confirma.",
+                ? "En Massachusetts, la cita del RMV empieza en myRMV. El sitio pide nombre, correo y teléfono, y después envía un enlace personal que vence en 24 horas. Elpis prepara el pedido. Tú completas el captcha, eliges el horario y confirmas."
+                : "Em Massachusetts, o horário do RMV começa no myRMV. O site pede nome, e-mail e telefone, e depois envia um link pessoal que vence em 24 horas. O Elpis prepara o pedido. Você completa o captcha, escolhe o horário e confirma.",
             style: const TextStyle(height: 1.45, fontSize: 16),
           ),
           const SizedBox(height: 16),
@@ -50,7 +50,7 @@ class _AppointmentPrepScreenState extends State<AppointmentPrepScreen> {
                   ? "Ciudad o zona en Massachusetts"
                   : "Cidade ou região em Massachusetts",
               filled: true,
-              fillColor: ConductorColors.paper,
+              fillColor: ElpisColors.paper,
             ),
             onChanged: (_) => setState(() {}),
           ),
@@ -77,7 +77,7 @@ class _AppointmentPrepScreenState extends State<AppointmentPrepScreen> {
             _es
                 ? "No escribas aquí la licencia completa, el SSN ni la contraseña. Eso queda en el sitio oficial."
                 : "Não escreva aqui a carteira completa, o SSN nem a senha. Isso fica no site oficial.",
-            style: const TextStyle(color: ConductorColors.muted, height: 1.4),
+            style: const TextStyle(color: ElpisColors.muted, height: 1.4),
           ),
           const SizedBox(height: 16),
           if (_ready) ...[
@@ -99,7 +99,7 @@ class _AppointmentPrepScreenState extends State<AppointmentPrepScreen> {
                 ? () => const LinkOpener().open(RmvDirectory.myRmvUrl)
                 : null,
             style: FilledButton.styleFrom(
-              backgroundColor: ConductorColors.sage,
+              backgroundColor: ElpisColors.sage,
               padding: const EdgeInsets.symmetric(vertical: 14),
             ),
             child: const Text("Abrir myRMV"),
@@ -115,7 +115,7 @@ class _AppointmentPrepScreenState extends State<AppointmentPrepScreen> {
       label: Text(label),
       selected: selected,
       onSelected: (_) => setState(() => _service = value),
-      selectedColor: ConductorColors.sage.withValues(alpha: 0.18),
+      selectedColor: ElpisColors.sage.withValues(alpha: 0.18),
     );
   }
 

@@ -37,7 +37,7 @@ class TaskActions extends StatelessWidget {
               ),
             );
           },
-          style: FilledButton.styleFrom(backgroundColor: ConductorColors.sage),
+          style: FilledButton.styleFrom(backgroundColor: ElpisColors.sage),
           child: Text(
             language == "es" ? "Preparar la placa" : "Preparar a placa",
           ),
@@ -51,7 +51,7 @@ class TaskActions extends StatelessWidget {
           onPressed: () => const LinkOpener().open(
             "https://egov.uscis.gov/casestatus/landing.do",
           ),
-          style: FilledButton.styleFrom(backgroundColor: ConductorColors.sage),
+          style: FilledButton.styleFrom(backgroundColor: ElpisColors.sage),
           child: Text(
             language == "es"
                 ? "Abrir Case Status oficial"
@@ -121,7 +121,7 @@ class _OtherTaskActions extends StatelessWidget {
               );
             },
             style: FilledButton.styleFrom(
-              backgroundColor: ConductorColors.sage,
+              backgroundColor: ElpisColors.sage,
             ),
             child: Text(copy.prepare),
           ),
@@ -194,7 +194,7 @@ class _OtherTaskActions extends StatelessWidget {
                 if (city.isNotEmpty) "Ciudad: $city",
                 if (detail.isNotEmpty) "Pedido: $detail",
                 "Abre Find your MyChart y busca tu hospital o clínica.",
-                "Entra tú mismo con tu usuario. Conductor no pide la contraseña.",
+                "Entra tú mismo con tu usuario. Elpis no pide la contraseña.",
                 "Si no tienes cuenta, usa el código de activación o Sign up en el sitio de tu organización.",
               ]
             : [
@@ -202,7 +202,7 @@ class _OtherTaskActions extends StatelessWidget {
                 if (city.isNotEmpty) "Cidade: $city",
                 if (detail.isNotEmpty) "Pedido: $detail",
                 "Abra Find your MyChart e busque seu hospital ou clínica.",
-                "Entre você mesmo com o seu usuário. O Conductor não pede a senha.",
+                "Entre você mesmo com o seu usuário. O Elpis não pede a senha.",
                 "Se ainda não tem conta, use o código de ativação ou Sign up no site da sua organização.",
               ],
         callTitle: es ? "Llamar por MyChart" : "Ligar sobre o MyChart",
@@ -236,7 +236,7 @@ class _OtherTaskActions extends StatelessWidget {
                 if (detail.isNotEmpty) "Pedido: $detail",
                 "Ten a mano ingresos, seguro actual e información del hogar.",
                 "Si tienes menos de 65 años, la vía más rápida es una cuenta MA Login en mahix.org.",
-                "Escribe el SSN y los documentos solo en el sitio oficial. No los guardes en Conductor.",
+                "Escribe el SSN y los documentos solo en el sitio oficial. No los guardes en Elpis.",
                 "También puedes llamar al 800-841-2900. Hay intérprete.",
               ]
             : [
@@ -245,13 +245,13 @@ class _OtherTaskActions extends StatelessWidget {
                 if (detail.isNotEmpty) "Pedido: $detail",
                 "Tenha em mãos renda, seguro atual e informações da casa.",
                 "Se você tem menos de 65 anos, o caminho mais rápido é uma conta MA Login em mahix.org.",
-                "Digite o SSN e os documentos só no site oficial. Não guarde isso no Conductor.",
+                "Digite o SSN e os documentos só no site oficial. Não guarde isso no Elpis.",
                 "Você também pode ligar para 800-841-2900. Há intérprete.",
               ],
         callTitle: es ? "Llamar a MassHealth" : "Ligar para o MassHealth",
         callIntro: es
-            ? "La llamada sale de tu teléfono al centro oficial de MassHealth. Conductor no habla por ti."
-            : "A ligação sai do seu telefone para o centro oficial do MassHealth. O Conductor não fala no seu lugar.",
+            ? "La llamada sale de tu teléfono al centro oficial de MassHealth. Elpis no habla por ti."
+            : "A ligação sai do seu telefone para o centro oficial do MassHealth. O Elpis não fala no seu lugar.",
         agencyLabel: "MassHealth Customer Service",
         script: englishScript?.trim().isNotEmpty == true ? englishScript! : "Hello, my name is [your name]. I need help with MassHealth. I would like to [apply / renew my coverage / replace my card]. I live in [city], Massachusetts. I would also like a Portuguese or Spanish interpreter if one is available. Thank you.",
         practiceTurns: const [
@@ -284,7 +284,7 @@ class _OtherTaskActions extends StatelessWidget {
               "Estado: $stateName",
               if (detail.isNotEmpty) "Pedido: $detail",
               "Abre el sitio oficial de $agency.",
-              "Entra tú mismo si el estado pide una cuenta. Conductor no pide la contraseña.",
+              "Entra tú mismo si el estado pide una cuenta. Elpis no pide la contraseña.",
               "Confirma en el sitio si puedes renovar en línea o si necesitas una cita.",
             ]
           : [
@@ -293,7 +293,7 @@ class _OtherTaskActions extends StatelessWidget {
               "Estado: $stateName",
               if (detail.isNotEmpty) "Pedido: $detail",
               "Abra o site oficial de $agency.",
-              "Entre você mesmo se o estado pedir uma conta. O Conductor não pede a senha.",
+              "Entre você mesmo se o estado pedir uma conta. O Elpis não pede a senha.",
               "Confirme no site se você pode renovar online ou se precisa de horário.",
             ],
       callTitle: es ? "Llamar al DMV" : "Ligar para o DMV",

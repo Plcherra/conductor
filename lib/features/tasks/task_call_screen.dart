@@ -60,7 +60,7 @@ class _TaskCallScreenState extends State<TaskCallScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ConductorColors.ivory,
+      backgroundColor: ElpisColors.ivory,
       appBar: AppBar(
         title: Text(_practicing ? copy.practiceTitle : widget.title),
       ),
@@ -77,16 +77,16 @@ class _TaskCallScreenState extends State<TaskCallScreen> {
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: ConductorColors.paper,
+            color: ElpisColors.paper,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: ConductorColors.line),
+            border: Border.all(color: ElpisColors.line),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 widget.agencyLabel,
-                style: const TextStyle(color: ConductorColors.muted),
+                style: const TextStyle(color: ElpisColors.muted),
               ),
               const SizedBox(height: 4),
               Text(
@@ -94,7 +94,7 @@ class _TaskCallScreenState extends State<TaskCallScreen> {
                 style: TextStyle(
                   fontFamily: widget.phoneDisplay == null ? null : "Fraunces",
                   fontSize: widget.phoneDisplay == null ? 16 : 32,
-                  color: ConductorColors.deep,
+                  color: ElpisColors.deep,
                   height: 1.3,
                 ),
               ),
@@ -111,7 +111,7 @@ class _TaskCallScreenState extends State<TaskCallScreen> {
             widget.telDigits == null ? copy.openOfficial : copy.dialNow,
           ),
           style: FilledButton.styleFrom(
-            backgroundColor: ConductorColors.sage,
+            backgroundColor: ElpisColors.sage,
             padding: const EdgeInsets.symmetric(vertical: 14),
           ),
         ),
@@ -170,8 +170,8 @@ class _TaskCallScreenState extends State<TaskCallScreen> {
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 color: _step.isEven
-                    ? ConductorColors.sage
-                    : ConductorColors.clay,
+                    ? ElpisColors.sage
+                    : ElpisColors.clay,
               ),
             ),
             const SizedBox(height: 12),
@@ -180,9 +180,9 @@ class _TaskCallScreenState extends State<TaskCallScreen> {
               constraints: const BoxConstraints(minHeight: 160),
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: ConductorColors.paper,
+                color: ElpisColors.paper,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: ConductorColors.line),
+                border: Border.all(color: ElpisColors.line),
               ),
               child: Text(
                 turns[_step],
@@ -195,7 +195,7 @@ class _TaskCallScreenState extends State<TaskCallScreen> {
           FilledButton(
             onPressed: done ? _dial : () => setState(() => _step += 1),
             style: FilledButton.styleFrom(
-              backgroundColor: ConductorColors.sage,
+              backgroundColor: ElpisColors.sage,
               padding: const EdgeInsets.symmetric(vertical: 14),
             ),
             child: Text(

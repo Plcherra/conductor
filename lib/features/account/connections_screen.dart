@@ -153,14 +153,14 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ConductorColors.ivory,
+      backgroundColor: ElpisColors.ivory,
       appBar: AppBar(
         automaticallyImplyLeading: !widget.inShell,
         title: Text(_es ? "Cuentas y conexiones" : "Contas e conexões"),
       ),
       body: !_ready
           ? const Center(
-              child: CircularProgressIndicator(color: ConductorColors.sage),
+              child: CircularProgressIndicator(color: ElpisColors.sage),
             )
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
@@ -172,7 +172,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                         child: Text(
                           _syncError!,
                           style: const TextStyle(
-                            color: ConductorColors.clay,
+                            color: ElpisColors.clay,
                             height: 1.4,
                           ),
                         ),
@@ -189,8 +189,8 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                 ],
                 Text(
                   _es
-                      ? "Algunas cuentas se pueden conectar con permiso oficial. El RMV y el DMV no. Para esas, tú entras en el sitio oficial y Conductor sigue la tarea cuando vuelves."
-                      : "Algumas contas podem ser conectadas com permissão oficial. O RMV e o DMV não. Nessas, você entra no site oficial e o Conductor continua a tarefa quando você volta.",
+                      ? "Algunas cuentas se pueden conectar con permiso oficial. El RMV y el DMV no. Para esas, tú entras en el sitio oficial y Elpis sigue la tarea cuando vuelves."
+                      : "Algumas contas podem ser conectadas com permissão oficial. O RMV e o DMV não. Nessas, você entra no site oficial e o Elpis continua a tarefa quando você volta.",
                   style: const TextStyle(height: 1.45, fontSize: 16),
                 ),
                 const SizedBox(height: 18),
@@ -198,7 +198,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                   _es ? "Se pueden conectar" : "Podem ser conectadas",
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
-                    color: ConductorColors.sage,
+                    color: ElpisColors.sage,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -208,7 +208,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                   _es ? "Sitios oficiales" : "Sites oficiais",
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
-                    color: ConductorColors.sage,
+                    color: ElpisColors.sage,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -225,9 +225,9 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: ConductorColors.paper,
+          color: ElpisColors.paper,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: ConductorColors.line),
+          border: Border.all(color: ElpisColors.line),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -243,7 +243,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                         ? "Ejemplo conectado. Los datos reales llegan cuando exista la autorización oficial."
                         : "Exemplo conectado. Os dados reais chegam quando existir a autorização oficial.")
                   : account.body(widget.language),
-              style: const TextStyle(color: ConductorColors.muted, height: 1.4),
+              style: const TextStyle(color: ElpisColors.muted, height: 1.4),
             ),
             if (linked) ...[
               const SizedBox(height: 8),
@@ -257,7 +257,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
               FilledButton(
                 onPressed: () => _setLinked(account.id, !linked),
                 style: FilledButton.styleFrom(
-                  backgroundColor: ConductorColors.sage,
+                  backgroundColor: ElpisColors.sage,
                 ),
                 child: Text(
                   linked
@@ -270,7 +270,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                 _es
                     ? "Todavía no hay conexión real en este prototipo."
                     : "Ainda não há conexão real neste protótipo.",
-                style: const TextStyle(color: ConductorColors.muted),
+                style: const TextStyle(color: ElpisColors.muted),
               ),
           ],
         ),
@@ -296,9 +296,9 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: ConductorColors.paper,
+          color: ElpisColors.paper,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: ConductorColors.line),
+          border: Border.all(color: ElpisColors.line),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -310,7 +310,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
             const SizedBox(height: 4),
             Text(
               _statusLabel(status, service),
-              style: const TextStyle(color: ConductorColors.muted, height: 1.4),
+              style: const TextStyle(color: ElpisColors.muted, height: 1.4),
             ),
             const SizedBox(height: 12),
             FilledButton(
@@ -326,7 +326,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                 await _restore();
               },
               style: FilledButton.styleFrom(
-                backgroundColor: ConductorColors.sage,
+                backgroundColor: ElpisColors.sage,
               ),
               child: Text(_es ? "Empezar" : "Começar"),
             ),
@@ -349,8 +349,8 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
               : "Você consultou o status no site oficial.";
         case ServiceSession.blocked:
           return _es
-              ? "No pudiste consultar. Conductor puede preparar la llamada."
-              : "Você não conseguiu consultar. O Conductor pode preparar a ligação.";
+              ? "No pudiste consultar. Elpis puede preparar la llamada."
+              : "Você não conseguiu consultar. O Elpis pode preparar a ligação.";
         default:
           return _es
               ? "Todavía no empezó. Case Status es público y no pide cuenta."
@@ -368,8 +368,8 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
             : "Você entrou no site oficial. O envio continua lá.";
       case ServiceSession.blocked:
         return _es
-            ? "No pudiste entrar. Conductor puede preparar la llamada."
-            : "Você não conseguiu entrar. O Conductor pode preparar a ligação.";
+            ? "No pudiste entrar. Elpis puede preparar la llamada."
+            : "Você não conseguiu entrar. O Elpis pode preparar a ligação.";
       case ServiceSession.noAccount:
         return _es
             ? "Todavía no hay cuenta. Créala en el sitio oficial."

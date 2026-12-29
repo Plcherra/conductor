@@ -1,5 +1,5 @@
-class ConductorSkill {
-  const ConductorSkill({
+class ElpisSkill {
+  const ElpisSkill({
     required this.id,
     required this.titlePt,
     required this.titleEs,
@@ -25,8 +25,8 @@ class ConductorSkill {
 class SkillCatalog {
   const SkillCatalog._();
 
-  static const all = <ConductorSkill>[
-    ConductorSkill(
+  static const all = <ElpisSkill>[
+    ElpisSkill(
       id: "call-script",
       titlePt: "Preparar uma ligação",
       titleEs: "Preparar una llamada",
@@ -35,7 +35,7 @@ class SkillCatalog {
       promptPt: "Prepare a ligação em inglês.",
       promptEs: "Prepara la llamada en inglés.",
     ),
-    ConductorSkill(
+    ElpisSkill(
       id: "interpreter",
       titlePt: "Pedir intérprete",
       titleEs: "Pedir intérprete",
@@ -44,7 +44,7 @@ class SkillCatalog {
       promptPt: "Como peço um intérprete em português?",
       promptEs: "¿Cómo pido un intérprete en español?",
     ),
-    ConductorSkill(
+    ElpisSkill(
       id: "plate",
       titlePt: "Renovar a placa",
       titleEs: "Renovar la placa",
@@ -53,7 +53,7 @@ class SkillCatalog {
       promptPt: "Quero renovar a placa do carro.",
       promptEs: "Quiero renovar la placa del carro.",
     ),
-    ConductorSkill(
+    ElpisSkill(
       id: "appointment",
       titlePt: "Marcar horário no RMV",
       titleEs: "Pedir cita en el RMV",
@@ -63,7 +63,7 @@ class SkillCatalog {
       promptPt: "Preciso marcar horário no RMV.",
       promptEs: "Necesito una cita en el RMV.",
     ),
-    ConductorSkill(
+    ElpisSkill(
       id: "uscis",
       titlePt: "Status do caso USCIS",
       titleEs: "Estado del caso USCIS",
@@ -72,7 +72,7 @@ class SkillCatalog {
       promptPt: "Quero ver o status do meu caso no USCIS.",
       promptEs: "Quiero ver el estado de mi caso de USCIS.",
     ),
-    ConductorSkill(
+    ElpisSkill(
       id: "forms",
       titlePt: "Entender um formulário",
       titleEs: "Entender un formulario",

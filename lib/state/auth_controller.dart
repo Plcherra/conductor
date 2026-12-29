@@ -4,7 +4,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:supabase_flutter/supabase_flutter.dart" as supabase;
 
 import "../services/account_auth.dart";
-import "../services/conductor_supabase.dart";
+import "../services/elpis_supabase.dart";
 
 final authControllerProvider = NotifierProvider<AuthController, AuthState>(
   AuthController.new,
@@ -32,7 +32,7 @@ class AuthController extends Notifier<AuthState> {
   @override
   AuthState build() {
     ref.onDispose(() => _subscription?.cancel());
-    final client = ConductorSupabase.client;
+    final client = ElpisSupabase.client;
     if (client != null) {
       _subscription = client.auth.onAuthStateChange.listen((event) {
         state = AuthState(
@@ -48,7 +48,7 @@ class AuthController extends Notifier<AuthState> {
     }
     return AuthState(
       ready: true,
-      requiresAccount: ConductorSupabase.initialized,
+      requiresAccount: ElpisSupabase.initialized,
       signedIn: AccountAuth.signedIn,
       email: AccountAuth.email,
     );

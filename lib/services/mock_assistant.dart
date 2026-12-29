@@ -124,7 +124,7 @@ class _Pack {
 const _copy = {
   "pt": {
     "greeting": _Pack(
-      reply: "Olá. Eu sou o Conductor. Posso ajudar você a marcar horários, preparar ligações em inglês e entender formulários de órgãos como o RMV, clínicas e escritórios do governo. O que você precisa resolver hoje?",
+      reply: "Olá. Eu sou o Elpis. Posso ajudar você a marcar horários, preparar ligações em inglês e entender formulários de órgãos como o RMV, clínicas e escritórios do governo. O que você precisa resolver hoje?",
       nextSteps: [
         "Conte o que você precisa, em português ou espanhol.",
         "Eu explico os próximos passos com calma.",
@@ -137,7 +137,7 @@ const _copy = {
       ],
     ),
     "plate_renewal": _Pack(
-      reply: "Vamos renovar a placa. Em Massachusetts isso costuma ser entrar no myRMV, confirmar o veículo, ver a taxa e pagar. O Conductor prepara esses passos. O login, o pagamento e o envio ficam com você no site oficial.\n\nTenha a placa, o seguro ativo e a certeza de que não há tickets, excise tax ou EZ-Pass pendentes. Não coloque a carteira completa nem o SSN aqui.",
+      reply: "Vamos renovar a placa. Em Massachusetts isso costuma ser entrar no myRMV, confirmar o veículo, ver a taxa e pagar. O Elpis prepara esses passos. O login, o pagamento e o envio ficam com você no site oficial.\n\nTenha a placa, o seguro ativo e a certeza de que não há tickets, excise tax ou EZ-Pass pendentes. Não coloque a carteira completa nem o SSN aqui.",
       nextSteps: [
         "Confira se o seguro está ativo.",
         "Veja se há tickets, imposto do carro ou EZ-Pass pendentes.",
@@ -152,7 +152,7 @@ const _copy = {
       ],
     ),
     "uscis_case": _Pack(
-      reply: "O status do caso no USCIS pode ser visto no site oficial com o número do recibo. Esse número começa com três letras, como IOE, MSC ou EAC. O Conductor não entra na sua conta do USCIS. Você consulta o status e eu ajudo a entender o recado.",
+      reply: "O status do caso no USCIS pode ser visto no site oficial com o número do recibo. Esse número começa com três letras, como IOE, MSC ou EAC. O Elpis não entra na sua conta do USCIS. Você consulta o status e eu ajudo a entender o recado.",
       nextSteps: [
         "Pegue o número do recibo na carta do USCIS.",
         "Abra o site oficial de Case Status.",
@@ -182,7 +182,7 @@ const _copy = {
       ],
     ),
     "rmv_appointment": _Pack(
-      reply: "O horário do RMV começa em mass.gov/myRMV, em Schedule a Service Center Appointment. O site pede nome, e-mail e telefone, coloca você numa lista e depois envia um link pessoal que vence em 24 horas. O Conductor prepara o pedido. O captcha, a escolha do horário e a confirmação ficam com você no site oficial.",
+      reply: "O horário do RMV começa em mass.gov/myRMV, em Schedule a Service Center Appointment. O site pede nome, e-mail e telefone, coloca você numa lista e depois envia um link pessoal que vence em 24 horas. O Elpis prepara o pedido. O captcha, a escolha do horário e a confirmação ficam com você no site oficial.",
       nextSteps: [
         "Diga o serviço e a cidade.",
         "Abra myRMV e peça o horário no site oficial.",
@@ -197,7 +197,7 @@ const _copy = {
       ],
     ),
     "mychart": _Pack(
-      reply: "O MyChart é o portal do seu hospital ou clínica, não um site único para todos. Use os botões abaixo para preparar o pedido, abrir o buscador oficial Find your MyChart e treinar a ligação. Você entra com o seu usuário. O Conductor não pede a senha e não envia nada por você.",
+      reply: "O MyChart é o portal do seu hospital ou clínica, não um site único para todos. Use os botões abaixo para preparar o pedido, abrir o buscador oficial Find your MyChart e treinar a ligação. Você entra com o seu usuário. O Elpis não pede a senha e não envia nada por você.",
       nextSteps: [
         "Anote o nome do hospital ou da clínica.",
         "Abra Find your MyChart e busque essa organização.",
@@ -303,7 +303,7 @@ const _copy = {
   },
   "es": {
     "greeting": _Pack(
-      reply: "Hola. Soy Conductor. Puedo ayudarte a pedir citas, preparar llamadas en inglés y entender formularios de oficinas como el RMV, clínicas y agencias del gobierno. ¿Qué necesitas resolver hoy?",
+      reply: "Hola. Soy Elpis. Puedo ayudarte a pedir citas, preparar llamadas en inglés y entender formularios de oficinas como el RMV, clínicas y agencias del gobierno. ¿Qué necesitas resolver hoy?",
       nextSteps: [
         "Cuéntame qué necesitas, en español o portugués.",
         "Te explico los siguientes pasos con calma.",
@@ -316,7 +316,7 @@ const _copy = {
       ],
     ),
     "plate_renewal": _Pack(
-      reply: "Vamos a renovar la placa. En Massachusetts eso suele ser entrar a myRMV, confirmar el vehículo, ver la tarifa y pagar. Conductor prepara esos pasos. El inicio de sesión, el pago y el envío quedan contigo en el sitio oficial.\n\nTen la placa, el seguro activo y la certeza de que no hay tickets, excise tax ni EZ-Pass pendientes. No pongas aquí la licencia completa ni el SSN.",
+      reply: "Vamos a renovar la placa. En Massachusetts eso suele ser entrar a myRMV, confirmar el vehículo, ver la tarifa y pagar. Elpis prepara esos pasos. El inicio de sesión, el pago y el envío quedan contigo en el sitio oficial.\n\nTen la placa, el seguro activo y la certeza de que no hay tickets, excise tax ni EZ-Pass pendientes. No pongas aquí la licencia completa ni el SSN.",
       nextSteps: [
         "Confirma que el seguro está activo.",
         "Revisa si hay tickets, impuesto del carro o EZ-Pass pendientes.",
@@ -331,7 +331,7 @@ const _copy = {
       ],
     ),
     "uscis_case": _Pack(
-      reply: "El estado del caso en USCIS se puede ver en el sitio oficial con el número de recibo. Ese número empieza con tres letras, como IOE, MSC o EAC. Conductor no entra a tu cuenta de USCIS. Tú consultas el estado y yo ayudo a entender el mensaje.",
+      reply: "El estado del caso en USCIS se puede ver en el sitio oficial con el número de recibo. Ese número empieza con tres letras, como IOE, MSC o EAC. Elpis no entra a tu cuenta de USCIS. Tú consultas el estado y yo ayudo a entender el mensaje.",
       nextSteps: [
         "Toma el número de recibo de la carta de USCIS.",
         "Abre el sitio oficial de Case Status.",
@@ -361,7 +361,7 @@ const _copy = {
       ],
     ),
     "rmv_appointment": _Pack(
-      reply: "La cita del RMV empieza en mass.gov/myRMV, en Schedule a Service Center Appointment. El sitio pide nombre, correo y teléfono, te pone en una lista y después envía un enlace personal que vence en 24 horas. Conductor prepara el pedido. El captcha, la elección del horario y la confirmación quedan contigo en el sitio oficial.",
+      reply: "La cita del RMV empieza en mass.gov/myRMV, en Schedule a Service Center Appointment. El sitio pide nombre, correo y teléfono, te pone en una lista y después envía un enlace personal que vence en 24 horas. Elpis prepara el pedido. El captcha, la elección del horario y la confirmación quedan contigo en el sitio oficial.",
       nextSteps: [
         "Di el servicio y la ciudad.",
         "Abre myRMV y pide la cita en el sitio oficial.",
@@ -376,7 +376,7 @@ const _copy = {
       ],
     ),
     "mychart": _Pack(
-      reply: "MyChart es el portal de tu hospital o clínica, no un solo sitio para todos. Usa los botones de abajo para preparar el pedido, abrir el buscador oficial Find your MyChart y practicar la llamada. Tú entras con tu usuario. Conductor no pide la contraseña y no envía nada por ti.",
+      reply: "MyChart es el portal de tu hospital o clínica, no un solo sitio para todos. Usa los botones de abajo para preparar el pedido, abrir el buscador oficial Find your MyChart y practicar la llamada. Tú entras con tu usuario. Elpis no pide la contraseña y no envía nada por ti.",
       nextSteps: [
         "Anota el nombre del hospital o de la clínica.",
         "Abre Find your MyChart y busca esa organización.",

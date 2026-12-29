@@ -54,7 +54,7 @@ class _AmbientPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = ConductorColors.ivory);
+    canvas.drawRect(Offset.zero & size, Paint()..color = ElpisColors.ivory);
 
     void blob(Offset center, double radius, Color color) {
       final paint = Paint()
@@ -67,12 +67,12 @@ class _AmbientPainter extends CustomPainter {
     blob(
       Offset(size.width * (0.18 + 0.04 * wave), size.height * 0.12),
       size.width * 0.42,
-      ConductorColors.glow.withValues(alpha: 0.28),
+      ElpisColors.glow.withValues(alpha: 0.28),
     );
     blob(
       Offset(size.width * (0.86 - 0.03 * wave), size.height * 0.78),
       size.width * 0.38,
-      ConductorColors.clay.withValues(alpha: 0.12),
+      ElpisColors.clay.withValues(alpha: 0.12),
     );
   }
 

@@ -1,5 +1,5 @@
-class ConductorPlugin {
-  const ConductorPlugin({
+class ElpisPlugin {
+  const ElpisPlugin({
     required this.id,
     required this.titlePt,
     required this.titleEs,
@@ -25,14 +25,14 @@ class ConductorPlugin {
 class PluginCatalog {
   const PluginCatalog._();
 
-  static List<ConductorPlugin> forProfile({
+  static List<ElpisPlugin> forProfile({
     required String language,
     required String stateCode,
   }) {
     final inMassachusetts = stateCode == "MA";
     return [
       if (inMassachusetts)
-        const ConductorPlugin(
+        const ElpisPlugin(
           id: "plate",
           titlePt: "Placa do carro",
           titleEs: "Placa del carro",
@@ -42,7 +42,7 @@ class PluginCatalog {
           promptEs: "Quiero renovar la placa del carro.",
         ),
       if (inMassachusetts)
-        const ConductorPlugin(
+        const ElpisPlugin(
           id: "rmv",
           titlePt: "RMV Massachusetts",
           titleEs: "RMV Massachusetts",
@@ -52,7 +52,7 @@ class PluginCatalog {
           promptEs: "Quiero renovar mi licencia de conducir en el RMV.",
         )
       else
-        ConductorPlugin(
+        ElpisPlugin(
           id: "dmv",
           titlePt: "DMV do seu estado",
           titleEs: "DMV de tu estado",
@@ -62,7 +62,7 @@ class PluginCatalog {
           promptEs: "Quiero renovar mi licencia de conducir en mi estado.",
         ),
       if (inMassachusetts)
-        const ConductorPlugin(
+        const ElpisPlugin(
           id: "masshealth",
           titlePt: "MassHealth",
           titleEs: "MassHealth",
@@ -72,7 +72,7 @@ class PluginCatalog {
           promptEs: "Necesito ayuda con MassHealth.",
         )
       else
-        const ConductorPlugin(
+        const ElpisPlugin(
           id: "health",
           titlePt: "Seguro de saúde",
           titleEs: "Seguro de salud",
@@ -81,7 +81,7 @@ class PluginCatalog {
           promptPt: "Preciso de ajuda com o seguro de saúde do meu estado.",
           promptEs: "Necesito ayuda con el seguro de salud de mi estado.",
         ),
-      const ConductorPlugin(
+      const ElpisPlugin(
         id: "mychart",
         titlePt: "MyChart",
         titleEs: "MyChart",
@@ -90,7 +90,7 @@ class PluginCatalog {
         promptPt: "Preciso entrar no MyChart.",
         promptEs: "Necesito entrar a MyChart.",
       ),
-      const ConductorPlugin(
+      const ElpisPlugin(
         id: "clinic",
         titlePt: "Clínica",
         titleEs: "Clínica",
@@ -99,7 +99,7 @@ class PluginCatalog {
         promptPt: "Preciso marcar uma consulta na clínica.",
         promptEs: "Necesito hacer una cita en la clínica.",
       ),
-      const ConductorPlugin(
+      const ElpisPlugin(
         id: "forms",
         titlePt: "Formulários",
         titleEs: "Formularios",

@@ -25,12 +25,12 @@ class Composer extends StatelessWidget {
     return Container(
       padding: EdgeInsets.fromLTRB(narrow ? 6 : 12, 10, narrow ? 8 : 12, 12),
       decoration: BoxDecoration(
-        color: ConductorColors.paper,
+        color: ElpisColors.paper,
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: ConductorColors.line),
+        border: Border.all(color: ElpisColors.line),
         boxShadow: [
           BoxShadow(
-            color: ConductorColors.deep.withValues(alpha: 0.06),
+            color: ElpisColors.deep.withValues(alpha: 0.06),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -46,7 +46,7 @@ class Composer extends StatelessWidget {
                 : VisualDensity.standard,
             icon: const Icon(
               Icons.mic_none_rounded,
-              color: ConductorColors.sage,
+              color: ElpisColors.sage,
             ),
           ),
           Expanded(
@@ -61,7 +61,7 @@ class Composer extends StatelessWidget {
                 hintText: copy.composerHint,
                 hintMaxLines: 1,
                 border: InputBorder.none,
-                hintStyle: const TextStyle(color: ConductorColors.muted),
+                hintStyle: const TextStyle(color: ElpisColors.muted),
               ),
             ),
           ),
@@ -69,7 +69,7 @@ class Composer extends StatelessWidget {
           FilledButton(
             onPressed: enabled ? onSend : null,
             style: FilledButton.styleFrom(
-              backgroundColor: ConductorColors.sage,
+              backgroundColor: ElpisColors.sage,
               foregroundColor: Colors.white,
               shape: const CircleBorder(),
               padding: const EdgeInsets.all(14),

@@ -10,7 +10,7 @@ function run(command, args) {
 const flutter = spawnSync("flutter", ["--version"], { encoding: "utf8" });
 if (flutter.status !== 0) {
   console.error(
-    "Flutter is required to build the Conductor web app. Install Flutter 3.50.4, then run npm run build.",
+    "Flutter is required to build the Elpis web app. Install Flutter 3.50.4, then run npm run build.",
   );
   process.exit(1);
 }

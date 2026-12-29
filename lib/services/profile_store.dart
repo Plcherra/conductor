@@ -3,12 +3,12 @@ import "dart:convert";
 import "package:shared_preferences/shared_preferences.dart";
 
 import "../models/user_profile.dart";
-import "conductor_supabase.dart";
+import "elpis_supabase.dart";
 import "local_keys.dart";
 
 class ProfileStore {
   Future<UserProfile> load() async {
-    await ConductorSupabase.claimLocalKeys(LocalKeys.userScoped);
+    await ElpisSupabase.claimLocalKeys(LocalKeys.userScoped);
     final local = await _loadLocal();
     final remote = await _loadRemote();
     if (remote != null && remote.completed) {
@@ -28,7 +28,7 @@ class ProfileStore {
 
   Future<UserProfile> _loadLocal() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(ConductorSupabase.localKey(LocalKeys.profile));
+    final raw = prefs.getString(ElpisSupabase.localKey(LocalKeys.profile));
     if (raw == null || raw.isEmpty) return UserProfile.empty;
     final decoded = jsonDecode(raw);
     if (decoded is! Map) return UserProfile.empty;
@@ -38,14 +38,14 @@ class ProfileStore {
   Future<void> _saveLocal(UserProfile profile) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-      ConductorSupabase.localKey(LocalKeys.profile),
+      ElpisSupabase.localKey(LocalKeys.profile),
       jsonEncode(profile.toJson()),
     );
   }
 
   Future<UserProfile?> _loadRemote() async {
-    final client = ConductorSupabase.client;
-    final userId = ConductorSupabase.userId;
+    final client = ElpisSupabase.client;
+    final userId = ElpisSupabase.userId;
     if (client == null || userId == null) return null;
     try {
       final row = await client
@@ -68,8 +68,8 @@ class ProfileStore {
   }
 
   Future<void> _saveRemote(UserProfile profile) async {
-    final client = ConductorSupabase.client;
-    final userId = ConductorSupabase.userId;
+    final client = ElpisSupabase.client;
+    final userId = ElpisSupabase.userId;
     if (client == null || userId == null) return;
     try {
       await client.from("profiles").upsert({

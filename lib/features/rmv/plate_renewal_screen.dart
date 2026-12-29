@@ -31,15 +31,15 @@ class _PlateRenewalScreenState extends State<PlateRenewalScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ConductorColors.ivory,
+      backgroundColor: ElpisColors.ivory,
       appBar: AppBar(title: Text(_es ? "Renovar la placa" : "Renovar a placa")),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
         children: [
           Text(
             _es
-                ? "La renovación de placa en Massachusetts suele ser corta: entrar, confirmar el vehículo, revisar la tarifa y pagar. Conductor prepara esos pasos. El login, el pago y el envío quedan en myRMV."
-                : "A renovação da placa em Massachusetts costuma ser curta: entrar, confirmar o veículo, ver a taxa e pagar. O Conductor prepara esses passos. O login, o pagamento e o envio ficam no myRMV.",
+                ? "La renovación de placa en Massachusetts suele ser corta: entrar, confirmar el vehículo, revisar la tarifa y pagar. Elpis prepara esos pasos. El login, el pago y el envío quedan en myRMV."
+                : "A renovação da placa em Massachusetts costuma ser curta: entrar, confirmar o veículo, ver a taxa e pagar. O Elpis prepara esses passos. O login, o pagamento e o envio ficam no myRMV.",
             style: const TextStyle(height: 1.45, fontSize: 16),
           ),
           const SizedBox(height: 16),
@@ -49,7 +49,7 @@ class _PlateRenewalScreenState extends State<PlateRenewalScreen> {
             decoration: InputDecoration(
               labelText: _es ? "Número de placa" : "Número da placa",
               filled: true,
-              fillColor: ConductorColors.paper,
+              fillColor: ElpisColors.paper,
             ),
             onChanged: (value) =>
                 setState(() => _hasPlate = value.trim().isNotEmpty),
@@ -82,7 +82,7 @@ class _PlateRenewalScreenState extends State<PlateRenewalScreen> {
             _es
                 ? "No escribas aquí la licencia completa ni el SSN. Eso se pone solo en el sitio oficial. La tarifa depende del tipo de placa."
                 : "Não escreva aqui a carteira completa nem o SSN. Isso vai só no site oficial. A taxa depende do tipo de placa.",
-            style: const TextStyle(color: ConductorColors.muted, height: 1.4),
+            style: const TextStyle(color: ElpisColors.muted, height: 1.4),
           ),
           const SizedBox(height: 16),
           if (_ready) ...[
@@ -104,7 +104,7 @@ class _PlateRenewalScreenState extends State<PlateRenewalScreen> {
                 ? () => const LinkOpener().open(RmvDirectory.myRmvUrl)
                 : null,
             style: FilledButton.styleFrom(
-              backgroundColor: ConductorColors.sage,
+              backgroundColor: ElpisColors.sage,
               padding: const EdgeInsets.symmetric(vertical: 14),
             ),
             child: Text(_es ? "Abrir myRMV" : "Abrir myRMV"),

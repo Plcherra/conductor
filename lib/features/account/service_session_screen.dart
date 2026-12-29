@@ -142,14 +142,14 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
                   if (city.isNotEmpty) "Ciudad: $city",
                   if (detail.isNotEmpty) "Pedido: $detail",
                   "Vuelve a MA Login y termina el pedido tú mismo.",
-                  "No escribas el SSN ni la contraseña en Conductor.",
+                  "No escribas el SSN ni la contraseña en Elpis.",
                 ]
               : [
                   if (name.isNotEmpty) "Nome: $name",
                   if (city.isNotEmpty) "Cidade: $city",
                   if (detail.isNotEmpty) "Pedido: $detail",
                   "Volte ao MA Login e termine o pedido você mesmo.",
-                  "Não escreva o SSN nem a senha no Conductor.",
+                  "Não escreva o SSN nem a senha no Elpis.",
                 ],
         );
       case "mychart":
@@ -189,13 +189,13 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
                   if (name.isNotEmpty) "Nombre: $name",
                   if (detail.isNotEmpty) "Pedido: $detail",
                   "Abre Case Status y pega el número de recibo.",
-                  "Si el mensaje no está claro, tráelo a Conductor.",
+                  "Si el mensaje no está claro, tráelo a Elpis.",
                 ]
               : [
                   if (name.isNotEmpty) "Nome: $name",
                   if (detail.isNotEmpty) "Pedido: $detail",
                   "Abra o Case Status e cole o número do recibo.",
-                  "Se o recado não estiver claro, traga o texto para o Conductor.",
+                  "Se o recado não estiver claro, traga o texto para o Elpis.",
                 ],
         );
       case "ssa":
@@ -213,14 +213,14 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
                   if (city.isNotEmpty) "Ciudad: $city",
                   if (detail.isNotEmpty) "Pedido: $detail",
                   "Vuelve a my Social Security y termina el pedido tú mismo.",
-                  "No escribas el SSN en Conductor.",
+                  "No escribas el SSN en Elpis.",
                 ]
               : [
                   if (name.isNotEmpty) "Nome: $name",
                   if (city.isNotEmpty) "Cidade: $city",
                   if (detail.isNotEmpty) "Pedido: $detail",
                   "Volte ao my Social Security e termine o pedido você mesmo.",
-                  "Não escreva o SSN no Conductor.",
+                  "Não escreva o SSN no Elpis.",
                 ],
         );
       default:
@@ -261,8 +261,8 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
       language: widget.language,
       title: es ? "Pedir ayuda para entrar" : "Pedir ajuda para entrar",
       intro: es
-          ? "La llamada sale de tu teléfono. Conductor no habla por ti."
-          : "A ligação sai do seu telefone. O Conductor não fala no seu lugar.",
+          ? "La llamada sale de tu teléfono. Elpis no habla por ti."
+          : "A ligação sai do seu telefone. O Elpis não fala no seu lugar.",
       agencyLabel: widget.service.title,
       englishScript:
           "Hello, my name is [your name]. I could not sign in to ${widget.service.title}. Can you help me get back into my account? I would also like an interpreter if one is available. Thank you.",
@@ -290,11 +290,11 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ConductorColors.ivory,
+      backgroundColor: ElpisColors.ivory,
       appBar: AppBar(title: Text(widget.service.title)),
       body: !_ready
           ? const Center(
-              child: CircularProgressIndicator(color: ConductorColors.sage),
+              child: CircularProgressIndicator(color: ElpisColors.sage),
             )
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
@@ -302,11 +302,11 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
                 Text(
                   _publicTool
                       ? (_es
-                            ? "Case Status es público. Conductor no entra a tu cuenta de USCIS. Cuando vuelvas, seguimos la tarea aquí."
-                            : "O Case Status é público. O Conductor não entra na sua conta do USCIS. Quando você voltar, a gente continua a tarefa aqui.")
+                            ? "Case Status es público. Elpis no entra a tu cuenta de USCIS. Cuando vuelvas, seguimos la tarea aquí."
+                            : "O Case Status é público. O Elpis não entra na sua conta do USCIS. Quando você voltar, a gente continua a tarefa aqui.")
                       : (_es
-                            ? "El inicio de sesión ocurre en el sitio oficial. Conductor no recibe la contraseña. Cuando vuelvas, seguimos la tarea aquí."
-                            : "O login acontece no site oficial. O Conductor não recebe a senha. Quando você voltar, a gente continua a tarefa aqui."),
+                            ? "El inicio de sesión ocurre en el sitio oficial. Elpis no recibe la contraseña. Cuando vuelvas, seguimos la tarea aquí."
+                            : "O login acontece no site oficial. O Elpis não recebe a senha. Quando você voltar, a gente continua a tarefa aqui."),
                   style: const TextStyle(height: 1.45, fontSize: 16),
                 ),
                 const SizedBox(height: 16),
@@ -331,14 +331,14 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
                 _step(
                   "3",
                   _es
-                      ? "Vuelve a Conductor y dime qué pasó."
-                      : "Volte ao Conductor e diga o que aconteceu.",
+                      ? "Vuelve a Elpis y dime qué pasó."
+                      : "Volte ao Elpis e diga o que aconteceu.",
                 ),
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: _openOfficial,
                   style: FilledButton.styleFrom(
-                    backgroundColor: ConductorColors.sage,
+                    backgroundColor: ElpisColors.sage,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                   child: Text(
@@ -361,7 +361,7 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
                 FilledButton(
                   onPressed: _continueAfterSignIn,
                   style: FilledButton.styleFrom(
-                    backgroundColor: ConductorColors.sage,
+                    backgroundColor: ElpisColors.sage,
                   ),
                   child: Text(
                     _publicTool
@@ -412,7 +412,7 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
                         ? "Quedó registrado que entraste en el sitio oficial. El envío sigue allí."
                         : "Ficou registrado que você entrou no site oficial. O envio continua lá.",
                     style: const TextStyle(
-                      color: ConductorColors.muted,
+                      color: ElpisColors.muted,
                       height: 1.4,
                     ),
                   ),
@@ -432,7 +432,7 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
             "$number.",
             style: const TextStyle(
               fontWeight: FontWeight.w700,
-              color: ConductorColors.sage,
+              color: ElpisColors.sage,
             ),
           ),
           const SizedBox(width: 8),

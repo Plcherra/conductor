@@ -1,7 +1,7 @@
 import "package:material_ui/material_ui.dart";
 
-class ConductorColors {
-  const ConductorColors._();
+class ElpisColors {
+  const ElpisColors._();
 
   static const ivory = Color(0xFFF6F1E8);
   static const paper = Color(0xFFFFFCF7);
@@ -15,32 +15,32 @@ class ConductorColors {
   static const glow = Color(0xFF7BA89A);
 }
 
-class ConductorTheme {
-  const ConductorTheme._();
+class ElpisTheme {
+  const ElpisTheme._();
 
   static ThemeData light() {
     final base = ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: ConductorColors.sage,
+        seedColor: ElpisColors.sage,
         brightness: Brightness.light,
-        primary: ConductorColors.sage,
-        surface: ConductorColors.ivory,
-        onSurface: ConductorColors.ink,
+        primary: ElpisColors.sage,
+        surface: ElpisColors.ivory,
+        onSurface: ElpisColors.ink,
       ),
-      scaffoldBackgroundColor: ConductorColors.ivory,
+      scaffoldBackgroundColor: ElpisColors.ivory,
     );
 
     return base.copyWith(
       textTheme: base.textTheme.apply(
         fontFamily: "Outfit",
-        bodyColor: ConductorColors.ink,
-        displayColor: ConductorColors.ink,
+        bodyColor: ElpisColors.ink,
+        displayColor: ElpisColors.ink,
       ),
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,
-        foregroundColor: ConductorColors.ink,
+        foregroundColor: ElpisColors.ink,
         elevation: 0,
         scrolledUnderElevation: 0,
       ),
@@ -51,13 +51,13 @@ class ConductorTheme {
           return TextStyle(
             fontSize: 12,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? ConductorColors.deep : ConductorColors.muted,
+            color: selected ? ElpisColors.deep : ElpisColors.muted,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
-            color: selected ? ConductorColors.sage : ConductorColors.muted,
+            color: selected ? ElpisColors.sage : ElpisColors.muted,
           );
         }),
       ),

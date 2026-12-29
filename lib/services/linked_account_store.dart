@@ -2,7 +2,7 @@ import "dart:convert";
 
 import "package:shared_preferences/shared_preferences.dart";
 
-import "conductor_supabase.dart";
+import "elpis_supabase.dart";
 import "local_keys.dart";
 import "sync_failure.dart";
 
@@ -17,7 +17,7 @@ class LinkedAccountStore {
   const LinkedAccountStore();
 
   Future<LinkedAccountSnapshot> load() async {
-    await ConductorSupabase.claimLocalKeys(LocalKeys.userScoped);
+    await ElpisSupabase.claimLocalKeys(LocalKeys.userScoped);
     final local = await _loadLocal();
     final pending = await _loadPending();
     try {
@@ -80,7 +80,7 @@ class LinkedAccountStore {
   Future<Set<String>> _loadLocal() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs
-            .getStringList(ConductorSupabase.localKey(LocalKeys.linkedAccounts))
+            .getStringList(ElpisSupabase.localKey(LocalKeys.linkedAccounts))
             ?.toSet() ??
         <String>{};
   }
@@ -88,7 +88,7 @@ class LinkedAccountStore {
   Future<void> _saveLocal(Set<String> ids) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(
-      ConductorSupabase.localKey(LocalKeys.linkedAccounts),
+      ElpisSupabase.localKey(LocalKeys.linkedAccounts),
       ids.toList(),
     );
   }
@@ -96,7 +96,7 @@ class LinkedAccountStore {
   Future<Map<String, bool>> _loadPending() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(
-      ConductorSupabase.localKey(LocalKeys.linkedAccountsPending),
+      ElpisSupabase.localKey(LocalKeys.linkedAccountsPending),
     );
     if (raw == null || raw.isEmpty) return <String, bool>{};
     final decoded = jsonDecode(raw);
@@ -110,7 +110,7 @@ class LinkedAccountStore {
 
   Future<void> _savePending(Map<String, bool> pending) async {
     final prefs = await SharedPreferences.getInstance();
-    final key = ConductorSupabase.localKey(LocalKeys.linkedAccountsPending);
+    final key = ElpisSupabase.localKey(LocalKeys.linkedAccountsPending);
     if (pending.isEmpty) {
       await prefs.remove(key);
       return;
@@ -119,8 +119,8 @@ class LinkedAccountStore {
   }
 
   Future<Set<String>?> _loadRemote() async {
-    final client = ConductorSupabase.client;
-    final userId = ConductorSupabase.userId;
+    final client = ElpisSupabase.client;
+    final userId = ElpisSupabase.userId;
     if (client == null || userId == null) return null;
     try {
       final rows = await client
@@ -137,8 +137,8 @@ class LinkedAccountStore {
   }
 
   Future<void> _saveRemote(String id, bool linked) async {
-    final client = ConductorSupabase.client;
-    final userId = ConductorSupabase.userId;
+    final client = ElpisSupabase.client;
+    final userId = ElpisSupabase.userId;
     if (client == null || userId == null) return;
     try {
       if (linked) {

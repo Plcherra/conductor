@@ -35,18 +35,18 @@ class AppShell extends ConsumerWidget {
     }
 
     return Scaffold(
-      backgroundColor: ConductorColors.ivory,
+      backgroundColor: ElpisColors.ivory,
       body: IndexedStack(index: tab, children: pages),
       bottomNavigationBar: DecoratedBox(
         decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: ConductorColors.line)),
+          border: Border(top: BorderSide(color: ElpisColors.line)),
         ),
         child: NavigationBar(
           selectedIndex: tab,
           onDestinationSelected: (index) =>
               ref.read(shellTabProvider.notifier).open(index),
-          backgroundColor: ConductorColors.paper,
-          indicatorColor: ConductorColors.sage.withValues(alpha: 0.16),
+          backgroundColor: ElpisColors.paper,
+          indicatorColor: ElpisColors.sage.withValues(alpha: 0.16),
           destinations: [
             NavigationDestination(
               icon: const Icon(Icons.chat_bubble_outline),

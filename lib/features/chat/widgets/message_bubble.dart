@@ -41,7 +41,7 @@ class MessageBubble extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 14, left: 48),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: const BoxDecoration(
-            color: ConductorColors.userBubble,
+            color: ElpisColors.userBubble,
             borderRadius: BorderRadius.only(
               topLeft: Radius.circular(20),
               topRight: Radius.circular(20),
@@ -77,12 +77,12 @@ class MessageBubble extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
               decoration: BoxDecoration(
-                color: ConductorColors.paper,
+                color: ElpisColors.paper,
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: ConductorColors.line),
+                border: Border.all(color: ElpisColors.line),
                 boxShadow: [
                   BoxShadow(
-                    color: ConductorColors.deep.withValues(alpha: 0.04),
+                    color: ElpisColors.deep.withValues(alpha: 0.04),
                     blurRadius: 18,
                     offset: const Offset(0, 8),
                   ),
@@ -96,7 +96,7 @@ class MessageBubble extends StatelessWidget {
                     style: const TextStyle(
                       height: 1.5,
                       fontSize: 15.5,
-                      color: ConductorColors.ink,
+                      color: ElpisColors.ink,
                     ),
                   ),
                   if (message.nextSteps.isNotEmpty) ...[
@@ -105,7 +105,7 @@ class MessageBubble extends StatelessWidget {
                       copy.nextSteps,
                       style: const TextStyle(
                         fontWeight: FontWeight.w700,
-                        color: ConductorColors.sage,
+                        color: ElpisColors.sage,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -119,7 +119,7 @@ class MessageBubble extends StatelessWidget {
                               "${entry.key + 1}.",
                               style: const TextStyle(
                                 fontWeight: FontWeight.w700,
-                                color: ConductorColors.clay,
+                                color: ElpisColors.clay,
                               ),
                             ),
                             const SizedBox(width: 8),

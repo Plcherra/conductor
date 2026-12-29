@@ -32,7 +32,7 @@ function openaiConfig() {
 app.get("/health", (_req, res) => {
   res.json({
     ok: true,
-    service: "conductor",
+    service: "elpis",
     mode: openaiConfig() ? "openai" : "mock",
   });
 });
@@ -103,11 +103,11 @@ app.post("/api/chat", async (req, res) => {
     res.json({
       ...fallback,
       source: "mock-fallback",
-      warning: "The AI provider was unavailable, so Conductor used the local assistant.",
+      warning: "The AI provider was unavailable, so Elpis used the local assistant.",
     });
   }
 });
 
 app.listen(port, host, () => {
-  console.log(`Conductor API listening on http://${host}:${port} (${openaiConfig() ? "openai" : "mock"} mode)`);
+  console.log(`Elpis API listening on http://${host}:${port} (${openaiConfig() ? "openai" : "mock"} mode)`);
 });

@@ -1,7 +1,7 @@
 {
-  "name": "conductor",
+  "name": "elpis",
   "private": true,
-  "description": "Bilingual Conductor assistant for Portuguese and Spanish speakers in the US.",
+  "description": "Bilingual Elpis assistant for Portuguese and Spanish speakers in the US.",
   "scripts": {
     "build": "node scripts/build-web.mjs",
     "start": "node scripts/serve-web.mjs"

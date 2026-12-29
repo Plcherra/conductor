@@ -82,11 +82,11 @@ class _TaskPrepScreenState extends State<TaskPrepScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ConductorColors.ivory,
+      backgroundColor: ElpisColors.ivory,
       appBar: AppBar(title: Text(widget.title)),
       body: !_ready
           ? const Center(
-              child: CircularProgressIndicator(color: ConductorColors.sage),
+              child: CircularProgressIndicator(color: ElpisColors.sage),
             )
           : _showPacket
           ? _packet()
@@ -114,7 +114,7 @@ class _TaskPrepScreenState extends State<TaskPrepScreen> {
           decoration: InputDecoration(
             labelText: copy.fullName,
             filled: true,
-            fillColor: ConductorColors.paper,
+            fillColor: ElpisColors.paper,
           ),
         ),
         const SizedBox(height: 12),
@@ -123,7 +123,7 @@ class _TaskPrepScreenState extends State<TaskPrepScreen> {
           decoration: InputDecoration(
             labelText: copy.city,
             filled: true,
-            fillColor: ConductorColors.paper,
+            fillColor: ElpisColors.paper,
           ),
         ),
         const SizedBox(height: 12),
@@ -132,14 +132,14 @@ class _TaskPrepScreenState extends State<TaskPrepScreen> {
           decoration: InputDecoration(
             labelText: copy.detail,
             filled: true,
-            fillColor: ConductorColors.paper,
+            fillColor: ElpisColors.paper,
           ),
         ),
         const SizedBox(height: 18),
         FilledButton(
           onPressed: _save,
           style: FilledButton.styleFrom(
-            backgroundColor: ConductorColors.sage,
+            backgroundColor: ElpisColors.sage,
             padding: const EdgeInsets.symmetric(vertical: 14),
           ),
           child: Text(copy.savePacket),
@@ -162,7 +162,7 @@ class _TaskPrepScreenState extends State<TaskPrepScreen> {
           style: const TextStyle(
             fontFamily: "Fraunces",
             fontSize: 28,
-            color: ConductorColors.deep,
+            color: ElpisColors.deep,
           ),
         ),
         const SizedBox(height: 8),
@@ -177,7 +177,7 @@ class _TaskPrepScreenState extends State<TaskPrepScreen> {
                 const Text(
                   "•  ",
                   style: TextStyle(
-                    color: ConductorColors.clay,
+                    color: ElpisColors.clay,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -192,7 +192,7 @@ class _TaskPrepScreenState extends State<TaskPrepScreen> {
         FilledButton(
           onPressed: _openOfficial,
           style: FilledButton.styleFrom(
-            backgroundColor: ConductorColors.sage,
+            backgroundColor: ElpisColors.sage,
             padding: const EdgeInsets.symmetric(vertical: 14),
           ),
           child: Text(copy.openOfficial),

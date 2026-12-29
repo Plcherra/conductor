@@ -1,6 +1,6 @@
 import "package:supabase_flutter/supabase_flutter.dart";
 
-import "conductor_supabase.dart";
+import "elpis_supabase.dart";
 
 class AccountAuthResult {
   const AccountAuthResult({
@@ -17,17 +17,17 @@ class AccountAuthResult {
 class AccountAuth {
   const AccountAuth._();
 
-  static bool get available => ConductorSupabase.initialized;
+  static bool get available => ElpisSupabase.initialized;
 
-  static bool get signedIn => ConductorSupabase.userId != null;
+  static bool get signedIn => ElpisSupabase.userId != null;
 
-  static String? get email => ConductorSupabase.email;
+  static String? get email => ElpisSupabase.email;
 
   static Future<AccountAuthResult> signUp({
     required String email,
     required String password,
   }) async {
-    final client = ConductorSupabase.client;
+    final client = ElpisSupabase.client;
     if (client == null) {
       return const AccountAuthResult(
         ok: false,
@@ -57,7 +57,7 @@ class AccountAuth {
     required String email,
     required String password,
   }) async {
-    final client = ConductorSupabase.client;
+    final client = ElpisSupabase.client;
     if (client == null) {
       return const AccountAuthResult(
         ok: false,
@@ -81,7 +81,7 @@ class AccountAuth {
   }
 
   static Future<AccountAuthResult> sendPasswordReset(String email) async {
-    final client = ConductorSupabase.client;
+    final client = ElpisSupabase.client;
     if (client == null) {
       return const AccountAuthResult(
         ok: false,
@@ -102,7 +102,7 @@ class AccountAuth {
   }
 
   static Future<AccountAuthResult> updatePassword(String password) async {
-    final client = ConductorSupabase.client;
+    final client = ElpisSupabase.client;
     if (client == null) {
       return const AccountAuthResult(
         ok: false,
@@ -123,6 +123,6 @@ class AccountAuth {
   }
 
   static Future<void> signOut() async {
-    await ConductorSupabase.client?.auth.signOut();
+    await ElpisSupabase.client?.auth.signOut();
   }
 }

@@ -73,7 +73,7 @@ class _CallScreenState extends State<CallScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ConductorColors.ivory,
+      backgroundColor: ElpisColors.ivory,
       appBar: AppBar(
         title: Text(_practicing ? copy.practiceTitle : copy.callTitle),
         leading: IconButton(
@@ -106,16 +106,16 @@ class _CallScreenState extends State<CallScreen> {
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: ConductorColors.paper,
+            color: ElpisColors.paper,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: ConductorColors.line),
+            border: Border.all(color: ElpisColors.line),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
                 "RMV Contact Center",
-                style: TextStyle(color: ConductorColors.muted),
+                style: TextStyle(color: ElpisColors.muted),
               ),
               const SizedBox(height: 4),
               const Text(
@@ -123,7 +123,7 @@ class _CallScreenState extends State<CallScreen> {
                 style: TextStyle(
                   fontFamily: "Fraunces",
                   fontSize: 32,
-                  color: ConductorColors.deep,
+                  color: ElpisColors.deep,
                 ),
               ),
               const SizedBox(height: 12),
@@ -137,7 +137,7 @@ class _CallScreenState extends State<CallScreen> {
           icon: const Icon(Icons.call),
           label: Text(copy.dialNow),
           style: FilledButton.styleFrom(
-            backgroundColor: ConductorColors.sage,
+            backgroundColor: ElpisColors.sage,
             padding: const EdgeInsets.symmetric(vertical: 14),
           ),
         ),
@@ -191,8 +191,8 @@ class _CallScreenState extends State<CallScreen> {
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 color: turn.fromRmv
-                    ? ConductorColors.sage
-                    : ConductorColors.clay,
+                    ? ElpisColors.sage
+                    : ElpisColors.clay,
               ),
             ),
             const SizedBox(height: 12),
@@ -201,9 +201,9 @@ class _CallScreenState extends State<CallScreen> {
               constraints: const BoxConstraints(minHeight: 160),
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: ConductorColors.paper,
+                color: ElpisColors.paper,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: ConductorColors.line),
+                border: Border.all(color: ElpisColors.line),
               ),
               child: Text(
                 turn.text,
@@ -216,7 +216,7 @@ class _CallScreenState extends State<CallScreen> {
           FilledButton(
             onPressed: done ? _dial : () => setState(() => _step += 1),
             style: FilledButton.styleFrom(
-              backgroundColor: ConductorColors.sage,
+              backgroundColor: ElpisColors.sage,
               padding: const EdgeInsets.symmetric(vertical: 14),
             ),
             child: Text(done ? copy.dialNow : copy.nextLine),

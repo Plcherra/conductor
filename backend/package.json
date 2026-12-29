@@ -1,8 +1,8 @@
 {
-  "name": "conductor-backend",
+  "name": "elpis-backend",
   "version": "0.1.0",
   "private": true,
-  "description": "Conductor assistant API: language, intent, bilingual replies, and English call scripts.",
+  "description": "Elpis assistant API: language, intent, bilingual replies, and English call scripts.",
   "type": "module",
   "main": "src/index.js",
   "scripts": {

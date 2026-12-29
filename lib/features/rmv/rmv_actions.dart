@@ -47,7 +47,7 @@ class RmvActions extends StatelessWidget {
               );
             },
             style: FilledButton.styleFrom(
-              backgroundColor: ConductorColors.sage,
+              backgroundColor: ElpisColors.sage,
             ),
             child: Text(
               intent == "rmv_appointment"

@@ -114,17 +114,17 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final mode = recovering ? "recover" : _mode;
 
     return Scaffold(
-      backgroundColor: ConductorColors.ivory,
+      backgroundColor: ElpisColors.ivory,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
           children: [
             const Text(
-              "Conductor",
+              "Elpis",
               style: TextStyle(
                 fontFamily: "Fraunces",
                 fontSize: 34,
-                color: ConductorColors.deep,
+                color: ElpisColors.deep,
               ),
             ),
             const SizedBox(height: 10),
@@ -185,7 +185,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 decoration: InputDecoration(
                   labelText: _es ? "Correo" : "E-mail",
                   filled: true,
-                  fillColor: ConductorColors.paper,
+                  fillColor: ElpisColors.paper,
                 ),
               ),
             if (mode != "reset") ...[
@@ -201,7 +201,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 decoration: InputDecoration(
                   labelText: _es ? "Contraseña" : "Senha",
                   filled: true,
-                  fillColor: ConductorColors.paper,
+                  fillColor: ElpisColors.paper,
                 ),
               ),
             ],
@@ -213,7 +213,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 decoration: InputDecoration(
                   labelText: _es ? "Confirmar contraseña" : "Confirmar senha",
                   filled: true,
-                  fillColor: ConductorColors.paper,
+                  fillColor: ElpisColors.paper,
                 ),
               ),
             ],
@@ -222,7 +222,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               Text(
                 _message!,
                 style: TextStyle(
-                  color: _error ? ConductorColors.clay : ConductorColors.sage,
+                  color: _error ? ElpisColors.clay : ElpisColors.sage,
                   height: 1.4,
                 ),
               ),
@@ -231,7 +231,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             FilledButton(
               onPressed: _busy ? null : _submit,
               style: FilledButton.styleFrom(
-                backgroundColor: ConductorColors.sage,
+                backgroundColor: ElpisColors.sage,
               ),
               child: Text(
                 _busy
@@ -258,9 +258,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             const SizedBox(height: 8),
             Text(
               _es
-                  ? "Conductor guarda la contraseña de esta cuenta. Nunca pide la contraseña del RMV, MyChart, MassHealth ni del correo."
-                  : "O Conductor guarda a senha desta conta. Ele nunca pede a senha do RMV, do MyChart, do MassHealth nem do e-mail.",
-              style: const TextStyle(color: ConductorColors.muted, height: 1.4),
+                  ? "Elpis guarda la contraseña de esta cuenta. Nunca pide la contraseña del RMV, MyChart, MassHealth ni del correo."
+                  : "O Elpis guarda a senha desta conta. Ele nunca pede a senha do RMV, do MyChart, do MassHealth nem do e-mail.",
+              style: const TextStyle(color: ElpisColors.muted, height: 1.4),
             ),
           ],
         ),
@@ -322,7 +322,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   Widget _modeButton(String label, bool selected, VoidCallback onTap) {
     return Material(
-      color: selected ? ConductorColors.sage : ConductorColors.paper,
+      color: selected ? ElpisColors.sage : ElpisColors.paper,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
@@ -333,7 +333,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: selected ? Colors.white : ConductorColors.ink,
+              color: selected ? Colors.white : ElpisColors.ink,
               fontWeight: FontWeight.w700,
             ),
           ),

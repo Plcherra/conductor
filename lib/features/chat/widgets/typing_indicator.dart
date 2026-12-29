@@ -41,9 +41,9 @@ class _TypingIndicatorState extends State<TypingIndicator>
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: ConductorColors.paper,
+              color: ElpisColors.paper,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: ConductorColors.line),
+              border: Border.all(color: ElpisColors.line),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -63,7 +63,7 @@ class _TypingIndicatorState extends State<TypingIndicator>
                               width: 7,
                               height: 7,
                               decoration: const BoxDecoration(
-                                color: ConductorColors.sage,
+                                color: ElpisColors.sage,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -79,7 +79,7 @@ class _TypingIndicatorState extends State<TypingIndicator>
                     widget.label,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: ConductorColors.muted,
+                      color: ElpisColors.muted,
                       fontSize: 13,
                     ),
                   ),

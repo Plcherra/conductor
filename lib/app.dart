@@ -8,16 +8,16 @@ import "features/shell/app_shell.dart";
 import "state/auth_controller.dart";
 import "state/profile_controller.dart";
 
-class ConductorApp extends StatelessWidget {
-  const ConductorApp({super.key});
+class ElpisApp extends StatelessWidget {
+  const ElpisApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return ProviderScope(
       child: MaterialApp(
-        title: "Conductor",
+        title: "Elpis",
         debugShowCheckedModeBanner: false,
-        theme: ConductorTheme.light(),
+        theme: ElpisTheme.light(),
         home: const _RootGate(),
       ),
     );
@@ -35,9 +35,9 @@ class _RootGate extends ConsumerWidget {
         !profile.ready && (!auth.requiresAccount || auth.signedIn);
     if (!auth.ready || waitingForProfile) {
       return const Scaffold(
-        backgroundColor: ConductorColors.ivory,
+        backgroundColor: ElpisColors.ivory,
         body: Center(
-          child: CircularProgressIndicator(color: ConductorColors.sage),
+          child: CircularProgressIndicator(color: ElpisColors.sage),
         ),
       );
     }

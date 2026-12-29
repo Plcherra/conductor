@@ -4,7 +4,7 @@ import "package:shared_preferences/shared_preferences.dart";
 
 import "../models/chat_message.dart";
 import "../models/conversation.dart";
-import "conductor_supabase.dart";
+import "elpis_supabase.dart";
 import "local_keys.dart";
 import "sync_failure.dart";
 
@@ -72,7 +72,7 @@ class HistoryStore {
   const HistoryStore();
 
   Future<HistorySnapshot> load() async {
-    await ConductorSupabase.claimLocalKeys(LocalKeys.userScoped);
+    await ElpisSupabase.claimLocalKeys(LocalKeys.userScoped);
     final local = await _loadLocal();
     try {
       final remote = await _loadRemote();
@@ -103,7 +103,7 @@ class HistoryStore {
   Future<List<Conversation>> _loadLocal() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(
-      ConductorSupabase.localKey(LocalKeys.conversations),
+      ElpisSupabase.localKey(LocalKeys.conversations),
     );
     if (raw == null || raw.isEmpty) return [];
     final decoded = jsonDecode(raw);
@@ -117,14 +117,14 @@ class HistoryStore {
   Future<void> _saveLocal(List<Conversation> conversations) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-      ConductorSupabase.localKey(LocalKeys.conversations),
+      ElpisSupabase.localKey(LocalKeys.conversations),
       jsonEncode(conversations.map((item) => item.toJson()).toList()),
     );
   }
 
   Future<List<Conversation>?> _loadRemote() async {
-    final client = ConductorSupabase.client;
-    final userId = ConductorSupabase.userId;
+    final client = ElpisSupabase.client;
+    final userId = ElpisSupabase.userId;
     if (client == null || userId == null) return null;
     try {
       final conversationRows = await client
@@ -163,7 +163,7 @@ class HistoryStore {
           .map(
             (row) => Conversation(
               id: row["id"] as String,
-              title: row["title"] as String? ?? "Conductor",
+              title: row["title"] as String? ?? "Elpis",
               language: row["language"] == "es" ? "es" : "pt",
               updatedAt:
                   DateTime.tryParse(row["updated_at"] as String? ?? "") ??
@@ -178,8 +178,8 @@ class HistoryStore {
   }
 
   Future<void> _saveRemote(List<Conversation> conversations) async {
-    final client = ConductorSupabase.client;
-    final userId = ConductorSupabase.userId;
+    final client = ElpisSupabase.client;
+    final userId = ElpisSupabase.userId;
     if (client == null || userId == null) return;
     try {
       final existing = await client
