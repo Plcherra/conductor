@@ -62,7 +62,7 @@ void main() {
     expect(find.text("Conductor"), findsOneWidget);
     expect(find.text("Olá, Ana"), findsOneWidget);
     expect(find.text("Habilidades"), findsOneWidget);
-    expect(find.text("Contas conectadas"), findsOneWidget);
+    expect(find.text("Contas oficiais"), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text("RMV Massachusetts"),
       240,
@@ -155,4 +155,37 @@ void main() {
     );
     expect(find.text("DMV de tu estado"), findsOneWidget);
   });
+
+  testWidgets(
+    "official account starts a session instead of a fake connection",
+    (tester) async {
+      tester.view.physicalSize = const Size(430, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(const ConductorApp());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 80));
+
+      await tester.tap(find.text("Contas oficiais"));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 80));
+
+      expect(find.text("Já tenho conta"), findsNothing);
+      expect(find.text("myRMV"), findsOneWidget);
+      expect(find.textContaining("não se ligam com uma senha"), findsOneWidget);
+      await tester.tap(find.text("Começar").first);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 80));
+
+      expect(find.text("Abrir login oficial"), findsOneWidget);
+      expect(find.textContaining("não recebe a senha"), findsOneWidget);
+      expect(find.text("Consegui entrar"), findsOneWidget);
+      await tester.tap(find.text("Consegui entrar"));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 80));
+      expect(find.text("Preparar a renovação"), findsOneWidget);
+    },
+  );
 }

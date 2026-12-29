@@ -85,8 +85,8 @@ class HubScreen extends ConsumerWidget {
                   const SizedBox(height: 8),
                   Text(
                     es
-                        ? "Conductor es el centro. Elige una habilidad o un servicio, o abre las cuentas oficiales."
-                        : "O Conductor é o centro. Escolha uma habilidade ou um serviço, ou abra as contas oficiais.",
+                        ? "Conductor es el centro. Elige una habilidad o un servicio, o entra en una cuenta oficial."
+                        : "O Conductor é o centro. Escolha uma habilidade ou um serviço, ou entre em uma conta oficial.",
                     style: const TextStyle(height: 1.45, fontSize: 16),
                   ),
                   const SizedBox(height: 12),
@@ -118,9 +118,7 @@ class HubScreen extends ConsumerWidget {
                         ),
                       );
                     },
-                    child: Text(
-                      es ? "Cuentas conectadas" : "Contas conectadas",
-                    ),
+                    child: Text(es ? "Cuentas oficiales" : "Contas oficiais"),
                   ),
                   const SizedBox(height: 22),
                   Text(

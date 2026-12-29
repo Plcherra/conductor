@@ -1,6 +1,6 @@
 # Conductor
 
-Conductor is a bilingual assistant prototype for Portuguese and Spanish speakers in the United States. The app starts by asking for a language, then a name, country, and US state. After that, Conductor is the hub: chats, skills such as call scripts and interpreter help, and services such as RMV, DMV, MassHealth, and MyChart. People can mark that they already have an official account and open that site themselves. Conductor does not store those passwords or act inside the account.
+Conductor is a bilingual assistant prototype for Portuguese and Spanish speakers in the United States. The app starts by asking for a language, then a name, country, and US state. After that, Conductor is the hub: chats, skills such as call scripts and interpreter help, and services such as RMV, DMV, MassHealth, and MyChart. Official accounts stay on the official site. Conductor starts that login, waits for you to come back, and then continues the task. It does not store those passwords or act inside the account.
 
 This version is a Flutter chat app with a local mock assistant. An optional Node.js backend can sit in front of OpenAI (or a compatible API). Conductor can prepare a packet, open the official site, and help with a call for Massachusetts RMV, other state DMVs, MyChart, and MassHealth. The user logs in and submits themselves. Conductor does not take over the phone or browser, and it never asks for a password.
 
@@ -23,7 +23,7 @@ The app starts in **local assistant** mode, so you can try it immediately with n
 4. Conductor replies in Portuguese with next steps and an English call script.
 5. Use **Preparar renovação** to build a packet, then open the official myRMV site and submit it yourself.
 6. Use **Ligar para o RMV** to practice the call and dial the official Contact Center from your phone.
-7. Open **Contas conectadas** to mark an official account and open that site. Login stays on the official site.
+7. Open **Contas oficiais**, start myRMV or another service, sign in on the official site, then come back and tell Conductor what happened.
 8. Try **Preciso entrar no MyChart.**, **Preciso de ajuda com o MassHealth.**, or **Quero renovar a carteira na Califórnia.**
 
 You can also type freely, for example `Preciso marcar horário no RMV.`
@@ -70,11 +70,11 @@ Never put the OpenAI key in the Flutter app. Keep it on the server.
 lib/
   core/           theme, copy, compile-time config
   models/         messages, replies, conversations, profile
-  services/       assistant client, mock engine, history, connections, voice stubs
+  services/       assistant client, mock engine, history, official sessions, voice stubs
   plugins/        skills and service plugins
   state/          Riverpod chat and profile controllers
-  features/account/ language-first onboarding and official account links
-  features/hub/   skills, services, and connected accounts
+  features/account/ language-first onboarding and official account sessions
+  features/hub/   skills, services, and official accounts
   features/chat/  assistant-style chat UI and animations
   features/rmv/   Massachusetts RMV packet, official myRMV handoff, call practice
   features/tasks/ MyChart, MassHealth, and other-state DMV flows

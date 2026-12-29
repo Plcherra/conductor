@@ -1,9 +1,9 @@
 import "package:material_ui/material_ui.dart";
 
 import "../../core/theme.dart";
-import "../../features/rmv/link_opener.dart";
+import "../../features/account/service_session_screen.dart";
 import "../../features/tasks/state_dmvs.dart";
-import "../../services/connection_store.dart";
+import "../../services/service_session_store.dart";
 
 class ConnectionsScreen extends StatefulWidget {
   const ConnectionsScreen({
@@ -20,8 +20,8 @@ class ConnectionsScreen extends StatefulWidget {
 }
 
 class _ConnectionsScreenState extends State<ConnectionsScreen> {
-  final _store = ConnectionStore();
-  Set<String> _connected = {};
+  final _store = ServiceSessionStore();
+  Map<String, ServiceSession> _sessions = {};
   bool _ready = false;
 
   bool get _es => widget.language == "es";
@@ -33,33 +33,37 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   }
 
   Future<void> _restore() async {
-    final connected = await _store.load();
+    final sessions = await _store.load();
     setState(() {
-      _connected = connected;
+      _sessions = sessions;
       _ready = true;
     });
   }
 
-  List<_AccountLink> get _links {
+  List<OfficialService> get _services {
     final state = StateDmvs.byCode(widget.stateCode);
     return [
-      _AccountLink(
+      OfficialService(
         id: "license",
         title: widget.stateCode == "MA" ? "myRMV" : (state?.agency ?? "DMV"),
         url: widget.stateCode == "MA"
             ? "https://www.mass.gov/myrmv"
             : (state?.url ?? StateDmvs.usaGovDirectory),
+        kind: widget.stateCode == "MA" ? "rmv" : "dmv",
+        stateCode: widget.stateCode,
       ),
       if (widget.stateCode == "MA")
-        const _AccountLink(
+        const OfficialService(
           id: "masshealth",
           title: "MassHealth",
-          url: "https://www.mass.gov/how-to/apply-for-masshealth-the-health-safety-net-or-the-childrens-medical-security-plan",
+          url: "https://www.mahix.org",
+          kind: "masshealth",
         ),
-      const _AccountLink(
+      const OfficialService(
         id: "mychart",
         title: "MyChart",
         url: "https://www.mychart.org/l/en-us/login/",
+        kind: "mychart",
       ),
     ];
   }
@@ -69,7 +73,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
     return Scaffold(
       backgroundColor: ConductorColors.ivory,
       appBar: AppBar(
-        title: Text(_es ? "Cuentas conectadas" : "Contas conectadas"),
+        title: Text(_es ? "Cuentas oficiales" : "Contas oficiais"),
       ),
       body: !_ready
           ? const Center(
@@ -80,19 +84,19 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
               children: [
                 Text(
                   _es
-                      ? "Conductor puede abrir el sitio oficial para que tú entres. No guarda la contraseña y no actúa dentro de esas cuentas."
-                      : "O Conductor pode abrir o site oficial para você entrar. Ele não guarda a senha e não age dentro dessas contas.",
+                      ? "Estas cuentas no se vinculan con una contraseña dentro de Conductor. Tú entras en el sitio oficial. Cuando vuelves, Conductor sigue la tarea contigo."
+                      : "Essas contas não se ligam com uma senha dentro do Conductor. Você entra no site oficial. Quando volta, o Conductor continua a tarefa com você.",
                   style: const TextStyle(height: 1.45, fontSize: 16),
                 ),
                 const SizedBox(height: 16),
-                ..._links.map(_card),
+                ..._services.map(_card),
               ],
             ),
     );
   }
 
-  Widget _card(_AccountLink link) {
-    final connected = _connected.contains(link.id);
+  Widget _card(OfficialService service) {
+    final status = _sessions[service.id]?.status ?? ServiceSession.idle;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Container(
@@ -106,62 +110,60 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              link.title,
+              service.title,
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
             ),
             const SizedBox(height: 4),
             Text(
-              connected
-                  ? (_es
-                        ? "Marcaste que ya tienes cuenta. El inicio de sesión sigue en el sitio oficial."
-                        : "Você marcou que já tem conta. O login continua no site oficial.")
-                  : (_es
-                        ? "Todavía no marcada. Abre el sitio oficial para entrar."
-                        : "Ainda não marcada. Abra o site oficial para entrar."),
+              _statusLabel(status),
               style: const TextStyle(color: ConductorColors.muted, height: 1.4),
             ),
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                FilledButton(
-                  onPressed: () => const LinkOpener().open(link.url),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: ConductorColors.sage,
+            FilledButton(
+              onPressed: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ServiceSessionScreen(
+                      language: widget.language,
+                      service: service,
+                    ),
                   ),
-                  child: Text(
-                    _es ? "Abrir sitio oficial" : "Abrir site oficial",
-                  ),
-                ),
-                OutlinedButton(
-                  onPressed: () async {
-                    await _store.setConnected(link.id, !connected);
-                    await _restore();
-                  },
-                  child: Text(
-                    connected
-                        ? (_es ? "Desmarcar" : "Desmarcar")
-                        : (_es ? "Ya tengo cuenta" : "Já tenho conta"),
-                  ),
-                ),
-              ],
+                );
+                await _restore();
+              },
+              style: FilledButton.styleFrom(
+                backgroundColor: ConductorColors.sage,
+              ),
+              child: Text(_es ? "Empezar" : "Começar"),
             ),
           ],
         ),
       ),
     );
   }
-}
 
-class _AccountLink {
-  const _AccountLink({
-    required this.id,
-    required this.title,
-    required this.url,
-  });
-
-  final String id;
-  final String title;
-  final String url;
+  String _statusLabel(String status) {
+    switch (status) {
+      case ServiceSession.opened:
+        return _es
+            ? "Abriste el login oficial. Vuelve y di qué pasó."
+            : "Você abriu o login oficial. Volte e diga o que aconteceu.";
+      case ServiceSession.signedIn:
+        return _es
+            ? "Entraste en el sitio oficial. El envío sigue allí."
+            : "Você entrou no site oficial. O envio continua lá.";
+      case ServiceSession.blocked:
+        return _es
+            ? "No pudiste entrar. Conductor puede preparar la llamada."
+            : "Você não conseguiu entrar. O Conductor pode preparar a ligação.";
+      case ServiceSession.noAccount:
+        return _es
+            ? "Todavía no hay cuenta. Créala en el sitio oficial."
+            : "Ainda não há conta. Crie no site oficial.";
+      default:
+        return _es
+            ? "Todavía no empezó. El login queda en el sitio oficial."
+            : "Ainda não começou. O login fica no site oficial.";
+    }
+  }
 }
