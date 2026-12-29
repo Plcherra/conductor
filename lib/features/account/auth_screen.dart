@@ -102,7 +102,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             ? "Si esa cuenta existe, enviamos un enlace para crear una nueva contraseña."
             : "Se essa conta existir, enviamos um link para criar uma nova senha.";
       } else if (!result.ok) {
-        _message = result.message;
+        _message = _friendlyError(result.message);
       }
     });
   }
@@ -129,13 +129,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             ),
             const SizedBox(height: 10),
             Text(
-              recovering
-                  ? (_es
-                        ? "Crea una nueva contraseña."
-                        : "Crie uma nova senha.")
-                  : (_es
-                        ? "Crea tu cuenta. Tus conversaciones y tu perfil quedan solo para ti."
-                        : "Crie sua conta. Suas conversas e o seu perfil ficam só com você."),
+              _subtitle(mode),
               style: const TextStyle(height: 1.45, fontSize: 16),
             ),
             const SizedBox(height: 18),
@@ -156,24 +150,30 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             ),
             const SizedBox(height: 18),
             if (!recovering) ...[
-              SegmentedButton<String>(
-                segments: [
-                  ButtonSegment(
-                    value: "create",
-                    label: Text(_es ? "Crear cuenta" : "Criar conta"),
+              Row(
+                children: [
+                  Expanded(
+                    child: _modeButton(
+                      _es ? "Crear cuenta" : "Criar conta",
+                      mode == "create",
+                      () => setState(() {
+                        _mode = "create";
+                        _message = null;
+                      }),
+                    ),
                   ),
-                  ButtonSegment(
-                    value: "signin",
-                    label: Text(_es ? "Entrar" : "Entrar"),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _modeButton(
+                      "Entrar",
+                      mode != "create",
+                      () => setState(() {
+                        _mode = "signin";
+                        _message = null;
+                      }),
+                    ),
                   ),
                 ],
-                selected: {mode == "reset" ? "signin" : mode},
-                onSelectionChanged: (value) {
-                  setState(() {
-                    _mode = value.first;
-                    _message = null;
-                  });
-                },
               ),
               const SizedBox(height: 16),
             ],
@@ -263,6 +263,80 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               style: const TextStyle(color: ConductorColors.muted, height: 1.4),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  String _subtitle(String mode) {
+    if (mode == "recover") {
+      return _es ? "Crea una nueva contraseña." : "Crie uma nova senha.";
+    }
+    if (mode == "reset") {
+      return _es
+          ? "Escribe tu correo y te enviamos un enlace para crear una nueva contraseña."
+          : "Digite seu e-mail e enviamos um link para criar uma nova senha.";
+    }
+    if (mode == "signin") {
+      return _es
+          ? "Entra con tu cuenta. Tus conversaciones y tu perfil quedan solo para ti."
+          : "Entre com a sua conta. Suas conversas e o seu perfil ficam só com você.";
+    }
+    return _es
+        ? "Crea tu cuenta. Tus conversaciones y tu perfil quedan solo para ti."
+        : "Crie sua conta. Suas conversas e o seu perfil ficam só com você.";
+  }
+
+  String _friendlyError(String? message) {
+    final text = (message ?? "").toLowerCase();
+    if (text.contains("invalid login")) {
+      return _es
+          ? "Correo o contraseña incorrectos."
+          : "E-mail ou senha incorretos.";
+    }
+    if (text.contains("rate limit")) {
+      return _es
+          ? "Hubo demasiados intentos. Espera un momento y vuelve a probar."
+          : "Houve tentativas demais. Espere um momento e tente de novo.";
+    }
+    if (text.contains("not confirmed") ||
+        text.contains("email not confirmed")) {
+      return _es
+          ? "Confirma el correo antes de entrar."
+          : "Confirme o e-mail antes de entrar.";
+    }
+    if (text.contains("already registered") ||
+        text.contains("already been registered")) {
+      return _es
+          ? "Ese correo ya tiene una cuenta. Entra con ella."
+          : "Esse e-mail já tem uma conta. Entre com ela.";
+    }
+    if (text.contains("invalid") && text.contains("email")) {
+      return _es ? "Escribe un correo válido." : "Digite um e-mail válido.";
+    }
+    return message ??
+        (_es
+            ? "No se pudo completar. Inténtalo de nuevo."
+            : "Não foi possível concluir. Tente de novo.");
+  }
+
+  Widget _modeButton(String label, bool selected, VoidCallback onTap) {
+    return Material(
+      color: selected ? ConductorColors.sage : ConductorColors.paper,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: selected ? Colors.white : ConductorColors.ink,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ),
       ),
     );

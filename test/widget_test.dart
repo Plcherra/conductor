@@ -115,6 +115,14 @@ void main() {
 
     expect(find.text("Criar conta"), findsWidgets);
     expect(find.text("Entrar"), findsWidgets);
+    await tester.tap(find.text("Entrar").first);
+    await tester.pump();
+    expect(
+      find.text(
+        "Entre com a sua conta. Suas conversas e o seu perfil ficam só com você.",
+      ),
+      findsOneWidget,
+    );
     expect(find.text("Esqueci minha senha"), findsOneWidget);
     await tester.tap(find.text("Español"));
     await tester.pump();
