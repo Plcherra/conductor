@@ -96,7 +96,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (!_languageChosen) return _languageGate();
 
     return Scaffold(
-      backgroundColor: ConductorColors.ivory,
+      backgroundColor: ElpisColors.ivory,
       appBar: widget.editing
           ? AppBar(
               automaticallyImplyLeading: !widget.embedded,
@@ -122,25 +122,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                "Conductor",
+                "Elpis",
                 style: const TextStyle(
                   fontFamily: "Fraunces",
                   fontSize: 32,
-                  color: ConductorColors.deep,
+                  color: ElpisColors.deep,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 _es
-                    ? "El idioma, el país y el estado ayudan a Conductor a entenderte."
-                    : "O idioma, o país e o estado ajudam o Conductor a entender você.",
+                    ? "El idioma, el país y el estado ayudan a Elpis a entenderte."
+                    : "O idioma, o país e o estado ajudam o Elpis a entender você.",
                 style: const TextStyle(height: 1.45, fontSize: 16),
               ),
               if (ref.watch(authControllerProvider).email != null) ...[
                 const SizedBox(height: 8),
                 Text(
                   ref.watch(authControllerProvider).email!,
-                  style: const TextStyle(color: ConductorColors.muted),
+                  style: const TextStyle(color: ElpisColors.muted),
                 ),
               ],
               const SizedBox(height: 20),
@@ -175,11 +175,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         ? _finish
                         : () => setState(() => _step += 1),
                     style: FilledButton.styleFrom(
-                      backgroundColor: ConductorColors.sage,
+                      backgroundColor: ElpisColors.sage,
                     ),
                     child: Text(
                       _step == 3
-                          ? (_es ? "Entrar a Conductor" : "Entrar no Conductor")
+                          ? (_es ? "Entrar a Elpis" : "Entrar no Elpis")
                           : "Continuar",
                     ),
                   ),
@@ -194,7 +194,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Widget _languageGate() {
     return Scaffold(
-      backgroundColor: ConductorColors.ivory,
+      backgroundColor: ElpisColors.ivory,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 36, 24, 28),
@@ -202,11 +202,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
-                "Conductor",
+                "Elpis",
                 style: TextStyle(
                   fontFamily: "Fraunces",
                   fontSize: 36,
-                  color: ConductorColors.deep,
+                  color: ElpisColors.deep,
                 ),
               ),
               const SizedBox(height: 28),
@@ -222,7 +222,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       fontFamily: "Fraunces",
                       fontSize: 32,
                       height: 1.15,
-                      color: ConductorColors.deep,
+                      color: ElpisColors.deep,
                     ),
                   ),
                 ),
@@ -234,7 +234,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               const Text(
                 "Português  ·  Español",
                 textAlign: TextAlign.center,
-                style: TextStyle(color: ConductorColors.muted),
+                style: TextStyle(color: ElpisColors.muted),
               ),
             ],
           ),
@@ -247,7 +247,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
-        color: ConductorColors.paper,
+        color: ElpisColors.paper,
         borderRadius: BorderRadius.circular(20),
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
@@ -266,7 +266,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
-                color: ConductorColors.ink,
+                color: ElpisColors.ink,
               ),
             ),
           ),
@@ -291,15 +291,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               decoration: InputDecoration(
                 labelText: _es ? "Nombre" : "Nome",
                 filled: true,
-                fillColor: ConductorColors.paper,
+                fillColor: ElpisColors.paper,
               ),
             ),
             const SizedBox(height: 16),
             Text(
               _es
-                  ? "Este perfil queda en tu cuenta de Conductor. Conductor no pide la contraseña de otros sitios."
-                  : "Este perfil fica na sua conta do Conductor. O Conductor não pede a senha de outros sites.",
-              style: const TextStyle(color: ConductorColors.muted, height: 1.4),
+                  ? "Este perfil queda en tu cuenta de Elpis. Elpis no pide la contraseña de otros sitios."
+                  : "Este perfil fica na sua conta do Elpis. O Elpis não pede a senha de outros sites.",
+              style: const TextStyle(color: ElpisColors.muted, height: 1.4),
             ),
           ],
         );
@@ -313,8 +313,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             const SizedBox(height: 8),
             Text(
               _es
-                  ? "El país ayuda a Conductor a entender tu forma de hablar."
-                  : "O país ajuda o Conductor a entender o seu jeito de falar.",
+                  ? "El país ayuda a Elpis a entender tu forma de hablar."
+                  : "O país ajuda o Elpis a entender o seu jeito de falar.",
             ),
             const SizedBox(height: 12),
             ...ProfileCatalog.countriesFor(_language).map(
@@ -365,7 +365,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: selected ? ConductorColors.sage : ConductorColors.paper,
+        color: selected ? ElpisColors.sage : ElpisColors.paper,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onTap: onTap,
@@ -375,7 +375,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             child: Text(
               label,
               style: TextStyle(
-                color: selected ? Colors.white : ConductorColors.ink,
+                color: selected ? Colors.white : ElpisColors.ink,
                 fontWeight: FontWeight.w600,
               ),
             ),

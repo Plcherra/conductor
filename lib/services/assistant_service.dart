@@ -7,7 +7,7 @@ import "../models/assistant_reply.dart";
 import "../models/chat_message.dart";
 import "mock_assistant.dart";
 
-/// Talks to the Conductor backend when [AppConfig.apiBaseUrl] is set.
+/// Talks to the Elpis backend when [AppConfig.apiBaseUrl] is set.
 /// Falls back to the in-app mock assistant so the prototype always works.
 class AssistantService {
   AssistantService({MockAssistant? mock, http.Client? client, String? baseUrl})
@@ -91,8 +91,8 @@ class AssistantService {
       suggestions: fallback.suggestions,
       source: "mock-fallback",
       warning: language == "es"
-          ? "El servidor no respondió. Conductor usó el asistente local."
-          : "O servidor não respondeu. O Conductor usou o assistente local.",
+          ? "El servidor no respondió. Elpis usó el asistente local."
+          : "O servidor não respondeu. O Elpis usou o assistente local.",
     );
   }
 }

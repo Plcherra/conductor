@@ -65,7 +65,7 @@ class UiCopy {
     localMode: "Assistente local",
     connectedMode: "Conectado",
     errorRetry: "Não consegui responder agora. Tente de novo.",
-    thinking: "Conductor está pensando",
+    thinking: "Elpis está pensando",
     tryExample: "Experimente um exemplo",
     saveFailed: "Não foi possível salvar a conversa. Tente de novo.",
     syncFailed: "Não foi possível sincronizar as conversas. Tente de novo.",
@@ -90,7 +90,7 @@ class UiCopy {
     localMode: "Asistente local",
     connectedMode: "Conectado",
     errorRetry: "No pude responder ahora. Inténtalo de nuevo.",
-    thinking: "Conductor está pensando",
+    thinking: "Elpis está pensando",
     tryExample: "Prueba un ejemplo",
     saveFailed: "No se pudo guardar la conversación. Inténtalo de nuevo.",
     syncFailed:

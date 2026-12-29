@@ -29,7 +29,7 @@ class _StatePickerScreenState extends State<StatePickerScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: ConductorColors.ivory,
+      backgroundColor: ElpisColors.ivory,
       appBar: AppBar(title: Text(copy.chooseState)),
       body: Column(
         children: [
@@ -40,7 +40,7 @@ class _StatePickerScreenState extends State<StatePickerScreen> {
               decoration: InputDecoration(
                 hintText: copy.searchStates,
                 filled: true,
-                fillColor: ConductorColors.paper,
+                fillColor: ElpisColors.paper,
                 prefixIcon: const Icon(Icons.search),
               ),
             ),

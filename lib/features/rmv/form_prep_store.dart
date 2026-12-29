@@ -2,7 +2,7 @@ import "dart:convert";
 
 import "package:shared_preferences/shared_preferences.dart";
 
-import "../../services/conductor_supabase.dart";
+import "../../services/elpis_supabase.dart";
 import "../../services/local_keys.dart";
 
 class FormPrepDraft {
@@ -53,9 +53,9 @@ class FormPrepDraft {
 
 class FormPrepStore {
   Future<FormPrepDraft> load() async {
-    await ConductorSupabase.claimLocalKeys(LocalKeys.userScoped);
+    await ElpisSupabase.claimLocalKeys(LocalKeys.userScoped);
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(ConductorSupabase.localKey(LocalKeys.formPrep));
+    final raw = prefs.getString(ElpisSupabase.localKey(LocalKeys.formPrep));
     if (raw == null || raw.isEmpty) return const FormPrepDraft();
     final decoded = jsonDecode(raw);
     if (decoded is! Map) return const FormPrepDraft();
@@ -65,7 +65,7 @@ class FormPrepStore {
   Future<void> save(FormPrepDraft draft) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-      ConductorSupabase.localKey(LocalKeys.formPrep),
+      ElpisSupabase.localKey(LocalKeys.formPrep),
       jsonEncode(draft.toJson()),
     );
   }

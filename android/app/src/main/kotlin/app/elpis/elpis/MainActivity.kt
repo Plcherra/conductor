@@ -1,4 +1,4 @@
-package app.conductor.conductor
+package app.elpis.elpis
 
 import io.flutter.embedding.android.FlutterActivity
 

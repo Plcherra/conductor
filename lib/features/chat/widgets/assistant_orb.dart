@@ -60,14 +60,14 @@ class _AssistantOrbState extends State<AssistantOrb>
               gradient: const RadialGradient(
                 colors: [
                   Color(0xFF8FCBBA),
-                  ConductorColors.sage,
-                  ConductorColors.deep,
+                  ElpisColors.sage,
+                  ElpisColors.deep,
                 ],
                 stops: [0.1, 0.55, 1],
               ),
               boxShadow: [
                 BoxShadow(
-                  color: ConductorColors.sage.withValues(alpha: 0.35),
+                  color: ElpisColors.sage.withValues(alpha: 0.35),
                   blurRadius: glow,
                   spreadRadius: 1,
                 ),

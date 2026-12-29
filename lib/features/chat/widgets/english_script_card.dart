@@ -34,13 +34,13 @@ class EnglishScriptCard extends StatelessWidget {
               const Icon(
                 Icons.record_voice_over_outlined,
                 size: 18,
-                color: ConductorColors.deep,
+                color: ElpisColors.deep,
               ),
               Text(
                 copy.englishScript,
                 style: const TextStyle(
                   fontWeight: FontWeight.w600,
-                  color: ConductorColors.deep,
+                  color: ElpisColors.deep,
                 ),
               ),
               TextButton(
@@ -67,7 +67,7 @@ class EnglishScriptCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             script,
-            style: const TextStyle(height: 1.45, color: ConductorColors.ink),
+            style: const TextStyle(height: 1.45, color: ElpisColors.ink),
           ),
         ],
       ),

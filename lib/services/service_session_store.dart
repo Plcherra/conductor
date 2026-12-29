@@ -2,7 +2,7 @@ import "dart:convert";
 
 import "package:shared_preferences/shared_preferences.dart";
 
-import "conductor_supabase.dart";
+import "elpis_supabase.dart";
 import "local_keys.dart";
 
 class ServiceSession {
@@ -39,7 +39,7 @@ class ServiceSession {
 
 class ServiceSessionStore {
   Future<Map<String, ServiceSession>> load() async {
-    await ConductorSupabase.claimLocalKeys(LocalKeys.userScoped);
+    await ElpisSupabase.claimLocalKeys(LocalKeys.userScoped);
     final local = await _loadLocal();
     final remote = await _loadRemote();
     if (remote != null) {
@@ -71,7 +71,7 @@ class ServiceSessionStore {
   Future<Map<String, ServiceSession>> _loadLocal() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(
-      ConductorSupabase.localKey(LocalKeys.serviceSessions),
+      ElpisSupabase.localKey(LocalKeys.serviceSessions),
     );
     if (raw == null || raw.isEmpty) return {};
     final decoded = jsonDecode(raw);
@@ -87,14 +87,14 @@ class ServiceSessionStore {
   Future<void> _saveLocal(Map<String, ServiceSession> sessions) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-      ConductorSupabase.localKey(LocalKeys.serviceSessions),
+      ElpisSupabase.localKey(LocalKeys.serviceSessions),
       jsonEncode(sessions.map((key, value) => MapEntry(key, value.toJson()))),
     );
   }
 
   Future<Map<String, ServiceSession>?> _loadRemote() async {
-    final client = ConductorSupabase.client;
-    final userId = ConductorSupabase.userId;
+    final client = ElpisSupabase.client;
+    final userId = ElpisSupabase.userId;
     if (client == null || userId == null) return null;
     try {
       final rows = await client
@@ -115,8 +115,8 @@ class ServiceSessionStore {
   }
 
   Future<void> _saveRemote(ServiceSession session) async {
-    final client = ConductorSupabase.client;
-    final userId = ConductorSupabase.userId;
+    final client = ElpisSupabase.client;
+    final userId = ElpisSupabase.userId;
     if (client == null || userId == null) return;
     try {
       await client.from("service_sessions").upsert({

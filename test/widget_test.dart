@@ -1,16 +1,16 @@
-import "package:conductor/app.dart";
-import "package:conductor/core/copy.dart";
-import "package:conductor/features/account/auth_screen.dart";
-import "package:conductor/features/account/connections_screen.dart";
-import "package:conductor/features/chat/chat_screen.dart";
-import "package:conductor/models/chat_message.dart";
-import "package:conductor/models/conversation.dart";
-import "package:conductor/services/detect.dart";
-import "package:conductor/services/history_store.dart";
-import "package:conductor/services/linked_account_store.dart";
-import "package:conductor/services/mock_assistant.dart";
-import "package:conductor/services/sync_failure.dart";
-import "package:conductor/state/chat_controller.dart";
+import "package:elpis/app.dart";
+import "package:elpis/core/copy.dart";
+import "package:elpis/features/account/auth_screen.dart";
+import "package:elpis/features/account/connections_screen.dart";
+import "package:elpis/features/chat/chat_screen.dart";
+import "package:elpis/models/chat_message.dart";
+import "package:elpis/models/conversation.dart";
+import "package:elpis/services/detect.dart";
+import "package:elpis/services/history_store.dart";
+import "package:elpis/services/linked_account_store.dart";
+import "package:elpis/services/mock_assistant.dart";
+import "package:elpis/services/sync_failure.dart";
+import "package:elpis/state/chat_controller.dart";
 import "package:flutter/rendering.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -98,11 +98,11 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const ConductorApp());
+    await tester.pumpWidget(const ElpisApp());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
 
-    expect(find.text("Conductor"), findsOneWidget);
+    expect(find.text("Elpis"), findsOneWidget);
     expect(find.text("Como posso ajudar hoje?"), findsOneWidget);
     expect(find.text("Conversa"), findsOneWidget);
     expect(find.text("Serviços"), findsOneWidget);
@@ -115,7 +115,7 @@ void main() {
     );
     await tester.tap(find.byIcon(Icons.arrow_upward_rounded));
     await tester.pump();
-    expect(find.text("Conductor está pensando"), findsOneWidget);
+    expect(find.text("Elpis está pensando"), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 900));
     await tester.pump(const Duration(milliseconds: 450));
@@ -141,7 +141,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const ConductorApp());
+    await tester.pumpWidget(const ElpisApp());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
 
@@ -192,7 +192,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const ConductorApp());
+    await tester.pumpWidget(const ElpisApp());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
 
@@ -217,7 +217,7 @@ void main() {
     );
     await tester.tap(find.text("California (CA)"));
     await tester.pump();
-    await tester.tap(find.text("Entrar a Conductor"));
+    await tester.tap(find.text("Entrar a Elpis"));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
 
@@ -233,7 +233,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(const ConductorApp());
+      await tester.pumpWidget(const ElpisApp());
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 80));
 
@@ -295,7 +295,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const ConductorApp());
+    await tester.pumpWidget(const ElpisApp());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
 
@@ -327,11 +327,11 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const ConductorApp());
+    await tester.pumpWidget(const ElpisApp());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
 
-    expect(find.text("Conductor"), findsOneWidget);
+    expect(find.text("Elpis"), findsOneWidget);
     expect(find.text("Conversa"), findsOneWidget);
     expect(find.text("Serviços"), findsOneWidget);
     await tester.scrollUntilVisible(
@@ -343,7 +343,7 @@ void main() {
       find.text("Quero renovar minha carteira de motorista no RMV."),
       findsOneWidget,
     );
-    final title = tester.renderObject<RenderParagraph>(find.text("Conductor"));
+    final title = tester.renderObject<RenderParagraph>(find.text("Elpis"));
     expect(title.size.height, lessThan(30));
     expect(tester.takeException(), isNull);
   });
@@ -356,7 +356,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const ConductorApp());
+    await tester.pumpWidget(const ElpisApp());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
 

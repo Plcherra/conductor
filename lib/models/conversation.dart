@@ -41,7 +41,7 @@ class Conversation {
   factory Conversation.fromJson(Map<String, dynamic> json) {
     return Conversation(
       id: json["id"] as String,
-      title: json["title"] as String? ?? "Conductor",
+      title: json["title"] as String? ?? "Elpis",
       language: json["language"] == "es" ? "es" : "pt",
       updatedAt:
           DateTime.tryParse(json["updatedAt"] as String? ?? "") ??

@@ -24,7 +24,7 @@ class ProfileScreen extends ConsumerWidget {
         StateDmvs.byCode(profile.stateCode)?.name ?? profile.stateCode;
 
     return Scaffold(
-      backgroundColor: ConductorColors.ivory,
+      backgroundColor: ElpisColors.ivory,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         title: Text(es ? "Tu cuenta" : "Sua conta"),
@@ -47,12 +47,12 @@ class ProfileScreen extends ConsumerWidget {
             style: const TextStyle(
               fontFamily: "Fraunces",
               fontSize: 32,
-              color: ConductorColors.deep,
+              color: ElpisColors.deep,
             ),
           ),
           if (email != null) ...[
             const SizedBox(height: 6),
-            Text(email, style: const TextStyle(color: ConductorColors.muted)),
+            Text(email, style: const TextStyle(color: ElpisColors.muted)),
           ],
           const SizedBox(height: 18),
           _row(es ? "Idioma" : "Idioma", es ? "Español" : "Português"),
@@ -68,16 +68,16 @@ class ProfileScreen extends ConsumerWidget {
               );
             },
             style: FilledButton.styleFrom(
-              backgroundColor: ConductorColors.sage,
+              backgroundColor: ElpisColors.sage,
             ),
             child: Text(es ? "Editar perfil" : "Editar perfil"),
           ),
           const SizedBox(height: 12),
           Text(
             es
-                ? "Conductor guarda este perfil en tu cuenta. Nunca pide la contraseña de otros sitios."
-                : "O Conductor guarda este perfil na sua conta. Ele nunca pede a senha de outros sites.",
-            style: const TextStyle(color: ConductorColors.muted, height: 1.4),
+                ? "Elpis guarda este perfil en tu cuenta. Nunca pide la contraseña de otros sitios."
+                : "O Elpis guarda este perfil na sua conta. Ele nunca pede a senha de outros sites.",
+            style: const TextStyle(color: ElpisColors.muted, height: 1.4),
           ),
         ],
       ),
@@ -90,16 +90,16 @@ class ProfileScreen extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: ConductorColors.paper,
+          color: ElpisColors.paper,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: ConductorColors.line),
+          border: Border.all(color: ElpisColors.line),
         ),
         child: Row(
           children: [
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(color: ConductorColors.muted),
+                style: const TextStyle(color: ElpisColors.muted),
               ),
             ),
             Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),

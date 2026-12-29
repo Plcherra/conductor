@@ -54,11 +54,11 @@ class HubScreen extends ConsumerWidget {
                       const SizedBox(width: 12),
                       const Expanded(
                         child: Text(
-                          "Conductor",
+                          "Elpis",
                           style: TextStyle(
                             fontFamily: "Fraunces",
                             fontSize: 28,
-                            color: ConductorColors.deep,
+                            color: ElpisColors.deep,
                           ),
                         ),
                       ),
@@ -83,7 +83,7 @@ class HubScreen extends ConsumerWidget {
                     style: const TextStyle(
                       fontFamily: "Fraunces",
                       fontSize: 30,
-                      color: ConductorColors.deep,
+                      color: ElpisColors.deep,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -103,11 +103,11 @@ class HubScreen extends ConsumerWidget {
                   FilledButton(
                     onPressed: () => _openChat(context, ref, profile, null),
                     style: FilledButton.styleFrom(
-                      backgroundColor: ConductorColors.sage,
+                      backgroundColor: ElpisColors.sage,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                     child: Text(
-                      es ? "Hablar con Conductor" : "Falar com o Conductor",
+                      es ? "Hablar con Elpis" : "Falar com o Elpis",
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -135,7 +135,7 @@ class HubScreen extends ConsumerWidget {
                     es ? "Habilidades" : "Habilidades",
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
-                      color: ConductorColors.sage,
+                      color: ElpisColors.sage,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -156,7 +156,7 @@ class HubScreen extends ConsumerWidget {
                     es ? "Servicios" : "Serviços",
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
-                      color: ConductorColors.sage,
+                      color: ElpisColors.sage,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -189,7 +189,7 @@ class HubScreen extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: ConductorColors.paper,
+        color: ElpisColors.paper,
         borderRadius: BorderRadius.circular(20),
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
@@ -210,7 +210,7 @@ class HubScreen extends ConsumerWidget {
                 Text(
                   body,
                   style: const TextStyle(
-                    color: ConductorColors.muted,
+                    color: ElpisColors.muted,
                     height: 1.4,
                   ),
                 ),
@@ -226,9 +226,9 @@ class HubScreen extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: ConductorColors.paper,
+        color: ElpisColors.paper,
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: ConductorColors.line),
+        border: Border.all(color: ElpisColors.line),
       ),
       child: Text(label, style: const TextStyle(fontSize: 13)),
     );

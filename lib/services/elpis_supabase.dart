@@ -3,8 +3,8 @@ import "package:supabase_flutter/supabase_flutter.dart";
 
 import "../core/config.dart";
 
-class ConductorSupabase {
-  const ConductorSupabase._();
+class ElpisSupabase {
+  const ElpisSupabase._();
 
   static bool _started = false;
   static bool _initialized = false;
