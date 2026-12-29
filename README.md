@@ -13,6 +13,13 @@ flutter pub get
 flutter run
 ```
 
+For a production web build:
+
+```bash
+npm run build
+npm start
+```
+
 The app starts in **local assistant** mode, so you can try it immediately with no API keys.
 
 ### Example conversation

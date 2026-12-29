@@ -1,0 +1,12 @@
+{
+  "name": "conductor",
+  "private": true,
+  "description": "Bilingual Conductor assistant for Portuguese and Spanish speakers in the US.",
+  "scripts": {
+    "build": "node scripts/build-web.mjs",
+    "start": "node scripts/serve-web.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
