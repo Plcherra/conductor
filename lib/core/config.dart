@@ -9,5 +9,18 @@ class AppConfig {
 
   static const apiBaseUrl = String.fromEnvironment("API_BASE_URL");
 
+  static const supabaseUrl = String.fromEnvironment(
+    "SUPABASE_URL",
+    defaultValue: "https://pkowdlmebkayaapdcrnn.supabase.co",
+  );
+
+  static const supabasePublishableKey = String.fromEnvironment(
+    "SUPABASE_PUBLISHABLE_KEY",
+    defaultValue: "sb_publishable_RYUA-jnxN5fxOH8I1eRGlQ__gP3swN8",
+  );
+
   static bool get hasRemoteBackend => apiBaseUrl.trim().isNotEmpty;
+
+  static bool get hasSupabase =>
+      supabaseUrl.trim().isNotEmpty && supabasePublishableKey.trim().isNotEmpty;
 }

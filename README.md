@@ -29,7 +29,11 @@ The app starts in **local assistant** mode, so you can try it immediately with n
 
 You can also type freely, for example `Preciso marcar horário no RMV.`
 
-Conversation history is stored on the device.
+Conversation history, the profile, official session notes, and sample account flags are stored on the device. When Supabase anonymous sign-in is on, the same data also syncs to the Conductor project, and each person only sees their own rows. Conductor does not store passwords, Social Security numbers, or full license numbers.
+
+The Flutter app uses the public Supabase URL and publishable key. You can override them with `--dart-define=SUPABASE_URL=...` and `--dart-define=SUPABASE_PUBLISHABLE_KEY=...`. Never put a secret or service-role key in the app.
+
+Anonymous sign-in has to be enabled in the Conductor Supabase project before remote sync starts. Until then, the app keeps working from local storage.
 
 ## Optional backend
 
@@ -71,7 +75,7 @@ Never put the OpenAI key in the Flutter app. Keep it on the server.
 lib/
   core/           theme, copy, compile-time config
   models/         messages, replies, conversations, profile
-  services/       assistant client, mock engine, history, official sessions, voice stubs
+  services/       assistant client, mock engine, local stores, Supabase sync, voice stubs
   plugins/        skills and service plugins
   state/          Riverpod chat and profile controllers
   features/account/ language-first onboarding and official account sessions
@@ -80,6 +84,7 @@ lib/
   features/rmv/   Massachusetts RMV packet, official myRMV handoff, call practice
   features/tasks/ MyChart, MassHealth, and other-state DMV flows
 backend/          Express API with mock + OpenAI modes
+supabase/         Conductor tables and row-level security
 ```
 
 ## Official sites and calls

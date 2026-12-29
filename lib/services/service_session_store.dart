@@ -2,6 +2,8 @@ import "dart:convert";
 
 import "package:shared_preferences/shared_preferences.dart";
 
+import "conductor_supabase.dart";
+
 class ServiceSession {
   const ServiceSession({
     required this.id,
@@ -38,6 +40,35 @@ class ServiceSessionStore {
   static const _key = "conductor.service_sessions.v1";
 
   Future<Map<String, ServiceSession>> load() async {
+    final local = await _loadLocal();
+    final remote = await _loadRemote();
+    if (remote != null) {
+      if (remote.isEmpty && local.isNotEmpty) {
+        for (final session in local.values) {
+          await _saveRemote(session);
+        }
+        return local;
+      }
+      await _saveLocal(remote);
+      return remote;
+    }
+    return local;
+  }
+
+  Future<ServiceSession> save(String id, String status) async {
+    final sessions = await _loadLocal();
+    final session = ServiceSession(
+      id: id,
+      status: status,
+      updatedAt: DateTime.now(),
+    );
+    sessions[id] = session;
+    await _saveLocal(sessions);
+    await _saveRemote(session);
+    return session;
+  }
+
+  Future<Map<String, ServiceSession>> _loadLocal() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_key);
     if (raw == null || raw.isEmpty) return {};
@@ -51,19 +82,49 @@ class ServiceSessionStore {
     });
   }
 
-  Future<ServiceSession> save(String id, String status) async {
-    final sessions = await load();
-    final session = ServiceSession(
-      id: id,
-      status: status,
-      updatedAt: DateTime.now(),
-    );
-    sessions[id] = session;
+  Future<void> _saveLocal(Map<String, ServiceSession> sessions) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
       _key,
       jsonEncode(sessions.map((key, value) => MapEntry(key, value.toJson()))),
     );
-    return session;
+  }
+
+  Future<Map<String, ServiceSession>?> _loadRemote() async {
+    final client = ConductorSupabase.client;
+    final userId = ConductorSupabase.userId;
+    if (client == null || userId == null) return null;
+    try {
+      final rows = await client
+          .from("service_sessions")
+          .select()
+          .eq("user_id", userId);
+      return {
+        for (final row in rows)
+          row["service_id"] as String: ServiceSession(
+            id: row["service_id"] as String,
+            status: row["status"] as String? ?? ServiceSession.idle,
+            updatedAt: DateTime.tryParse(row["updated_at"] as String? ?? ""),
+          ),
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _saveRemote(ServiceSession session) async {
+    final client = ConductorSupabase.client;
+    final userId = ConductorSupabase.userId;
+    if (client == null || userId == null) return;
+    try {
+      await client.from("service_sessions").upsert({
+        "user_id": userId,
+        "service_id": session.id,
+        "status": session.status,
+        "updated_at": (session.updatedAt ?? DateTime.now())
+            .toUtc()
+            .toIso8601String(),
+      });
+    } catch (_) {}
   }
 }
