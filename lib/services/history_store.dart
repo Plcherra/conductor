@@ -64,7 +64,7 @@ class HistoryStore {
           .from("messages")
           .select()
           .eq("user_id", userId)
-          .order("created_at");
+          .order("created_at", ascending: true);
       final messagesByConversation = <String, List<ChatMessage>>{};
       for (final row in messageRows) {
         final conversationId = row["conversation_id"] as String?;
@@ -79,10 +79,13 @@ class HistoryStore {
                 "id": row["id"],
                 "role": row["role"],
                 "text": row["body"],
-                "createdAt": row["created_at"],
+                "createdAt": row["created_at"]?.toString(),
                 ...payload,
               }),
             );
+      }
+      for (final messages in messagesByConversation.values) {
+        messages.sort(compareChatMessages);
       }
       return conversationRows
           .map(

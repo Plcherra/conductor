@@ -12,10 +12,12 @@ class ConnectionsScreen extends StatefulWidget {
     super.key,
     required this.language,
     required this.stateCode,
+    this.inShell = false,
   });
 
   final String language;
   final String stateCode;
+  final bool inShell;
 
   @override
   State<ConnectionsScreen> createState() => _ConnectionsScreenState();
@@ -91,6 +93,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
     return Scaffold(
       backgroundColor: ConductorColors.ivory,
       appBar: AppBar(
+        automaticallyImplyLeading: !widget.inShell,
         title: Text(_es ? "Cuentas y conexiones" : "Contas e conexões"),
       ),
       body: !_ready

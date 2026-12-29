@@ -10,9 +10,14 @@ import "../../state/auth_controller.dart";
 import "../../state/profile_controller.dart";
 
 class OnboardingScreen extends ConsumerStatefulWidget {
-  const OnboardingScreen({super.key, this.editing = false});
+  const OnboardingScreen({
+    super.key,
+    this.editing = false,
+    this.embedded = false,
+  });
 
   final bool editing;
+  final bool embedded;
 
   @override
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -81,7 +86,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             completed: true,
           ),
         );
-    if (widget.editing && mounted) Navigator.of(context).pop();
+    if (widget.editing && !widget.embedded && mounted) {
+      Navigator.of(context).pop();
+    }
   }
 
   @override
@@ -92,13 +99,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       backgroundColor: ConductorColors.ivory,
       appBar: widget.editing
           ? AppBar(
+              automaticallyImplyLeading: !widget.embedded,
               title: Text(_es ? "Tu cuenta" : "Sua conta"),
               actions: [
                 if (ref.watch(authControllerProvider).signedIn)
                   TextButton(
                     onPressed: () async {
                       await ref.read(authControllerProvider.notifier).signOut();
-                      if (context.mounted) Navigator.of(context).pop();
+                      if (!widget.embedded && context.mounted) {
+                        Navigator.of(context).pop();
+                      }
                     },
                     child: Text(_es ? "Salir" : "Sair"),
                   ),

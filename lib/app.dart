@@ -4,7 +4,7 @@ import "package:material_ui/material_ui.dart";
 import "core/theme.dart";
 import "features/account/auth_screen.dart";
 import "features/account/onboarding_screen.dart";
-import "features/chat/chat_screen.dart";
+import "features/shell/app_shell.dart";
 import "state/auth_controller.dart";
 import "state/profile_controller.dart";
 
@@ -47,6 +47,6 @@ class _RootGate extends ConsumerWidget {
     if (!profile.profile.completed) {
       return const OnboardingScreen();
     }
-    return const ChatScreen();
+    return const AppShell();
   }
 }

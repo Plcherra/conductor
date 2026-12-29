@@ -11,11 +11,14 @@ import "../../plugins/plugin_catalog.dart";
 import "../../plugins/skill_catalog.dart";
 import "../../state/chat_controller.dart";
 import "../../state/profile_controller.dart";
+import "../../state/shell_controller.dart";
 import "../chat/widgets/ambient_background.dart";
 import "../chat/widgets/assistant_orb.dart";
 
 class HubScreen extends ConsumerWidget {
-  const HubScreen({super.key});
+  const HubScreen({super.key, this.inShell = false});
+
+  final bool inShell;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,18 +62,19 @@ class HubScreen extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      IconButton(
-                        tooltip: es ? "Cuenta" : "Conta",
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  const OnboardingScreen(editing: true),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.person_outline),
-                      ),
+                      if (!inShell)
+                        IconButton(
+                          tooltip: es ? "Cuenta" : "Conta",
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    const OnboardingScreen(editing: true),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.person_outline),
+                        ),
                     ],
                   ),
                   const SizedBox(height: 18),
@@ -85,8 +89,8 @@ class HubScreen extends ConsumerWidget {
                   const SizedBox(height: 8),
                   Text(
                     es
-                        ? "Conductor es el centro. Elige una habilidad o un servicio, o entra en una cuenta oficial."
-                        : "O Conductor é o centro. Escolha uma habilidade ou um serviço, ou entre em uma conta oficial.",
+                        ? "Elige una habilidad o un servicio, o entra en una cuenta oficial."
+                        : "Escolha uma habilidade ou um serviço, ou entre em uma conta oficial.",
                     style: const TextStyle(height: 1.45, fontSize: 16),
                   ),
                   const SizedBox(height: 12),
@@ -109,6 +113,12 @@ class HubScreen extends ConsumerWidget {
                   const SizedBox(height: 12),
                   OutlinedButton(
                     onPressed: () {
+                      if (inShell) {
+                        ref
+                            .read(shellTabProvider.notifier)
+                            .open(ShellTabController.accounts);
+                        return;
+                      }
                       Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => ConnectionsScreen(
@@ -236,6 +246,11 @@ class HubScreen extends ConsumerWidget {
       await chat.startNewChat();
     }
     if (!context.mounted) return;
+    if (inShell) {
+      ref.read(shellTabProvider.notifier).open(ShellTabController.chat);
+      if (prompt != null) await chat.send(prompt);
+      return;
+    }
     final opened = Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => const ChatScreen()));
     if (prompt != null) {

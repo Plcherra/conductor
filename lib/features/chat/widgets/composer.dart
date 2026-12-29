@@ -25,7 +25,7 @@ class Composer extends StatelessWidget {
     return Container(
       padding: EdgeInsets.fromLTRB(narrow ? 6 : 12, 10, narrow ? 8 : 12, 12),
       decoration: BoxDecoration(
-        color: ConductorColors.paper.withValues(alpha: 0.92),
+        color: ConductorColors.paper,
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: ConductorColors.line),
         boxShadow: [

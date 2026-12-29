@@ -18,7 +18,9 @@ import "widgets/message_bubble.dart";
 import "widgets/typing_indicator.dart";
 
 class ChatScreen extends ConsumerStatefulWidget {
-  const ChatScreen({super.key});
+  const ChatScreen({super.key, this.inShell = false});
+
+  final bool inShell;
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
@@ -101,7 +103,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            _Header(copy: copy, wide: wide),
+                            _Header(
+                              copy: copy,
+                              wide: wide,
+                              inShell: widget.inShell,
+                            ),
                             Expanded(
                               child: _ConversationBody(
                                 copy: copy,
@@ -126,43 +132,58 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                   ),
                                 ),
                               ),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                              child: _SuggestionRow(
-                                suggestions: state.suggestions,
-                                onTap: state.isSending ? null : _send,
-                              ),
-                            ),
-                            Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                MediaQuery.sizeOf(context).width < 380
-                                    ? 10
-                                    : 16,
-                                0,
-                                MediaQuery.sizeOf(context).width < 380
-                                    ? 10
-                                    : 16,
-                                16,
-                              ),
-                              child: Composer(
-                                controller: _composer,
-                                copy: copy,
-                                enabled: !state.isSending,
-                                onSend: _send,
-                                onVoice: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(copy.voiceSoon),
-                                      behavior: SnackBarBehavior.floating,
-                                      margin: const EdgeInsets.fromLTRB(
+                            ColoredBox(
+                              color: ConductorColors.ivory,
+                              child: Column(
+                                children: [
+                                  if (state.messages.isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(
                                         16,
-                                        0,
+                                        8,
                                         16,
-                                        108,
+                                        8,
+                                      ),
+                                      child: _SuggestionRow(
+                                        suggestions: state.suggestions,
+                                        onTap: state.isSending ? null : _send,
                                       ),
                                     ),
-                                  );
-                                },
+                                  Padding(
+                                    padding: EdgeInsets.fromLTRB(
+                                      MediaQuery.sizeOf(context).width < 380
+                                          ? 10
+                                          : 16,
+                                      0,
+                                      MediaQuery.sizeOf(context).width < 380
+                                          ? 10
+                                          : 16,
+                                      16,
+                                    ),
+                                    child: Composer(
+                                      controller: _composer,
+                                      copy: copy,
+                                      enabled: !state.isSending,
+                                      onSend: _send,
+                                      onVoice: () {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(copy.voiceSoon),
+                                            behavior: SnackBarBehavior.floating,
+                                            margin: const EdgeInsets.fromLTRB(
+                                              16,
+                                              0,
+                                              16,
+                                              108,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
@@ -181,10 +202,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 }
 
 class _Header extends ConsumerWidget {
-  const _Header({required this.copy, required this.wide});
+  const _Header({
+    required this.copy,
+    required this.wide,
+    required this.inShell,
+  });
 
   final UiCopy copy;
   final bool wide;
+  final bool inShell;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -301,7 +327,7 @@ class _Header extends ConsumerWidget {
                 ),
                 const SizedBox(width: 8),
               ],
-              if (compact)
+              if (compact && !inShell)
                 PopupMenuButton<String>(
                   tooltip: state.language == "es" ? "Más" : "Mais",
                   onSelected: (value) {
@@ -449,18 +475,19 @@ class _ConversationBody extends ConsumerWidget {
     }
 
     if (state.messages.isEmpty && !state.isSending) {
+      final narrow = MediaQuery.sizeOf(context).width < 380;
       return ListView(
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
+        padding: EdgeInsets.fromLTRB(24, narrow ? 8 : 24, 24, 12),
         children: [
-          const SizedBox(height: 24),
-          const Center(child: AssistantOrb(size: 108)),
-          const SizedBox(height: 22),
+          SizedBox(height: narrow ? 4 : 24),
+          Center(child: AssistantOrb(size: narrow ? 72 : 108)),
+          SizedBox(height: narrow ? 14 : 22),
           Text(
             copy.emptyTitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: "Fraunces",
-              fontSize: 32,
+              fontSize: narrow ? 28 : 32,
               color: ConductorColors.deep,
             ),
           ),
@@ -474,7 +501,7 @@ class _ConversationBody extends ConsumerWidget {
               fontSize: 16,
             ),
           ),
-          const SizedBox(height: 28),
+          SizedBox(height: narrow ? 18 : 28),
           Text(
             copy.tryExample,
             textAlign: TextAlign.center,
@@ -483,6 +510,11 @@ class _ConversationBody extends ConsumerWidget {
               color: ConductorColors.sage,
             ),
           ),
+          const SizedBox(height: 12),
+          for (final text in state.suggestions) ...[
+            _ExampleButton(text: text, onTap: () => onSuggestion(text)),
+            const SizedBox(height: 8),
+          ],
         ],
       );
     }
@@ -509,6 +541,32 @@ class _ConversationBody extends ConsumerWidget {
   }
 }
 
+class _ExampleButton extends StatelessWidget {
+  const _ExampleButton({required this.text, required this.onTap});
+
+  final String text;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: ConductorColors.paper,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: ConductorColors.line),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Text(text, style: const TextStyle(height: 1.35)),
+        ),
+      ),
+    );
+  }
+}
+
 class _SuggestionRow extends StatelessWidget {
   const _SuggestionRow({required this.suggestions, required this.onTap});
 
@@ -526,7 +584,7 @@ class _SuggestionRow extends StatelessWidget {
         itemBuilder: (context, index) {
           final text = suggestions[index];
           return ActionChip(
-            label: Text(text, overflow: TextOverflow.ellipsis),
+            label: Text(text),
             onPressed: onTap == null ? null : () => onTap!(text),
             backgroundColor: ConductorColors.paper,
             side: const BorderSide(color: ConductorColors.line),
@@ -552,115 +610,117 @@ class _HistoryRail extends ConsumerWidget {
       language: profile.language,
       stateCode: profile.stateCode,
     );
-    return Container(
-      decoration: BoxDecoration(
-        color: ConductorColors.paper.withValues(alpha: inSheet ? 1 : 0.72),
-        border: inSheet
-            ? null
-            : const Border(right: BorderSide(color: ConductorColors.line)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
-            child: Text(
-              copy.history,
-              style: const TextStyle(fontFamily: "Fraunces", fontSize: 22),
+    return Material(
+      color: ConductorColors.paper.withValues(alpha: inSheet ? 1 : 0.72),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: inSheet
+              ? null
+              : const Border(right: BorderSide(color: ConductorColors.line)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
+              child: Text(
+                copy.history,
+                style: const TextStyle(fontFamily: "Fraunces", fontSize: 22),
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: FilledButton.tonal(
-              onPressed: () {
-                ref.read(chatControllerProvider.notifier).startNewChat();
-                if (inSheet) Navigator.of(context).pop();
-              },
-              child: Text(copy.newChat),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: FilledButton.tonal(
+                onPressed: () {
+                  ref.read(chatControllerProvider.notifier).startNewChat();
+                  if (inSheet) Navigator.of(context).pop();
+                },
+                child: Text(copy.newChat),
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: ListView(
-              children: [
-                if (state.conversations.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Text(
-                      copy.historyEmpty,
-                      style: const TextStyle(color: ConductorColors.muted),
-                    ),
-                  )
-                else
-                  ...state.conversations.map((conversation) {
-                    final selected = conversation.id == state.activeId;
-                    return ListTile(
-                      selected: selected,
-                      title: Text(
-                        conversation.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+            const SizedBox(height: 8),
+            Expanded(
+              child: ListView(
+                children: [
+                  if (state.conversations.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Text(
+                        copy.historyEmpty,
+                        style: const TextStyle(color: ConductorColors.muted),
                       ),
-                      subtitle: Text(conversation.language.toUpperCase()),
-                      onTap: () {
-                        ref
-                            .read(chatControllerProvider.notifier)
-                            .openConversation(conversation.id);
-                        if (inSheet) Navigator.of(context).pop();
-                      },
-                    );
-                  }),
-                const Divider(),
-                _railLabel(es ? "Habilidades" : "Habilidades"),
-                ...SkillCatalog.all.map(
-                  (skill) => ListTile(
-                    title: Text(skill.title(profile.language)),
-                    onTap: () => _startPrompt(
-                      context,
-                      ref,
-                      skill.prompt(profile.language),
-                    ),
-                  ),
-                ),
-                _railLabel(es ? "Servicios" : "Serviços"),
-                ...plugins.map(
-                  (plugin) => ListTile(
-                    title: Text(plugin.title(profile.language)),
-                    onTap: () => _startPrompt(
-                      context,
-                      ref,
-                      plugin.prompt(profile.language),
-                    ),
-                  ),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.link),
-                  title: Text(
-                    es ? "Cuentas y conexiones" : "Contas e conexões",
-                  ),
-                  onTap: () {
-                    if (inSheet) Navigator.of(context).pop();
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => ConnectionsScreen(
-                          language: profile.language,
-                          stateCode: profile.stateCode,
+                    )
+                  else
+                    ...state.conversations.map((conversation) {
+                      final selected = conversation.id == state.activeId;
+                      return ListTile(
+                        selected: selected,
+                        title: Text(
+                          conversation.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
+                        subtitle: Text(conversation.language.toUpperCase()),
+                        onTap: () {
+                          ref
+                              .read(chatControllerProvider.notifier)
+                              .openConversation(conversation.id);
+                          if (inSheet) Navigator.of(context).pop();
+                        },
+                      );
+                    }),
+                  const Divider(),
+                  _railLabel(es ? "Habilidades" : "Habilidades"),
+                  ...SkillCatalog.all.map(
+                    (skill) => ListTile(
+                      title: Text(skill.title(profile.language)),
+                      onTap: () => _startPrompt(
+                        context,
+                        ref,
+                        skill.prompt(profile.language),
                       ),
-                    );
-                  },
-                ),
-                ListTile(
-                  title: Text(
-                    StateDmvs.byCode(profile.stateCode)?.name ??
-                        profile.stateCode,
+                    ),
                   ),
-                  subtitle: Text(profile.displayName),
-                ),
-              ],
+                  _railLabel(es ? "Servicios" : "Serviços"),
+                  ...plugins.map(
+                    (plugin) => ListTile(
+                      title: Text(plugin.title(profile.language)),
+                      onTap: () => _startPrompt(
+                        context,
+                        ref,
+                        plugin.prompt(profile.language),
+                      ),
+                    ),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.link),
+                    title: Text(
+                      es ? "Cuentas y conexiones" : "Contas e conexões",
+                    ),
+                    onTap: () {
+                      if (inSheet) Navigator.of(context).pop();
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => ConnectionsScreen(
+                            language: profile.language,
+                            stateCode: profile.stateCode,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  ListTile(
+                    title: Text(
+                      StateDmvs.byCode(profile.stateCode)?.name ??
+                          profile.stateCode,
+                    ),
+                    subtitle: Text(profile.displayName),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

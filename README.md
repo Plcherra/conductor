@@ -1,6 +1,6 @@
 # Conductor
 
-Conductor is a bilingual assistant prototype for Portuguese and Spanish speakers in the United States. The app starts by asking for a language, then a Conductor account, then a name, country, and US state. After that, the home screen is the chat, like a Grok-style assistant: skills, services, and accounts sit beside the conversation. Gmail, Outlook, Yahoo Mail, and Google Calendar can be connected when official authorization exists; this prototype shows a labeled example until those keys are added. myRMV, MyMassGov, DMV, USCIS, and Social Security accounts cannot be handed to Conductor. For a plate renewal or an RMV appointment, Conductor prepares the official steps, and you finish on myRMV.
+Conductor is a bilingual assistant prototype for Portuguese and Spanish speakers in the United States. The app starts by asking for a language, then a Conductor account, then a name, country, and US state. After that, the home screen is the chat, like a Grok-style assistant. On a phone, the bottom bar opens Conversa, Serviços, Contas, and Conta. On a wide screen, skills, services, and accounts sit beside the conversation. Tomorrow's official-connection work is listed in `ROADMAP.md`. Gmail, Outlook, Yahoo Mail, and Google Calendar can be connected when official authorization exists; this prototype shows a labeled example until those keys are added. myRMV, MyMassGov, DMV, USCIS, and Social Security accounts cannot be handed to Conductor. For a plate renewal or an RMV appointment, Conductor prepares the official steps, and you finish on myRMV.
 
 This version is a Flutter chat app with a local mock assistant. An optional Node.js backend can sit in front of OpenAI (or a compatible API). Conductor can prepare a packet, open the official site, and help with a call for Massachusetts RMV, other state DMVs, MyChart, and MassHealth. The user logs in and submits themselves. Conductor does not take over the phone or browser, and it never asks for a password.
 
@@ -81,6 +81,7 @@ lib/
   features/account/ language-first onboarding and official account sessions
   features/hub/   skills, services, and official accounts
   features/chat/  assistant-style chat UI and animations
+  features/shell/ mobile tabs for chat, services, accounts, and profile
   features/rmv/   Massachusetts RMV packet, official myRMV handoff, call practice
   features/tasks/ MyChart, MassHealth, and other-state DMV flows
 backend/          Express API with mock + OpenAI modes

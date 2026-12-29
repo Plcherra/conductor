@@ -1,5 +1,6 @@
 import "package:conductor/app.dart";
 import "package:conductor/features/account/auth_screen.dart";
+import "package:conductor/models/conversation.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:conductor/services/detect.dart";
 import "package:conductor/services/mock_assistant.dart";
@@ -47,6 +48,31 @@ void main() {
     },
   );
 
+  test("restored conversation keeps the user message before the reply", () {
+    final conversation = Conversation.fromJson({
+      "id": "c-1",
+      "title": "Quero renovar a placa do carro.",
+      "language": "pt",
+      "updatedAt": "2026-12-29T03:30:51.000Z",
+      "messages": [
+        {
+          "id": "m-2",
+          "role": "assistant",
+          "text": "Vamos renovar a placa.",
+          "createdAt": "2026-12-29T03:30:51.121Z",
+        },
+        {
+          "id": "m-1",
+          "role": "user",
+          "text": "Quero renovar a placa do carro.",
+          "createdAt": "2026-12-29T03:30:50.258Z",
+        },
+      ],
+    });
+    expect(conversation.messages.first.isUser, isTrue);
+    expect(conversation.messages.last.isUser, isFalse);
+  });
+
   test("mock assistant returns steps and an English script", () async {
     const assistant = MockAssistant();
     final reply = await assistant.respond(
@@ -70,6 +96,10 @@ void main() {
 
     expect(find.text("Conductor"), findsOneWidget);
     expect(find.text("Como posso ajudar hoje?"), findsOneWidget);
+    expect(find.text("Conversa"), findsOneWidget);
+    expect(find.text("Serviços"), findsOneWidget);
+    expect(find.text("Contas"), findsOneWidget);
+    expect(find.text("Conta"), findsOneWidget);
 
     await tester.enterText(
       find.byType(TextField),
@@ -88,16 +118,31 @@ void main() {
     expect(find.text("Preparar renovação"), findsOneWidget);
     expect(find.text("Ligar para o RMV"), findsOneWidget);
 
-    await tester.drag(
-      find.byKey(const Key("conversation-list")),
-      const Offset(0, -1400),
-    );
+    await tester.ensureVisible(find.text("Preparar renovação"));
     await tester.pump();
     await tester.tap(find.text("Preparar renovação"));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text("Preparar a renovação"), findsOneWidget);
     expect(find.textContaining("não pede senha"), findsOneWidget);
+  });
+
+  testWidgets("mobile account tab shows the saved profile", (tester) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ConductorApp());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+
+    await tester.tap(find.text("Conta"));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(find.text("Sua conta"), findsOneWidget);
+    expect(find.text("Editar perfil"), findsOneWidget);
+    expect(find.text("Ana"), findsOneWidget);
   });
 
   testWidgets("account screen can create an account or sign in", (
@@ -184,10 +229,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 80));
 
-      await tester.tap(find.byTooltip("Mais"));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.text("Contas e conexões"));
+      await tester.tap(find.text("Contas"));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 80));
 
@@ -255,10 +297,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 450));
 
     expect(find.textContaining("Vamos renovar a placa"), findsOneWidget);
-    await tester.drag(
-      find.byKey(const Key("conversation-list")),
-      const Offset(0, -1400),
-    );
+    await tester.ensureVisible(find.text("Preparar a placa"));
     await tester.pump();
     await tester.tap(find.text("Preparar a placa"));
     await tester.pump();
@@ -285,6 +324,17 @@ void main() {
     await tester.pump(const Duration(milliseconds: 80));
 
     expect(find.text("Conductor"), findsOneWidget);
+    expect(find.text("Conversa"), findsOneWidget);
+    expect(find.text("Serviços"), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text("Quero renovar minha carteira de motorista no RMV."),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      find.text("Quero renovar minha carteira de motorista no RMV."),
+      findsOneWidget,
+    );
     final title = tester.renderObject<RenderParagraph>(find.text("Conductor"));
     expect(title.size.height, lessThan(30));
     expect(tester.takeException(), isNull);
@@ -315,10 +365,7 @@ void main() {
       find.textContaining("Schedule a Service Center Appointment"),
       findsOneWidget,
     );
-    await tester.drag(
-      find.byKey(const Key("conversation-list")),
-      const Offset(0, -1400),
-    );
+    await tester.ensureVisible(find.text("Preparar o horário"));
     await tester.pump();
     await tester.tap(find.text("Preparar o horário"));
     await tester.pump();

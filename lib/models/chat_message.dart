@@ -46,7 +46,7 @@ class ChatMessage {
       role: json["role"] == "user" ? MessageRole.user : MessageRole.assistant,
       text: json["text"] as String? ?? "",
       createdAt:
-          DateTime.tryParse(json["createdAt"] as String? ?? "") ??
+          DateTime.tryParse(json["createdAt"]?.toString() ?? "") ??
           DateTime.now(),
       nextSteps:
           (json["nextSteps"] as List?)
@@ -64,4 +64,11 @@ class ChatMessage {
       state: json["state"] as String?,
     );
   }
+}
+
+int compareChatMessages(ChatMessage a, ChatMessage b) {
+  final byTime = a.createdAt.compareTo(b.createdAt);
+  if (byTime != 0) return byTime;
+  if (a.isUser != b.isUser) return a.isUser ? -1 : 1;
+  return a.id.compareTo(b.id);
 }

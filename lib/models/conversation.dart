@@ -46,10 +46,16 @@ class Conversation {
       updatedAt:
           DateTime.tryParse(json["updatedAt"] as String? ?? "") ??
           DateTime.now(),
-      messages: (json["messages"] as List? ?? [])
-          .whereType<Map>()
-          .map((item) => ChatMessage.fromJson(Map<String, dynamic>.from(item)))
-          .toList(),
+      messages: _sortedMessages(json["messages"]),
     );
+  }
+
+  static List<ChatMessage> _sortedMessages(Object? raw) {
+    final messages = (raw as List? ?? [])
+        .whereType<Map>()
+        .map((item) => ChatMessage.fromJson(Map<String, dynamic>.from(item)))
+        .toList();
+    messages.sort(compareChatMessages);
+    return messages;
   }
 }
