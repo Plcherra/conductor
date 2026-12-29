@@ -61,8 +61,20 @@ void main() {
 
     expect(find.text("Conductor"), findsOneWidget);
     expect(find.text("Olá, Ana"), findsOneWidget);
+    expect(find.text("Habilidades"), findsOneWidget);
+    expect(find.text("Contas conectadas"), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text("RMV Massachusetts"),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text("RMV Massachusetts"), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.text("Falar com o Conductor"),
+      -240,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text("Falar com o Conductor"));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
@@ -95,7 +107,9 @@ void main() {
     expect(find.textContaining("não pede senha"), findsOneWidget);
   });
 
-  testWidgets("onboarding saves language, dialect, and state", (tester) async {
+  testWidgets("onboarding starts with language, then country and state", (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(430, 900);
     tester.view.devicePixelRatio = 1;
@@ -106,15 +120,18 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
 
-    expect(find.textContaining("Crie seu perfil"), findsOneWidget);
-    await tester.enterText(find.byType(TextField), "Ana");
-    await tester.tap(find.text("Continuar"));
-    await tester.pump();
+    expect(find.text("Português"), findsOneWidget);
+    expect(find.text("Español"), findsOneWidget);
+    expect(find.textContaining("dialeto"), findsNothing);
     await tester.tap(find.text("Español"));
     await tester.pump();
+    await tester.enterText(find.byType(TextField), "Ana");
+    await tester.pump();
     await tester.tap(find.text("Continuar"));
     await tester.pump();
-    expect(find.text("Español de México"), findsOneWidget);
+    expect(find.text("¿De qué país eres?"), findsOneWidget);
+    await tester.tap(find.text("Puerto Rico"));
+    await tester.pump();
     await tester.tap(find.text("Continuar"));
     await tester.pump();
     await tester.scrollUntilVisible(
@@ -129,7 +146,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 80));
 
     expect(find.text("Hola, Ana"), findsOneWidget);
-    expect(find.text("DMV de tu estado"), findsOneWidget);
+    expect(find.text("Puerto Rico"), findsOneWidget);
     expect(find.text("California"), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text("DMV de tu estado"),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text("DMV de tu estado"), findsOneWidget);
   });
 }

@@ -48,6 +48,7 @@ app.post("/api/chat", async (req, res) => {
   const preferred = req.body?.language === "es" || req.body?.language === "pt" ? req.body.language : null;
   const profileState = typeof req.body?.profileState === "string" ? req.body.profileState.toUpperCase() : null;
   const dialect = typeof req.body?.dialect === "string" ? req.body.dialect : null;
+  const countryCode = typeof req.body?.countryCode === "string" ? req.body.countryCode.toUpperCase() : null;
 
   if (!message) {
     res.status(400).json({ error: "message is required" });
@@ -82,6 +83,7 @@ app.post("/api/chat", async (req, res) => {
         history,
         config,
         dialect,
+        countryCode,
         profileState,
       });
       res.json({ ...result, intent: result.intent || intent, state: result.state || state });

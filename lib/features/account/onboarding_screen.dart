@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
@@ -19,9 +21,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _name = TextEditingController();
   int _step = 0;
   String _language = "pt";
-  String _dialect = "pt-BR";
+  String _countryCode = "BR";
   String _stateCode = "MA";
-  bool _loaded = false;
+  bool _languageChosen = false;
+  int _promptIndex = 0;
+  bool _promptVisible = true;
+  Timer? _cycle;
+
+  static const _prompts = [
+    "Choose your language",
+    "Escolha seu idioma",
+    "Elige tu idioma",
+  ];
 
   @override
   void initState() {
@@ -29,13 +40,26 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final profile = ref.read(profileControllerProvider).profile;
     _name.text = profile.displayName;
     _language = profile.language;
-    _dialect = profile.dialect;
+    _countryCode = profile.countryCode;
     _stateCode = profile.stateCode;
-    _loaded = true;
+    _languageChosen = widget.editing || profile.completed;
+    if (widget.editing) _step = 1;
+    _cycle = Timer.periodic(const Duration(seconds: 2), (_) {
+      if (!mounted || _languageChosen || !_promptVisible) return;
+      setState(() => _promptVisible = false);
+      Future<void>.delayed(const Duration(milliseconds: 180), () {
+        if (!mounted || _languageChosen) return;
+        setState(() {
+          _promptIndex = (_promptIndex + 1) % _prompts.length;
+          _promptVisible = true;
+        });
+      });
+    });
   }
 
   @override
   void dispose() {
+    _cycle?.cancel();
     _name.dispose();
     super.dispose();
   }
@@ -43,13 +67,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   bool get _es => _language == "es";
 
   Future<void> _finish() async {
+    final country = ProfileCatalog.country(_countryCode, language: _language);
     await ref
         .read(profileControllerProvider.notifier)
         .save(
           UserProfile(
             displayName: _name.text.trim(),
             language: _language,
-            dialect: _dialect,
+            countryCode: country.code,
+            dialect: country.dialect,
             stateCode: _stateCode,
             completed: true,
           ),
@@ -59,13 +85,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_loaded) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(color: ConductorColors.sage),
-        ),
-      );
-    }
+    if (!_languageChosen) return _languageGate();
 
     return Scaffold(
       backgroundColor: ConductorColors.ivory,
@@ -89,8 +109,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               const SizedBox(height: 8),
               Text(
                 _es
-                    ? "Crea tu perfil. El idioma, el dialecto y el estado ayudan a Conductor a entenderte."
-                    : "Crie seu perfil. O idioma, o dialeto e o estado ajudam o Conductor a entender você.",
+                    ? "El idioma, el país y el estado ayudan a Conductor a entenderte."
+                    : "O idioma, o país e o estado ajudam o Conductor a entender você.",
                 style: const TextStyle(height: 1.45, fontSize: 16),
               ),
               const SizedBox(height: 20),
@@ -102,15 +122,26 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  if (_step > 0)
+                  if (_step > 1 || widget.editing)
                     TextButton(
-                      onPressed: () => setState(() => _step -= 1),
+                      onPressed: () {
+                        if (_step <= 1 && !widget.editing) {
+                          setState(() => _languageChosen = false);
+                        } else {
+                          setState(() => _step -= 1);
+                        }
+                      },
                       child: Text(_es ? "Volver" : "Voltar"),
                     )
                   else
-                    const SizedBox.shrink(),
+                    TextButton(
+                      onPressed: () => setState(() => _languageChosen = false),
+                      child: Text(_es ? "Idioma" : "Idioma"),
+                    ),
                   FilledButton(
-                    onPressed: _step == 3
+                    onPressed: _step == 1 && _name.text.trim().isEmpty
+                        ? null
+                        : _step == 3
                         ? _finish
                         : () => setState(() => _step += 1),
                     style: FilledButton.styleFrom(
@@ -131,9 +162,92 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
+  Widget _languageGate() {
+    return Scaffold(
+      backgroundColor: ConductorColors.ivory,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 36, 24, 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                "Conductor",
+                style: TextStyle(
+                  fontFamily: "Fraunces",
+                  fontSize: 36,
+                  color: ConductorColors.deep,
+                ),
+              ),
+              const SizedBox(height: 28),
+              SizedBox(
+                height: 84,
+                width: double.infinity,
+                child: AnimatedOpacity(
+                  opacity: _promptVisible ? 1 : 0,
+                  duration: const Duration(milliseconds: 180),
+                  child: Text(
+                    _prompts[_promptIndex],
+                    style: const TextStyle(
+                      fontFamily: "Fraunces",
+                      fontSize: 32,
+                      height: 1.15,
+                      color: ConductorColors.deep,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 28),
+              _languageButton("Português", "pt", "BR"),
+              _languageButton("Español", "es", "MX"),
+              const Spacer(),
+              const Text(
+                "Português  ·  Español",
+                textAlign: TextAlign.center,
+                style: TextStyle(color: ConductorColors.muted),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _languageButton(String label, String language, String country) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: ConductorColors.paper,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () {
+            setState(() {
+              _language = language;
+              _countryCode = country;
+              _languageChosen = true;
+              _step = 1;
+            });
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: ConductorColors.ink,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _stepBody() {
     switch (_step) {
-      case 0:
+      case 1:
         return ListView(
           children: [
             Text(
@@ -143,6 +257,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             const SizedBox(height: 12),
             TextField(
               controller: _name,
+              onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: _es ? "Nombre" : "Nome",
                 filled: true,
@@ -152,52 +267,32 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             const SizedBox(height: 16),
             Text(
               _es
-                  ? "Este perfil queda en este aparato. Conductor no pide contraseña de RMV, MassHealth ni MyChart."
-                  : "Este perfil fica neste aparelho. O Conductor não pede senha do RMV, MassHealth ou MyChart.",
+                  ? "Este perfil queda en este aparato. Conductor no pide la contraseña de otros sitios."
+                  : "Este perfil fica neste aparelho. O Conductor não pede a senha de outros sites.",
               style: const TextStyle(color: ConductorColors.muted, height: 1.4),
             ),
-          ],
-        );
-      case 1:
-        return ListView(
-          children: [
-            Text(
-              _es ? "Idioma" : "Idioma",
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
-            ),
-            const SizedBox(height: 12),
-            _choice("Português", _language == "pt", () {
-              setState(() {
-                _language = "pt";
-                _dialect = "pt-BR";
-              });
-            }),
-            _choice("Español", _language == "es", () {
-              setState(() {
-                _language = "es";
-                _dialect = "es-MX";
-              });
-            }),
           ],
         );
       case 2:
         return ListView(
           children: [
             Text(
-              _es ? "Dialecto o variante" : "Dialeto ou variante",
+              _es ? "¿De qué país eres?" : "De qual país você é?",
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
             ),
             const SizedBox(height: 8),
             Text(
               _es
-                  ? "Así Conductor entiende mejor tu forma de hablar."
-                  : "Assim o Conductor entende melhor o seu jeito de falar.",
+                  ? "El país ayuda a Conductor a entender tu forma de hablar."
+                  : "O país ajuda o Conductor a entender o seu jeito de falar.",
             ),
             const SizedBox(height: 12),
-            ...ProfileCatalog.dialectsFor(_language).map(
-              (item) => _choice(item.label(_language), _dialect == item.id, () {
-                setState(() => _dialect = item.id);
-              }),
+            ...ProfileCatalog.countriesFor(_language).map(
+              (item) => _choice(
+                item.label(_language),
+                _countryCode == item.code,
+                () => setState(() => _countryCode = item.code),
+              ),
             ),
           ],
         );
@@ -206,7 +301,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              _es ? "¿En qué estado vives?" : "Em qual estado você mora?",
+              _es
+                  ? "¿En qué estado de EE. UU. vives?"
+                  : "Em qual estado dos EUA você mora?",
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
             ),
             const SizedBox(height: 8),

@@ -1,6 +1,6 @@
 # Conductor
 
-Conductor is a bilingual assistant prototype for Portuguese and Spanish speakers in the United States. People create a local profile with language, dialect, and state, then use Conductor as the hub for service plugins such as RMV, DMV, MassHealth, and MyChart. People can type in Portuguese or Spanish, get calm next steps for real tasks (RMV, clinics, government offices, forms), and see the English they would use on a real call.
+Conductor is a bilingual assistant prototype for Portuguese and Spanish speakers in the United States. The app starts by asking for a language, then a name, country, and US state. After that, Conductor is the hub: chats, skills such as call scripts and interpreter help, and services such as RMV, DMV, MassHealth, and MyChart. People can mark that they already have an official account and open that site themselves. Conductor does not store those passwords or act inside the account.
 
 This version is a Flutter chat app with a local mock assistant. An optional Node.js backend can sit in front of OpenAI (or a compatible API). Conductor can prepare a packet, open the official site, and help with a call for Massachusetts RMV, other state DMVs, MyChart, and MassHealth. The user logs in and submits themselves. Conductor does not take over the phone or browser, and it never asks for a password.
 
@@ -17,13 +17,14 @@ The app starts in **local assistant** mode, so you can try it immediately with n
 
 ### Example conversation
 
-1. Leave the language toggle on **PT**.
-2. Tap **Quero renovar minha carteira de motorista no RMV.**
-3. Conductor replies in Portuguese with next steps and an English call script.
-4. Use **Preparar renovação** to build a packet, then open the official myRMV site and submit it yourself.
-5. Use **Ligar para o RMV** to practice the call and dial the official Contact Center from your phone.
-6. Try **Preciso entrar no MyChart.**, **Preciso de ajuda com o MassHealth.**, or **Quero renovar a carteira na Califórnia.**
-7. Switch to **ES** and try **Necesito hacer una cita en la clínica.**
+1. Choose **Português** or **Español**, then enter a name, country, and US state.
+2. From the hub, open a skill, a service, or **Falar com o Conductor**.
+3. Tap **Quero renovar minha carteira de motorista no RMV.**
+4. Conductor replies in Portuguese with next steps and an English call script.
+5. Use **Preparar renovação** to build a packet, then open the official myRMV site and submit it yourself.
+6. Use **Ligar para o RMV** to practice the call and dial the official Contact Center from your phone.
+7. Open **Contas conectadas** to mark an official account and open that site. Login stays on the official site.
+8. Try **Preciso entrar no MyChart.**, **Preciso de ajuda com o MassHealth.**, or **Quero renovar a carteira na Califórnia.**
 
 You can also type freely, for example `Preciso marcar horário no RMV.`
 
@@ -68,9 +69,12 @@ Never put the OpenAI key in the Flutter app. Keep it on the server.
 ```
 lib/
   core/           theme, copy, compile-time config
-  models/         messages, replies, conversations
-  services/       assistant client, mock engine, history, voice stubs
-  state/          Riverpod chat controller
+  models/         messages, replies, conversations, profile
+  services/       assistant client, mock engine, history, connections, voice stubs
+  plugins/        skills and service plugins
+  state/          Riverpod chat and profile controllers
+  features/account/ language-first onboarding and official account links
+  features/hub/   skills, services, and connected accounts
   features/chat/  assistant-style chat UI and animations
   features/rmv/   Massachusetts RMV packet, official myRMV handoff, call practice
   features/tasks/ MyChart, MassHealth, and other-state DMV flows

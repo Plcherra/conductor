@@ -2,11 +2,13 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../core/theme.dart";
+import "../../features/account/connections_screen.dart";
 import "../../features/account/onboarding_screen.dart";
 import "../../features/chat/chat_screen.dart";
 import "../../features/tasks/state_dmvs.dart";
 import "../../models/user_profile.dart";
 import "../../plugins/plugin_catalog.dart";
+import "../../plugins/skill_catalog.dart";
 import "../../state/chat_controller.dart";
 import "../../state/profile_controller.dart";
 import "../chat/widgets/ambient_background.dart";
@@ -21,8 +23,10 @@ class HubScreen extends ConsumerWidget {
     final es = profile.language == "es";
     final stateName =
         StateDmvs.byCode(profile.stateCode)?.name ?? profile.stateCode;
-    final dialect = ProfileCatalog.dialect(profile.dialect)
-        .label(profile.language);
+    final country = ProfileCatalog.country(
+      profile.countryCode,
+      language: profile.language,
+    ).label(profile.language);
     final plugins = PluginCatalog.forProfile(
       language: profile.language,
       stateCode: profile.stateCode,
@@ -81,15 +85,15 @@ class HubScreen extends ConsumerWidget {
                   const SizedBox(height: 8),
                   Text(
                     es
-                        ? "Conductor es el centro. Elige un servicio y yo te ayudo a prepararlo."
-                        : "O Conductor é o centro. Escolha um serviço e eu ajudo você a preparar.",
+                        ? "Conductor es el centro. Elige una habilidad o un servicio, o abre las cuentas oficiales."
+                        : "O Conductor é o centro. Escolha uma habilidade ou um serviço, ou abra as contas oficiais.",
                     style: const TextStyle(height: 1.45, fontSize: 16),
                   ),
                   const SizedBox(height: 12),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: [_pill(dialect), _pill(stateName)],
+                    children: [_pill(country), _pill(stateName)],
                   ),
                   const SizedBox(height: 20),
                   FilledButton(
@@ -102,7 +106,44 @@ class HubScreen extends ConsumerWidget {
                       es ? "Hablar con Conductor" : "Falar com o Conductor",
                     ),
                   ),
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => ConnectionsScreen(
+                            language: profile.language,
+                            stateCode: profile.stateCode,
+                          ),
+                        ),
+                      );
+                    },
+                    child: Text(
+                      es ? "Cuentas conectadas" : "Contas conectadas",
+                    ),
+                  ),
                   const SizedBox(height: 22),
+                  Text(
+                    es ? "Habilidades" : "Habilidades",
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: ConductorColors.sage,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  ...SkillCatalog.all.map(
+                    (skill) => _tile(
+                      title: skill.title(profile.language),
+                      body: skill.body(profile.language),
+                      onTap: () => _openChat(
+                        context,
+                        ref,
+                        profile,
+                        skill.prompt(profile.language),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   Text(
                     es ? "Servicios" : "Serviços",
                     style: const TextStyle(
@@ -112,48 +153,60 @@ class HubScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 10),
                   ...plugins.map(
-                    (plugin) => Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Material(
-                        color: ConductorColors.paper,
-                        borderRadius: BorderRadius.circular(20),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(20),
-                          onTap: () => _openChat(
-                            context,
-                            ref,
-                            profile,
-                            plugin.prompt(profile.language),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  plugin.title(profile.language),
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 17,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  plugin.body(profile.language),
-                                  style: const TextStyle(
-                                    color: ConductorColors.muted,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                    (plugin) => _tile(
+                      title: plugin.title(profile.language),
+                      body: plugin.body(profile.language),
+                      onTap: () => _openChat(
+                        context,
+                        ref,
+                        profile,
+                        plugin.prompt(profile.language),
                       ),
                     ),
                   ),
                 ],
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tile({
+    required String title,
+    required String body,
+    required VoidCallback onTap,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: ConductorColors.paper,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 17,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  body,
+                  style: const TextStyle(
+                    color: ConductorColors.muted,
+                    height: 1.4,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

@@ -13,6 +13,7 @@ class MockAssistant {
     List<ChatMessage> history = const [],
     String? profileState,
     String? dialect,
+    String? countryCode,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 850));
     final detected = detectLanguage(message, fallback: language);
@@ -39,6 +40,7 @@ class MockAssistant {
       history: history,
       state: state,
       dialect: dialect,
+      countryCode: countryCode,
     );
   }
 
@@ -57,6 +59,7 @@ class MockAssistant {
     List<ChatMessage> history = const [],
     String? state,
     String? dialect,
+    String? countryCode,
   }) {
     final lang = language == "es" ? "es" : "pt";
     final pack = _copy[lang]![intent] ?? _copy[lang]!["general_help"]!;
@@ -67,11 +70,15 @@ class MockAssistant {
     ).hasMatch(message);
 
     var reply = pack.reply;
-    if (dialect != null && dialect.isNotEmpty) {
-      final dialectLabel = ProfileCatalog.dialect(dialect).label(lang);
+    if ((countryCode != null && countryCode.isNotEmpty) ||
+        (dialect != null && dialect.isNotEmpty)) {
+      final country = ProfileCatalog.country(
+        countryCode ?? ProfileCatalog.countryForDialect(dialect!),
+        language: lang,
+      ).label(lang);
       reply = lang == "es"
-          ? "$reply\n\nEstoy usando tu perfil: $dialectLabel."
-          : "$reply\n\nEstou usando o seu perfil: $dialectLabel.";
+          ? "$reply\n\nEstoy usando tu perfil: $country."
+          : "$reply\n\nEstou usando o seu perfil: $country.";
     }
     if (intent == "dmv_other") {
       final stateName = StateDmvs.byCode(resolvedState)?.name;

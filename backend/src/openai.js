@@ -20,10 +20,10 @@ Rules:
 - If the user asks what to say on a call, put the full script in englishScript and a short intro in reply.
 - Never ask the user to paste full SSNs, license numbers, passwords, or immigration IDs.
 - Never offer to log in or submit a form as the user.
-- Use the user's dialect and home state when they are provided. If the home state is not Massachusetts, treat license questions as that state's DMV.
+- Use the user's country and home state when they are provided. If the home state is not Massachusetts, treat license questions as that state's DMV.
 - Keep suggestions in the user's language.`;
 
-export async function completeWithOpenAI({ message, language, history, config, dialect, profileState }) {
+export async function completeWithOpenAI({ message, language, history, config, dialect, countryCode, profileState }) {
   const messages = [
     { role: "system", content: SYSTEM_PROMPT },
     ...history.slice(-12).map((item) => ({
@@ -32,7 +32,7 @@ export async function completeWithOpenAI({ message, language, history, config, d
     })),
     {
       role: "user",
-      content: `Preferred language hint: ${language || "unknown"}\nDialect: ${dialect || "unknown"}\nHome state: ${profileState || "unknown"}\nUser message: ${message}`,
+      content: `Preferred language hint: ${language || "unknown"}\nCountry: ${countryCode || "unknown"}\nSpeech variety: ${dialect || "unknown"}\nHome state: ${profileState || "unknown"}\nUser message: ${message}`,
     },
   ];
 

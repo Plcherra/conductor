@@ -27,6 +27,7 @@ class AssistantService {
     required List<ChatMessage> history,
     String? profileState,
     String? dialect,
+    String? countryCode,
   }) async {
     if (!usesRemote) {
       return _mock.respond(
@@ -35,6 +36,7 @@ class AssistantService {
         history: history,
         profileState: profileState,
         dialect: dialect,
+        countryCode: countryCode,
       );
     }
 
@@ -48,6 +50,7 @@ class AssistantService {
               "language": language,
               "profileState": profileState,
               "dialect": dialect,
+              "countryCode": countryCode,
               "history": history
                   .map(
                     (item) => {
@@ -77,6 +80,7 @@ class AssistantService {
       history: history,
       profileState: profileState,
       dialect: dialect,
+      countryCode: countryCode,
     );
     return AssistantReply(
       language: fallback.language,

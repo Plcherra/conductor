@@ -177,6 +177,7 @@ class ChatController extends Notifier<ChatState> {
             history: conversation.messages,
             profileState: profile.stateCode,
             dialect: profile.dialect,
+            countryCode: profile.countryCode,
           );
 
       final assistantMessage = ChatMessage(
