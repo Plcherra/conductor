@@ -5,8 +5,9 @@ import "../../core/config.dart";
 import "../../core/copy.dart";
 import "../../core/theme.dart";
 import "../../features/account/connections_screen.dart";
-import "../../features/account/onboarding_screen.dart";
+import "../../features/account/profile_screen.dart";
 import "../../features/tasks/state_dmvs.dart";
+import "../../l10n/strings.dart";
 import "../../plugins/plugin_catalog.dart";
 import "../../plugins/skill_catalog.dart";
 import "../../state/chat_controller.dart";
@@ -65,7 +66,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(chatControllerProvider);
-    final copy = UiCopy.of(state.language);
+    final profile = ref.watch(profileControllerProvider).profile;
+    final language = profile.language;
+    final copy = UiCopy.of(language);
     final wide = MediaQuery.sizeOf(context).width >= 980;
 
     ref.listen(chatControllerProvider, (previous, next) {
@@ -105,12 +108,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           children: [
                             _Header(
                               copy: copy,
+                              language: language,
                               wide: wide,
                               inShell: widget.inShell,
                             ),
                             Expanded(
                               child: _ConversationBody(
                                 copy: copy,
+                                language: language,
                                 scroll: _scroll,
                                 onSuggestion: _send,
                               ),
@@ -233,18 +238,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 class _Header extends ConsumerWidget {
   const _Header({
     required this.copy,
+    required this.language,
     required this.wide,
     required this.inShell,
   });
 
   final UiCopy copy;
+  final String language;
   final bool wide;
   final bool inShell;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(chatControllerProvider);
     final remote = ref.watch(assistantServiceProvider).usesRemote;
+    final l10n = l10nFor(language);
+    final phone = MediaQuery.sizeOf(context).width < 980;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
@@ -256,21 +264,19 @@ class _Header extends ConsumerWidget {
             children: [
               if (Navigator.of(context).canPop())
                 IconButton(
-                  tooltip: copy.history,
+                  tooltip: phone ? null : copy.history,
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.arrow_back),
                 )
               else if (!wide)
                 IconButton(
-                  tooltip: copy.history,
+                  tooltip: phone ? null : copy.history,
                   onPressed: () => _openHistory(context, copy),
                   icon: const Icon(Icons.forum_outlined),
                 ),
               if (!compact) ...[
                 IconButton(
-                  tooltip: state.language == "es"
-                      ? "Cuentas y conexiones"
-                      : "Contas e conexões",
+                  tooltip: phone ? null : l10n.accountsAndConnections,
                   onPressed: () {
                     final profile = ref.read(profileControllerProvider).profile;
                     Navigator.of(context).push(
@@ -285,11 +291,11 @@ class _Header extends ConsumerWidget {
                   icon: const Icon(Icons.link),
                 ),
                 IconButton(
-                  tooltip: state.language == "es" ? "Mi perfil" : "Meu perfil",
+                  tooltip: phone ? null : l10n.myProfile,
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (_) => const OnboardingScreen(editing: true),
+                        builder: (_) => const ProfileScreen(),
                       ),
                     );
                   },
@@ -305,7 +311,7 @@ class _Header extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "Elpis",
+                      l10n.appName,
                       maxLines: 1,
                       softWrap: false,
                       overflow: TextOverflow.ellipsis,
@@ -358,7 +364,7 @@ class _Header extends ConsumerWidget {
               ],
               if (compact && !inShell)
                 PopupMenuButton<String>(
-                  tooltip: state.language == "es" ? "Más" : "Mais",
+                  tooltip: phone ? null : l10n.more,
                   onSelected: (value) {
                     final profile = ref.read(profileControllerProvider).profile;
                     if (value == "accounts") {
@@ -373,7 +379,7 @@ class _Header extends ConsumerWidget {
                     } else {
                       Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) => const OnboardingScreen(editing: true),
+                          builder: (_) => const ProfileScreen(),
                         ),
                       );
                     }
@@ -381,21 +387,14 @@ class _Header extends ConsumerWidget {
                   itemBuilder: (context) => [
                     PopupMenuItem(
                       value: "accounts",
-                      child: Text(
-                        state.language == "es"
-                            ? "Cuentas y conexiones"
-                            : "Contas e conexões",
-                      ),
+                      child: Text(l10n.accountsAndConnections),
                     ),
                     PopupMenuItem(
                       value: "profile",
-                      child: Text(
-                        state.language == "es" ? "Mi perfil" : "Meu perfil",
-                      ),
+                      child: Text(l10n.myProfile),
                     ),
                   ],
                 ),
-              _LanguageToggle(language: state.language),
             ],
           );
         },
@@ -414,82 +413,16 @@ class _Header extends ConsumerWidget {
   }
 }
 
-class _LanguageToggle extends ConsumerWidget {
-  const _LanguageToggle({required this.language});
-
-  final String language;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: ElpisColors.paper,
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: ElpisColors.line),
-      ),
-      child: Row(
-        children: [
-          _LangChip(
-            label: "PT",
-            selected: language == "pt",
-            onTap: () =>
-                ref.read(chatControllerProvider.notifier).setLanguage("pt"),
-          ),
-          _LangChip(
-            label: "ES",
-            selected: language == "es",
-            onTap: () =>
-                ref.read(chatControllerProvider.notifier).setLanguage("es"),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LangChip extends StatelessWidget {
-  const _LangChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: selected ? ElpisColors.sage : Colors.transparent,
-          borderRadius: BorderRadius.circular(99),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? Colors.white : ElpisColors.muted,
-            fontWeight: FontWeight.w700,
-            fontSize: 12,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _ConversationBody extends ConsumerWidget {
   const _ConversationBody({
     required this.copy,
+    required this.language,
     required this.scroll,
     required this.onSuggestion,
   });
 
   final UiCopy copy;
+  final String language;
   final ScrollController scroll;
   final Future<void> Function(String text) onSuggestion;
 
@@ -563,7 +496,8 @@ class _ConversationBody extends ConsumerWidget {
         final message = state.messages[index];
         return MessageBubble(
           message: message,
-          copy: UiCopy.of(message.language ?? state.language),
+          copy: copy,
+          language: language,
         );
       },
     );
@@ -604,22 +538,27 @@ class _SuggestionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 42,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: suggestions.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final text = suggestions[index];
-          return ActionChip(
-            label: Text(text),
-            onPressed: onTap == null ? null : () => onTap!(text),
-            backgroundColor: ElpisColors.paper,
-            side: const BorderSide(color: ElpisColors.line),
-          );
-        },
-      ),
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final text in suggestions)
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width - 48,
+            ),
+            child: ActionChip(
+              label: Text(
+                text,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              onPressed: onTap == null ? null : () => onTap!(text),
+              backgroundColor: ElpisColors.paper,
+              side: const BorderSide(color: ElpisColors.line),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -634,7 +573,7 @@ class _HistoryRail extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(chatControllerProvider);
     final profile = ref.watch(profileControllerProvider).profile;
-    final es = profile.language == "es";
+    final l10n = l10nFor(profile.language);
     final plugins = PluginCatalog.forProfile(
       language: profile.language,
       stateCode: profile.stateCode,
@@ -699,7 +638,7 @@ class _HistoryRail extends ConsumerWidget {
                       );
                     }),
                   const Divider(),
-                  _railLabel(es ? "Habilidades" : "Habilidades"),
+                  _railLabel(l10n.skills),
                   ...SkillCatalog.all.map(
                     (skill) => ListTile(
                       title: Text(skill.title(profile.language)),
@@ -710,7 +649,7 @@ class _HistoryRail extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  _railLabel(es ? "Servicios" : "Serviços"),
+                  _railLabel(l10n.services),
                   ...plugins.map(
                     (plugin) => ListTile(
                       title: Text(plugin.title(profile.language)),
@@ -723,9 +662,7 @@ class _HistoryRail extends ConsumerWidget {
                   ),
                   ListTile(
                     leading: const Icon(Icons.link),
-                    title: Text(
-                      es ? "Cuentas y conexiones" : "Contas e conexões",
-                    ),
+                    title: Text(l10n.accountsAndConnections),
                     onTap: () {
                       if (inSheet) Navigator.of(context).pop();
                       Navigator.of(context).push(

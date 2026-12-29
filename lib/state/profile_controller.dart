@@ -44,4 +44,24 @@ class ProfileController extends Notifier<ProfileState> {
     state = ProfileState(ready: true, profile: profile);
     await ref.read(profileStoreProvider).save(profile);
   }
+
+  Future<void> setLanguage(String language) async {
+    final next = LocaleConfig.normalize(language);
+    final current = state.profile;
+    final countries = LocaleConfig.countriesFor(next);
+    final country = countries.any((item) => item.code == current.countryCode)
+        ? LocaleConfig.country(current.countryCode, language: next)
+        : LocaleConfig.country(
+            LocaleConfig.defaultCountryFor(next),
+            language: next,
+          );
+    await save(
+      current.copyWith(
+        language: next,
+        countryCode: country.code,
+        dialect: country.dialect,
+        languageChosen: true,
+      ),
+    );
+  }
 }

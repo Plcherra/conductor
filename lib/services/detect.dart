@@ -36,6 +36,18 @@ const _spanishMarkers = [
   "hola",
 ];
 
+const _englishMarkers = [
+  "i need",
+  "i want",
+  "please",
+  "appointment",
+  "license",
+  "driver",
+  "help me",
+  "hello",
+  "renew",
+];
+
 int _score(String text, List<String> markers) {
   return markers.fold(
     0,
@@ -47,6 +59,7 @@ String detectLanguage(String input, {String fallback = "pt"}) {
   final text = " ${input.toLowerCase()} ";
   var pt = _score(text, _portugueseMarkers);
   var es = _score(text, _spanishMarkers);
+  var en = _score(text, _englishMarkers);
 
   if (text.contains("ção") ||
       text.contains("não") ||
@@ -61,9 +74,10 @@ String detectLanguage(String input, {String fallback = "pt"}) {
     es += 2;
   }
 
-  if (pt == 0 && es == 0) return fallback;
-  if (es > pt) return "es";
-  if (pt > es) return "pt";
+  if (pt == 0 && es == 0 && en == 0) return fallback;
+  if (es > pt && es > en) return "es";
+  if (pt > es && pt > en) return "pt";
+  if (en > pt && en > es) return "en";
   return fallback;
 }
 
@@ -114,7 +128,7 @@ String detectIntent(String input) {
   ).hasMatch(text)) {
     return "government_office";
   }
-  if (RegExp(r"formul[aá]rio|formulario|preencher|llenar|documento")
+  if (RegExp(r"formul[aá]rio|formulario|preencher|llenar|documento|\bform\b")
       .hasMatch(text)) {
     return "form_help";
   }

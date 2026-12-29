@@ -3,8 +3,10 @@ import "dart:async";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../core/locale_config.dart";
 import "../../core/theme.dart";
 import "../../features/tasks/state_dmvs.dart";
+import "../../l10n/strings.dart";
 import "../../models/user_profile.dart";
 import "../../state/auth_controller.dart";
 import "../../state/profile_controller.dart";
@@ -34,21 +36,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   bool _promptVisible = true;
   Timer? _cycle;
 
-  static const _prompts = [
-    "Choose your language",
-    "Escolha seu idioma",
-    "Elige tu idioma",
-  ];
-
   @override
   void initState() {
     super.initState();
     final profile = ref.read(profileControllerProvider).profile;
     _name.text = profile.displayName;
-    _language = profile.language;
+    _language = LocaleConfig.normalize(profile.language);
     _countryCode = profile.countryCode;
     _stateCode = profile.stateCode;
-    _languageChosen = widget.editing || profile.completed;
+    _languageChosen =
+        widget.editing || profile.completed || profile.languageChosen;
     if (widget.editing) _step = 1;
     _cycle = Timer.periodic(const Duration(seconds: 2), (_) {
       if (!mounted || _languageChosen || !_promptVisible) return;
@@ -56,7 +53,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       Future<void>.delayed(const Duration(milliseconds: 180), () {
         if (!mounted || _languageChosen) return;
         setState(() {
-          _promptIndex = (_promptIndex + 1) % _prompts.length;
+          _promptIndex = (_promptIndex + 1) % LocaleConfig.languages.length;
           _promptVisible = true;
         });
       });
@@ -70,7 +67,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     super.dispose();
   }
 
-  bool get _es => _language == "es";
+  Future<void> _chooseLanguage(AppLanguage language) async {
+    await ref.read(profileControllerProvider.notifier).setLanguage(language.code);
+    if (!mounted) return;
+    setState(() {
+      _language = language.code;
+      _countryCode = language.defaultCountryCode;
+      _languageChosen = true;
+      _step = 1;
+    });
+  }
 
   Future<void> _finish() async {
     final country = ProfileCatalog.country(_countryCode, language: _language);
@@ -84,6 +90,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             dialect: country.dialect,
             stateCode: _stateCode,
             completed: true,
+            languageChosen: true,
           ),
         );
     if (widget.editing && !widget.embedded && mounted) {
@@ -93,6 +100,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = l10nFor(_languageChosen ? _language : "en");
     if (!_languageChosen) return _languageGate();
 
     return Scaffold(
@@ -100,7 +108,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       appBar: widget.editing
           ? AppBar(
               automaticallyImplyLeading: !widget.embedded,
-              title: Text(_es ? "Tu cuenta" : "Sua conta"),
+              title: Text(l10n.yourAccount),
               actions: [
                 if (ref.watch(authControllerProvider).signedIn)
                   TextButton(
@@ -110,7 +118,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         Navigator.of(context).pop();
                       }
                     },
-                    child: Text(_es ? "Salir" : "Sair"),
+                    child: Text(l10n.signOut),
                   ),
               ],
             )
@@ -122,7 +130,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                "Elpis",
+                l10n.appName,
                 style: const TextStyle(
                   fontFamily: "Fraunces",
                   fontSize: 32,
@@ -131,9 +139,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                _es
-                    ? "El idioma, el país y el estado ayudan a Elpis a entenderte."
-                    : "O idioma, o país e o estado ajudam o Elpis a entender você.",
+                l10n.onboardingIntro,
                 style: const TextStyle(height: 1.45, fontSize: 16),
               ),
               if (ref.watch(authControllerProvider).email != null) ...[
@@ -144,7 +150,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ),
               ],
               const SizedBox(height: 20),
-              Expanded(child: _stepBody()),
+              Expanded(child: _stepBody(l10n)),
               const SizedBox(height: 12),
               Wrap(
                 alignment: WrapAlignment.spaceBetween,
@@ -161,12 +167,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           setState(() => _step -= 1);
                         }
                       },
-                      child: Text(_es ? "Volver" : "Voltar"),
+                      child: Text(l10n.back),
                     )
                   else
                     TextButton(
                       onPressed: () => setState(() => _languageChosen = false),
-                      child: Text(_es ? "Idioma" : "Idioma"),
+                      child: Text(l10n.language),
                     ),
                   FilledButton(
                     onPressed: _step == 1 && _name.text.trim().isEmpty
@@ -178,9 +184,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       backgroundColor: ElpisColors.sage,
                     ),
                     child: Text(
-                      _step == 3
-                          ? (_es ? "Entrar a Elpis" : "Entrar no Elpis")
-                          : "Continuar",
+                      _step == 3 ? l10n.enterElpis : l10n.continueLabel,
                     ),
                   ),
                 ],
@@ -193,6 +197,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Widget _languageGate() {
+    final prompt = LocaleConfig.languages[_promptIndex].choosePrompt;
     return Scaffold(
       backgroundColor: ElpisColors.ivory,
       body: SafeArea(
@@ -217,7 +222,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   opacity: _promptVisible ? 1 : 0,
                   duration: const Duration(milliseconds: 180),
                   child: Text(
-                    _prompts[_promptIndex],
+                    prompt,
                     style: const TextStyle(
                       fontFamily: "Fraunces",
                       fontSize: 32,
@@ -228,13 +233,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ),
               ),
               const SizedBox(height: 28),
-              _languageButton("Português", "pt", "BR"),
-              _languageButton("Español", "es", "MX"),
+              for (final language in LocaleConfig.languages)
+                _languageButton(language),
               const Spacer(),
-              const Text(
-                "Português  ·  Español",
+              Text(
+                LocaleConfig.languages
+                    .map((item) => item.nativeName)
+                    .join("  ·  "),
                 textAlign: TextAlign.center,
-                style: TextStyle(color: ElpisColors.muted),
+                style: const TextStyle(color: ElpisColors.muted),
               ),
             ],
           ),
@@ -243,7 +250,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
-  Widget _languageButton(String label, String language, String country) {
+  Widget _languageButton(AppLanguage language) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
@@ -251,18 +258,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         borderRadius: BorderRadius.circular(20),
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
-          onTap: () {
-            setState(() {
-              _language = language;
-              _countryCode = country;
-              _languageChosen = true;
-              _step = 1;
-            });
-          },
+          onTap: () => _chooseLanguage(language),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
             child: Text(
-              label,
+              language.nativeName,
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
@@ -275,13 +275,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
-  Widget _stepBody() {
+  Widget _stepBody(AppLocalizations l10n) {
     switch (_step) {
       case 1:
         return ListView(
           children: [
             Text(
-              _es ? "¿Cómo te llamamos?" : "Como podemos chamar você?",
+              l10n.whatName,
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
             ),
             const SizedBox(height: 12),
@@ -289,16 +289,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               controller: _name,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                labelText: _es ? "Nombre" : "Nome",
+                labelText: l10n.nameLabel,
                 filled: true,
                 fillColor: ElpisColors.paper,
               ),
             ),
             const SizedBox(height: 16),
             Text(
-              _es
-                  ? "Este perfil queda en tu cuenta de Elpis. Elpis no pide la contraseña de otros sitios."
-                  : "Este perfil fica na sua conta do Elpis. O Elpis não pede a senha de outros sites.",
+              l10n.profileStaysPrivate,
               style: const TextStyle(color: ElpisColors.muted, height: 1.4),
             ),
           ],
@@ -307,19 +305,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         return ListView(
           children: [
             Text(
-              _es ? "¿De qué país eres?" : "De qual país você é?",
+              l10n.whichCountry,
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
             ),
             const SizedBox(height: 8),
-            Text(
-              _es
-                  ? "El país ayuda a Elpis a entender tu forma de hablar."
-                  : "O país ajuda o Elpis a entender o seu jeito de falar.",
-            ),
+            Text(l10n.countryHelps),
             const SizedBox(height: 12),
             ...ProfileCatalog.countriesFor(_language).map(
               (item) => _choice(
-                item.label(_language),
+                countryLabel(l10n, item.code),
                 _countryCode == item.code,
                 () => setState(() => _countryCode = item.code),
               ),
@@ -331,17 +325,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              _es
-                  ? "¿En qué estado de EE. UU. vives?"
-                  : "Em qual estado dos EUA você mora?",
+              l10n.whichState,
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
             ),
             const SizedBox(height: 8),
-            Text(
-              _es
-                  ? "El DMV, el seguro y las oficinas cambian según el estado."
-                  : "O DMV, o seguro e os órgãos mudam conforme o estado.",
-            ),
+            Text(l10n.stateHelps),
             const SizedBox(height: 12),
             Expanded(
               child: ListView(

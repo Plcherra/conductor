@@ -38,14 +38,16 @@ app.get("/health", (_req, res) => {
 });
 
 app.get("/api/welcome", (req, res) => {
-  const language = req.query.language === "es" ? "es" : "pt";
+  const language = ["es", "pt", "en"].includes(req.query.language)
+    ? req.query.language
+    : "pt";
   res.json(welcomePayload(language));
 });
 
 app.post("/api/chat", async (req, res) => {
   const message = String(req.body?.message || "").trim();
   const history = Array.isArray(req.body?.history) ? req.body.history : [];
-  const preferred = req.body?.language === "es" || req.body?.language === "pt" ? req.body.language : null;
+  const preferred = ["es", "pt", "en"].includes(req.body?.language) ? req.body.language : null;
   const profileState = typeof req.body?.profileState === "string" ? req.body.profileState.toUpperCase() : null;
   const dialect = typeof req.body?.dialect === "string" ? req.body.dialect : null;
   const countryCode = typeof req.body?.countryCode === "string" ? req.body.countryCode.toUpperCase() : null;
@@ -59,7 +61,7 @@ app.post("/api/chat", async (req, res) => {
     return;
   }
 
-  const language = detectLanguage(message, preferred || "pt");
+  const language = preferred || detectLanguage(message, "pt");
   let intent = detectIntent(message);
   let state = detectStateCode(message);
   const mentionsMassachusetts = /rmv|massachusetts|mass\.gov|myrmv/i.test(message);

@@ -1,6 +1,6 @@
 # Elpis
 
-Elpis is a bilingual assistant prototype for Portuguese and Spanish speakers in the United States. The app starts by asking for a language, then an Elpis account, then a name, country, and US state. After that, the home screen is the chat, like a Grok-style assistant. On a phone, the bottom bar opens Conversa, Serviços, Contas, and Conta. On a wide screen, skills, services, and accounts sit beside the conversation. Tomorrow's official-connection work is listed in `ROADMAP.md`. Gmail, Outlook, Yahoo Mail, and Google Calendar can be connected when official authorization exists; this prototype shows a labeled example until those keys are added. myRMV, MyMassGov, DMV, USCIS, and Social Security accounts cannot be handed to Elpis. For a plate renewal or an RMV appointment, Elpis prepares the official steps, and you finish on myRMV.
+Elpis is an assistant prototype for Portuguese, Spanish, and English speakers in the United States. The app starts by asking for a language, then an Elpis account, then a name, country, and US state. After that, the home screen is the chat, like a Grok-style assistant. The chosen language applies to the whole app and can be changed in Settings. On a phone, the bottom bar opens Chat, Services, Accounts, and Account. On a wide screen, skills, services, and accounts sit beside the conversation. Tomorrow's official-connection work is listed in `ROADMAP.md`. Gmail, Outlook, Yahoo Mail, and Google Calendar can be connected when official authorization exists; this prototype shows a labeled example until those keys are added. myRMV, MyMassGov, DMV, USCIS, and Social Security accounts cannot be handed to Elpis. For a plate renewal or an RMV appointment, Elpis prepares the official steps, and you finish on myRMV.
 
 This version is a Flutter chat app with a local mock assistant. An optional Node.js backend can sit in front of OpenAI (or a compatible API). Elpis can prepare a packet, open the official site, and help with a call for Massachusetts RMV, other state DMVs, MyChart, and MassHealth. The user logs in and submits themselves. Elpis does not take over the phone or browser, and it never asks for a password.
 
@@ -29,7 +29,7 @@ The app starts in **local assistant** mode, so you can try it immediately with n
 
 ### Example conversation
 
-1. Choose **Português** or **Español**, create an Elpis account with email and password, then enter a name, country, and US state.
+1. Choose **Português**, **Español**, or **English**, create an Elpis account with email and password, then enter a name, country, and US state.
 2. The chat opens. Tap **Quero renovar a placa do carro.** or **Quero renovar minha carteira de motorista no RMV.**
 3. Elpis replies in Portuguese with next steps and an English call script.
 4. For a plate, use **Preparar a placa**, confirm insurance and the plate number, then open myRMV and pay yourself.
@@ -61,7 +61,7 @@ npm start
 The API listens on `http://127.0.0.1:8787`.
 
 - `GET /health`
-- `POST /api/chat` with `{ "message": "...", "language": "pt" | "es", "history": [] }`
+- `POST /api/chat` with `{ "message": "...", "language": "pt" | "es" | "en", "history": [] }`
 
 If `OPENAI_API_KEY` is empty, the backend uses the same mock assistant as the app. To use a real model, put the key in `backend/.env`:
 

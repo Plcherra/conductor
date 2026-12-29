@@ -3,6 +3,8 @@ import "dart:convert";
 import "package:http/http.dart" as http;
 
 import "../core/config.dart";
+import "../core/locale_config.dart";
+import "../l10n/strings.dart";
 import "../models/assistant_reply.dart";
 import "../models/chat_message.dart";
 import "mock_assistant.dart";
@@ -90,9 +92,7 @@ class AssistantService {
       englishScript: fallback.englishScript,
       suggestions: fallback.suggestions,
       source: "mock-fallback",
-      warning: language == "es"
-          ? "El servidor no respondió. Elpis usó el asistente local."
-          : "O servidor não respondeu. O Elpis usou o assistente local.",
+      warning: l10nFor(LocaleConfig.normalize(language)).serverFallback,
     );
   }
 }

@@ -177,10 +177,6 @@ void main() {
       findsOneWidget,
     );
     expect(find.text("Esqueci minha senha"), findsOneWidget);
-    await tester.tap(find.text("Español"));
-    await tester.pump();
-    expect(find.text("Crear cuenta"), findsWidgets);
-    expect(find.text("Olvidé mi contraseña"), findsOneWidget);
   });
 
   testWidgets("onboarding starts with language, then country and state", (
@@ -198,6 +194,7 @@ void main() {
 
     expect(find.text("Português"), findsOneWidget);
     expect(find.text("Español"), findsOneWidget);
+    expect(find.text("English"), findsOneWidget);
     expect(find.textContaining("dialeto"), findsNothing);
     await tester.tap(find.text("Español"));
     await tester.pump();
@@ -396,6 +393,8 @@ void main() {
     );
     expect(UiCopy.portuguese.retry, "Tentar de novo");
     expect(UiCopy.spanish.retry, "Reintentar");
+    expect(UiCopy.english.saveFailed, "Could not save the conversation. Try again.");
+    expect(UiCopy.english.retry, "Try again");
   });
 
   test(

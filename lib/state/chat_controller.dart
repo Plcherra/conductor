@@ -1,5 +1,7 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../core/locale_config.dart";
+import "../l10n/strings.dart";
 import "../models/chat_message.dart";
 import "../models/conversation.dart";
 import "../services/assistant_service.dart";
@@ -48,23 +50,19 @@ class ChatState {
 
   List<String> get suggestions {
     for (final message in messages.reversed) {
-      if (!message.isUser && message.suggestions.isNotEmpty) {
+      if (!message.isUser &&
+          message.suggestions.isNotEmpty &&
+          LocaleConfig.normalize(message.language) == language) {
         return message.suggestions;
       }
     }
-    return language == "es"
-        ? const [
-            "Quiero renovar la placa del carro.",
-            "Necesito hacer una cita en la clínica.",
-            "Necesito entrar a MyChart.",
-            "Quiero ver el estado de mi caso de USCIS.",
-          ]
-        : const [
-            "Quero renovar a placa do carro.",
-            "Quero renovar minha carteira de motorista no RMV.",
-            "Preciso entrar no MyChart.",
-            "Quero ver o status do meu caso no USCIS.",
-          ];
+    final l10n = l10nFor(language);
+    return [
+      l10n.suggestPlate,
+      language == "es" ? l10n.suggestClinic : l10n.suggestLicense,
+      l10n.suggestMychart,
+      l10n.suggestUscis,
+    ];
   }
 
   ChatState copyWith({
@@ -100,6 +98,12 @@ class ChatController extends Notifier<ChatState> {
         Future<void>.microtask(_restore);
       }
     });
+    ref.listen(profileControllerProvider, (previous, next) {
+      final language = LocaleConfig.normalize(next.profile.language);
+      if (state.language != language) {
+        state = state.copyWith(language: language);
+      }
+    });
     Future<void>.microtask(_restore);
     return const ChatState(
       language: "pt",
@@ -122,12 +126,13 @@ class ChatController extends Notifier<ChatState> {
     }
     final snapshot = await ref.read(historyStoreProvider).load();
     final conversations = snapshot.conversations;
+    final profileLanguage = LocaleConfig.normalize(
+      ref.read(profileControllerProvider).profile.language,
+    );
     state = state.copyWith(
       conversations: conversations,
       activeId: conversations.isEmpty ? null : conversations.first.id,
-      language: conversations.isEmpty
-          ? state.language
-          : conversations.first.language,
+      language: profileLanguage,
       ready: true,
       saveError: snapshot.syncFailed ? "sync" : null,
       clearSaveError: !snapshot.syncFailed,
@@ -148,7 +153,7 @@ class ChatController extends Notifier<ChatState> {
   }
 
   Future<void> setLanguage(String language) async {
-    final next = language == "es" ? "es" : "pt";
+    final next = LocaleConfig.normalize(language);
     state = state.copyWith(language: next);
   }
 
@@ -164,7 +169,6 @@ class ChatController extends Notifier<ChatState> {
     if (match == null) return;
     state = state.copyWith(
       activeId: id,
-      language: match.language,
       clearError: true,
     );
   }
@@ -173,13 +177,20 @@ class ChatController extends Notifier<ChatState> {
     final text = raw.trim();
     if (text.isEmpty || state.isSending) return;
 
+    final language = LocaleConfig.normalize(
+      ref.read(profileControllerProvider).profile.language,
+    );
+    if (state.language != language) {
+      state = state.copyWith(language: language);
+    }
+
     final now = DateTime.now();
     var conversation =
         state.active ??
         Conversation(
           id: "c-${now.microsecondsSinceEpoch}",
           title: text,
-          language: state.language,
+          language: language,
           updatedAt: now,
           messages: const [],
         );
@@ -189,7 +200,7 @@ class ChatController extends Notifier<ChatState> {
       role: MessageRole.user,
       text: text,
       createdAt: now,
-      language: state.language,
+      language: language,
     );
 
     conversation = conversation.copyWith(
@@ -211,7 +222,7 @@ class ChatController extends Notifier<ChatState> {
           .read(assistantServiceProvider)
           .send(
             message: text,
-            language: state.language,
+            language: language,
             history: conversation.messages,
             profileState: profile.stateCode,
             dialect: profile.dialect,
@@ -227,18 +238,18 @@ class ChatController extends Notifier<ChatState> {
         englishScript: reply.englishScript,
         suggestions: reply.suggestions,
         intent: reply.intent,
-        language: reply.language,
+        language: language,
         state: reply.state,
       );
 
       conversation = conversation.copyWith(
-        language: reply.language,
+        language: language,
         messages: [...conversation.messages, assistantMessage],
         updatedAt: DateTime.now(),
       );
 
       state = state.copyWith(
-        language: reply.language,
+        language: language,
         conversations: _upsert(conversation),
         isSending: false,
         error: reply.warning,

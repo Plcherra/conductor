@@ -33,3 +33,14 @@ test("mock reply includes next steps and an English script", () => {
   assert.ok(result.nextSteps.length >= 3);
   assert.match(result.englishScript, /schedule an appointment/i);
 });
+
+test("mock reply can stay in English", () => {
+  const result = buildMockReply({
+    message: "I need to book an RMV appointment.",
+    language: "en",
+    intent: "rmv_appointment",
+  });
+  assert.equal(result.language, "en");
+  assert.match(result.reply, /appointment/i);
+  assert.ok(result.nextSteps.length >= 3);
+});

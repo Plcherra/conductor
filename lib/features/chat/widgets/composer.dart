@@ -39,7 +39,7 @@ class Composer extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            tooltip: copy.voiceSoon,
+            tooltip: MediaQuery.sizeOf(context).width < 980 ? null : copy.voice,
             onPressed: onVoice,
             visualDensity: narrow
                 ? VisualDensity.compact

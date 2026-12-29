@@ -1,0 +1,435 @@
+{
+  "@@locale": "en",
+  "appName": "Elpis",
+  "tagline": "Your calm guide to life in the US",
+  "emptyTitle": "How can I help today?",
+  "emptyBody": "Write in your language. I can help with the RMV, other state DMVs, MyChart, MassHealth, and English phone calls.",
+  "composerHint": "Write here",
+  "send": "Send",
+  "history": "Conversations",
+  "newChat": "New conversation",
+  "historyEmpty": "Your conversations appear here.",
+  "nextSteps": "Next steps",
+  "englishScript": "On the call, say",
+  "copyScript": "Copy",
+  "copied": "Script copied",
+  "voiceSoon": "Voice is coming soon. For now, type in your language.",
+  "voice": "Voice",
+  "localMode": "Local assistant",
+  "connectedMode": "Connected",
+  "errorRetry": "I could not reply just now. Try again.",
+  "thinking": "Elpis is thinking",
+  "tryExample": "Try an example",
+  "saveFailed": "Could not save the conversation. Try again.",
+  "syncFailed": "Could not sync conversations. Try again.",
+  "retry": "Try again",
+  "navChat": "Chat",
+  "navServices": "Services",
+  "navAccounts": "Accounts",
+  "navProfile": "Account",
+  "accountsAndConnections": "Accounts and connections",
+  "myProfile": "My profile",
+  "more": "More",
+  "skills": "Skills",
+  "services": "Services",
+  "serverFallback": "The server did not respond. Elpis used the local assistant.",
+  "chooseLanguage": "Choose your language",
+  "onboardingIntro": "Language, country, and state help Elpis understand you.",
+  "yourAccount": "Your account",
+  "yourProfile": "Your profile",
+  "signOut": "Sign out",
+  "back": "Back",
+  "language": "Language",
+  "continueLabel": "Continue",
+  "enterElpis": "Enter Elpis",
+  "whatName": "What should we call you?",
+  "nameLabel": "Name",
+  "profileStaysPrivate": "This profile stays in your Elpis account. Elpis does not ask for passwords from other sites.",
+  "whichCountry": "Which country are you from?",
+  "countryHelps": "Your country helps Elpis understand the way you speak.",
+  "whichState": "Which US state do you live in?",
+  "stateHelps": "The DMV, insurance, and offices change from state to state.",
+  "country": "Country",
+  "state": "State",
+  "editProfile": "Edit profile",
+  "settings": "Settings",
+  "settingsLanguageHelp": "This language is used everywhere in Elpis. You can change it here.",
+  "profileSavedHelp": "Elpis keeps this profile in your account. It never asks for passwords from other sites.",
+  "hello": "Hello",
+  "helloName": "Hello, {name}",
+  "@helloName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hubIntro": "Choose a skill or a service, or open an official account.",
+  "talkToElpis": "Talk to Elpis",
+  "officialAccounts": "Official accounts",
+  "createAccount": "Create account",
+  "signIn": "Sign in",
+  "email": "Email",
+  "password": "Password",
+  "confirmPassword": "Confirm password",
+  "pleaseWait": "Please wait...",
+  "sendLink": "Send link",
+  "savePassword": "Save password",
+  "forgotPassword": "Forgot my password",
+  "invalidEmail": "Enter a valid email.",
+  "passwordMin": "The password needs at least 8 characters.",
+  "passwordMismatch": "The passwords do not match.",
+  "confirmEmailThenSignIn": "Check your email to confirm the account, then sign in.",
+  "resetEmailSent": "If that account exists, we sent a link to create a new password.",
+  "createNewPassword": "Create a new password.",
+  "resetIntro": "Enter your email and we will send a link to create a new password.",
+  "signInIntro": "Sign in with your account. Your conversations and profile stay with you.",
+  "createIntro": "Create your account. Your conversations and profile stay with you.",
+  "authPrivacy": "Elpis stores the password for this account. It never asks for the RMV, MyChart, MassHealth, or email password.",
+  "wrongCredentials": "Incorrect email or password.",
+  "rateLimited": "There were too many attempts. Wait a moment and try again.",
+  "confirmEmailFirst": "Confirm the email before signing in.",
+  "emailAlreadyRegistered": "That email already has an account. Sign in with it.",
+  "couldNotComplete": "Could not finish. Try again.",
+  "accountsSyncFailed": "Could not sync accounts. Try again.",
+  "linkedSaveFailed": "Could not save the connected account. Try again.",
+  "connectionsIntro": "Some accounts can be connected with official permission. The RMV and DMV cannot. For those, you sign in on the official site and Elpis continues the task when you return.",
+  "canConnect": "Can be connected",
+  "officialSites": "Official sites",
+  "sampleConnected": "Sample connected. Real data arrives when official authorization exists.",
+  "removeSample": "Remove sample",
+  "connectSample": "Connect sample",
+  "noRealConnectionYet": "There is no real connection in this prototype yet.",
+  "sampleCalendar": "Sample: RMV appointment on Tuesday at 10:00.",
+  "sampleMail": "Sample: the RMV sent the link to choose a date and time. That link expires in 24 hours.",
+  "start": "Start",
+  "uscisOpened": "You opened official Case Status. Come back and say what happened.",
+  "uscisChecked": "You checked the status on the official site.",
+  "uscisBlocked": "You could not check. Elpis can prepare the call.",
+  "uscisIdle": "Not started yet. Case Status is public and does not ask for an account.",
+  "loginOpened": "You opened the official login. Come back and say what happened.",
+  "loginSignedIn": "You signed in on the official site. Submission stays there.",
+  "loginBlocked": "You could not sign in. Elpis can prepare the call.",
+  "loginNoAccount": "There is no account yet. Create it on the official site.",
+  "loginIdle": "Not started yet. Login stays on the official site.",
+  "gmailBody": "The real connection uses Google authorization. Without that key, Elpis shows a sample of RMV, USCIS, and appointment notices.",
+  "outlookBody": "The real connection uses Microsoft authorization. Without that key, Elpis shows a sample of office and clinic emails.",
+  "yahooBody": "The real connection uses Yahoo authorization. Without that key, Elpis shows a sample of office and clinic notices.",
+  "calendarBody": "Use it to keep RMV, clinic, and immigration times. Without the Google key, Elpis shows a sample calendar.",
+  "mychartRecordsBody": "The real records connection uses the hospital's official login and Epic registration. Until then, open the portal and come back so Elpis can continue.",
+  "masshealthRecordsBody": "The official API can share coverage data after MassHealth approves the app. Applications and renewals stay on MA Login.",
+  "icloudBody": "Apple does not offer email connection for other apps. Use Gmail or Outlook, or paste the notice here in the chat.",
+  "couldNotOpenSite": "Could not open the site. Copy this link: {url}",
+  "@couldNotOpenSite": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "uscisPublicIntro": "Case Status is public. Elpis does not enter your USCIS account. When you come back, we continue the task here.",
+  "officialLoginIntro": "Sign-in happens on the official site. Elpis does not receive the password. When you come back, we continue the task here.",
+  "openOfficialCaseStatus": "Open official Case Status.",
+  "openOfficialLogin": "Open the official login.",
+  "pasteReceiptYourself": "Paste the receipt number yourself.",
+  "signInYourself": "Sign in yourself.",
+  "comeBackAndTell": "Come back to Elpis and tell me what happened.",
+  "openOfficialCaseStatusButton": "Open official Case Status",
+  "openOfficialLoginButton": "Open official login",
+  "whenYouReturnChoose": "When you come back from the official site, choose what happened.",
+  "alreadyCheckedStatus": "I already checked the status",
+  "managedToSignIn": "I signed in",
+  "couldNotCheck": "I could not check",
+  "couldNotSignIn": "I could not sign in",
+  "noAccountYet": "I do not have an account yet",
+  "openOfficialAccountPage": "Open the official account page",
+  "signedInRecorded": "It is recorded that you signed in on the official site. Submission stays there.",
+  "createMychartAccount": "Create the account on your hospital site or use the activation code. Then come back and tap I signed in.",
+  "createMasshealthAccount": "If you are under 65, create an MA Login account at mahix.org. Then come back and tap I signed in.",
+  "createRmvAccount": "Create a personal MyMassGov account and return to myRMV. Then tap I signed in.",
+  "uscisNoAccountNeeded": "Case Status does not ask for an account. Open the official site, paste the receipt number, and come back.",
+  "createSsaAccount": "Create or sign in to my Social Security with Login.gov or ID.me. Then come back and tap I signed in.",
+  "createDmvAccount": "Create the account on the official DMV site. Then come back and tap I signed in.",
+  "prepareMasshealth": "Prepare MassHealth",
+  "masshealthPrepIntro": "You already signed in on the official site. Note what you will do. Submission stays on MA Login.",
+  "prepareMychart": "Prepare MyChart",
+  "mychartPrepIntroSession": "You already found the portal. Note the hospital and what you need. Submission stays on MyChart.",
+  "prepareUscis": "Prepare the USCIS case",
+  "uscisPrepIntro": "Note the type of notice. The receipt number is pasted only on the official site.",
+  "prepareSsa": "Prepare Social Security",
+  "ssaPrepIntro": "You already signed in to my Social Security. Note what you will do. Submission stays on the official site.",
+  "prepareDmv": "Prepare the DMV",
+  "dmvPrepIntroSession": "You already signed in on the official DMV site. Note what you will do. Submission stays on that site.",
+  "packetName": "Name: {name}",
+  "@packetName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "packetCity": "City: {city}",
+  "@packetCity": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "packetRequest": "Request: {detail}",
+  "@packetRequest": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "packetExpires": "Expires: {date}",
+  "@packetExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "returnMaLogin": "Go back to MA Login and finish the request yourself.",
+  "doNotWriteSsnOrPassword": "Do not write the SSN or password in Elpis.",
+  "returnMychart": "Go back to MyChart and finish the request yourself.",
+  "openCaseStatusPasteReceipt": "Open Case Status and paste the receipt number.",
+  "unclearNoticeBringToElpis": "If the notice is not clear, bring the text to Elpis.",
+  "returnSsa": "Go back to my Social Security and finish the request yourself.",
+  "doNotWriteSsn": "Do not write the SSN in Elpis.",
+  "returnDmv": "Go back to the DMV site and finish the request yourself.",
+  "askHelpSigningIn": "Ask for help signing in",
+  "callFromYourPhone": "The call comes from your phone. Elpis does not speak for you.",
+  "skillCallTitle": "Prepare a call",
+  "skillCallBody": "Build what to say in English, in your own way of speaking.",
+  "skillCallPrompt": "Prepare the English call.",
+  "skillInterpreterTitle": "Ask for an interpreter",
+  "skillInterpreterBody": "Shows how to ask for help in your language during the appointment.",
+  "skillInterpreterPrompt": "How do I ask for an interpreter?",
+  "skillPlateTitle": "Renew the plate",
+  "skillPlateBody": "Prepares the short myRMV renewal. You sign in and pay.",
+  "skillPlatePrompt": "I want to renew my car plate.",
+  "skillAppointmentTitle": "Book an RMV appointment",
+  "skillAppointmentBody": "Prepares the request. The appointment and email link stay on myRMV.",
+  "skillAppointmentPrompt": "I need to book an RMV appointment.",
+  "skillUscisTitle": "USCIS case status",
+  "skillUscisBody": "Opens official Case Status and explains the notice.",
+  "skillUscisPrompt": "I want to see my USCIS case status.",
+  "skillFormsTitle": "Understand a form",
+  "skillFormsBody": "Explains the fields without asking for full document numbers.",
+  "skillFormsPrompt": "I need help with a form.",
+  "pluginPlateTitle": "Car plate",
+  "pluginPlateBody": "Renew the registration on myRMV. You sign in and pay.",
+  "pluginRmvTitle": "Massachusetts RMV",
+  "pluginRmvBody": "Renew the license, book an appointment, and open myRMV.",
+  "pluginRmvPrompt": "I want to renew my driver's license at the RMV.",
+  "pluginDmvTitle": "Your state's DMV",
+  "pluginDmvBody": "Renewal and the official DMV site for {state}.",
+  "@pluginDmvBody": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginDmvPrompt": "I want to renew my driver's license in my state.",
+  "pluginMasshealthBody": "Application, renewal, and the official phone number.",
+  "pluginMasshealthPrompt": "I need help with MassHealth.",
+  "pluginHealthTitle": "Health insurance",
+  "pluginHealthBody": "The program name changes in each state. I help you find the official site.",
+  "pluginHealthPrompt": "I need help with my state's health insurance.",
+  "pluginMychartBody": "Find your hospital portal and prepare the call.",
+  "pluginMychartPrompt": "I need to sign in to MyChart.",
+  "pluginClinicTitle": "Clinic",
+  "pluginClinicBody": "Book a visit and ask for an interpreter.",
+  "pluginClinicPrompt": "I need to book a clinic appointment.",
+  "pluginFormsTitle": "Forms",
+  "pluginFormsBody": "Understand fields without sending documents in this chat.",
+  "suggestPlate": "I want to renew my car plate.",
+  "suggestLicense": "I want to renew my driver's license at the RMV.",
+  "suggestClinic": "I need to book a clinic appointment.",
+  "suggestMychart": "I need to sign in to MyChart.",
+  "suggestUscis": "I want to see my USCIS case status.",
+  "prepareRenewal": "Prepare renewal",
+  "callRmv": "Call the RMV",
+  "openMyRmv": "Open myRMV",
+  "formTitle": "Prepare the renewal",
+  "formIntro": "Fill in only what you need to arrive prepared. You sign in on the official site yourself and submit the request.",
+  "rmvPrivacyNote": "Elpis does not ask for a password, full license number, or Social Security Number. You type those only on the RMV site.",
+  "fullName": "Full name",
+  "cityMa": "City in Massachusetts",
+  "licenseExpires": "License expiration",
+  "hasMassgovAccount": "Do you already have a MyMassGov account?",
+  "yes": "Yes",
+  "no": "No",
+  "unsure": "Not sure",
+  "wantRealId": "I want REAL ID",
+  "keepCurrentLicense": "Keep the current license",
+  "documentsYouHave": "Documents you already have",
+  "docId": "Photo ID or passport",
+  "docAddress": "Two proofs of address",
+  "docLicense": "Current license",
+  "savePacket": "Build the packet",
+  "packetTitleRmv": "Your myRMV packet",
+  "packetIntro": "Use this list on the official site. Login and submission stay with you.",
+  "openOfficialRmv": "Open the official RMV site",
+  "callTitleRmv": "Call the RMV",
+  "callIntroRmv": "The call goes from your phone to the official number. Elpis does not take over the phone and does not speak for you.",
+  "practiceCall": "Practice the call",
+  "dialNow": "Call now",
+  "copyNumber": "Copy number",
+  "numberCopied": "Number copied",
+  "practiceTitle": "Call practice",
+  "rmvSays": "The RMV says",
+  "youSay": "You say",
+  "nextLine": "Next line",
+  "practiceDone": "Practice finished. When you are ready, call from your phone.",
+  "cannotOpen": "I could not open this on this device. Copy the link or the number.",
+  "prepareAppointment": "Prepare the appointment",
+  "alreadyHaveMassgov": "You already have a MyMassGov account.",
+  "createMassgovBeforeRenew": "Create a personal MyMassGov account on the official site before renewing.",
+  "confirmMassgovWhenOpen": "Confirm whether you already have a MyMassGov account when you open the site.",
+  "realIdPacket": "You will ask for REAL ID. Start online and finish in person with the documents.",
+  "standardRenewalPacket": "Standard renewal, or existing REAL ID, if the RMV allows it online.",
+  "openMyRmvRenewLicense": "Open mass.gov/myRMV, sign in yourself, and choose Renew My Driver’s License.",
+  "typeSensitiveOnRmv": "Type your date of birth, license number, and last 4 SSN digits there. Do not save them in Elpis.",
+  "payOnOfficialSite": "Pay the fee on the official site and keep the confirmation.",
+  "appointmentIntro": "In Massachusetts, the RMV appointment starts on myRMV. The site asks for name, email, and phone, then sends a personal link that expires in 24 hours. Elpis prepares the request. You complete the captcha, choose the time, and confirm.",
+  "cityOrAreaMa": "City or area in Massachusetts",
+  "whatYouNeedToDo": "What you need to do",
+  "licenseOrId": "License or ID",
+  "firstLicense": "First license",
+  "registrationOrTitle": "Registration or title",
+  "appointmentPrivacy": "Do not write the full license, SSN, or password here. That stays on the official site.",
+  "whenYouOpenMyRmv": "When you open myRMV:",
+  "appointmentStepOpen": "Open mass.gov/myRMV and choose Schedule a Service Center Appointment.",
+  "appointmentStepCaptcha": "Complete the captcha and enter your name, email, and phone on the official site.",
+  "appointmentStepChoose": "Choose {service}.",
+  "@appointmentStepChoose": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentStepCity": "Prefer offices near {city}. Three options usually open more times.",
+  "@appointmentStepCity": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentStepSubmit": "Review and tap Submit. Without that, the request does not go in.",
+  "appointmentStepEmail": "Check email. The personal link expires in 24 hours.",
+  "appointmentWalkIn": "For many registration services, the RMV also helps without an appointment. People with appointments go first.",
+  "appointmentServiceRegistration": "the registration or title service, if the site asks for a visit",
+  "renewPlateTitle": "Renew the plate",
+  "plateIntro": "Plate renewal in Massachusetts is usually short: sign in, confirm the vehicle, review the fee, and pay. Elpis prepares those steps. Login, payment, and submission stay on myRMV.",
+  "plateNumber": "Plate number",
+  "insuranceActive": "The vehicle insurance is active.",
+  "noPendingBlocks": "There are no pending tickets, excise tax, or EZ-Pass charges.",
+  "platePrivacy": "Do not write the full license or SSN here. That goes only on the official site. The fee depends on the plate type.",
+  "plateStepRenew": "Choose Renew My Registration. If you do not have a Massachusetts license or ID, use Continue as a guest individual.",
+  "plateStepUse": "Use plate {plate} and the plate type.",
+  "@plateStepUse": {
+    "placeholders": {
+      "plate": {
+        "type": "String"
+      }
+    }
+  },
+  "plateStepConfirm": "Confirm the vehicle and the address where it is kept.",
+  "plateStepPay": "Review the official fee and pay yourself.",
+  "plateStepConfirmMail": "Keep the confirmation. The registration and sticker arrive by mail.",
+  "preparePlate": "Prepare the plate",
+  "prepareRequest": "Prepare the request",
+  "call": "Call",
+  "openOfficialSite": "Open the official site",
+  "chooseState": "Choose the state",
+  "taskPrivacyNote": "Elpis does not ask for a password, full document number, or Social Security Number. You type those only on the official site.",
+  "city": "City",
+  "whatToResolve": "What you need to resolve",
+  "packetTitle": "Your packet",
+  "searchStates": "Search state",
+  "noPhone": "The official phone is on the state site. Open the site and use that number.",
+  "theySay": "They say",
+  "mychartPrepIntro": "MyChart is each hospital or clinic's portal. Note the organization name and what you need. You sign in and submit.",
+  "findMychartSearch": "Open Find your MyChart and search for your hospital or clinic.",
+  "signInMychartYourself": "Sign in yourself with your username. Elpis does not ask for the password.",
+  "mychartNoAccount": "If you do not have an account yet, use the activation code or Sign up on your organization's site.",
+  "callAboutMychart": "Call about MyChart",
+  "mychartCallIntro": "Each hospital has its own MyChart phone. Use the number on your card or the clinic site. The call comes from your phone.",
+  "masshealthPrepIntroTask": "MassHealth is Massachusetts health insurance. Prepare what you will need. You create the account, sign in, and submit.",
+  "masshealthHaveReady": "Have income, current insurance, and household information ready.",
+  "masshealthMaLogin": "If you are under 65, the fastest path is an MA Login account at mahix.org.",
+  "masshealthSsnOfficial": "Type the SSN and documents only on the official site. Do not save them in Elpis.",
+  "masshealthCallAlso": "You can also call 800-841-2900. An interpreter is available.",
+  "callMasshealth": "Call MassHealth",
+  "masshealthCallIntro": "The call goes from your phone to the official MassHealth center. Elpis does not speak for you.",
+  "yourState": "your state",
+  "stateDmv": "state DMV",
+  "packetState": "State: {state}",
+  "@packetState": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "dmvPrepIntroTask": "Each state has its own DMV. Prepare the request for {state}. You sign in on the official site and submit.",
+  "@dmvPrepIntroTask": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "openAgencySite": "Open the official site for {agency}.",
+  "@openAgencySite": {
+    "placeholders": {
+      "agency": {
+        "type": "String"
+      }
+    }
+  },
+  "dmvSignInYourself": "Sign in yourself if the state asks for an account. Elpis does not ask for the password.",
+  "dmvConfirmOnline": "Confirm on the site whether you can renew online or need an appointment.",
+  "callDmv": "Call the DMV",
+  "dmvCallIntro": "The phone number changes in each state. Open the official site and call from your phone.",
+  "profileUsing": "I am using your profile: {country}.",
+  "@profileUsing": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "dmvOtherLead": "Let's handle this at the {state} DMV. Each state has its own site and rules.",
+  "@dmvOtherLead": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "scriptIntro": "Here is the English script. You can read it as is, or change what is in brackets.",
+  "scriptFromPrevious": "This is the English script from the previous conversation.",
+  "countryBR": "Brazil",
+  "countryPT": "Portugal",
+  "countryCV": "Cabo Verde",
+  "countryAO": "Angola",
+  "countryUS": "United States",
+  "countryMX": "Mexico",
+  "countryPR": "Puerto Rico",
+  "countryDO": "Dominican Republic",
+  "countrySV": "El Salvador",
+  "countryGT": "Guatemala",
+  "countryCO": "Colombia",
+  "countryCU": "Cuba",
+  "countryES": "Spain",
+  "dialectCaribbean": "Caribbean",
+  "dialectCentralAmerica": "Central America"
+}

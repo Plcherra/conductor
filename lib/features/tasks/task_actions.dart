@@ -1,6 +1,7 @@
 import "package:material_ui/material_ui.dart";
 
 import "../../core/theme.dart";
+import "../../l10n/strings.dart";
 import "../rmv/link_opener.dart";
 import "../rmv/plate_renewal_screen.dart";
 import "../rmv/rmv_actions.dart";
@@ -26,6 +27,7 @@ class TaskActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = l10nFor(language);
     if (intent == "plate_renewal") {
       return Padding(
         padding: const EdgeInsets.only(top: 14),
@@ -38,9 +40,7 @@ class TaskActions extends StatelessWidget {
             );
           },
           style: FilledButton.styleFrom(backgroundColor: ElpisColors.sage),
-          child: Text(
-            language == "es" ? "Preparar la placa" : "Preparar a placa",
-          ),
+          child: Text(l10n.preparePlate),
         ),
       );
     }
@@ -52,11 +52,7 @@ class TaskActions extends StatelessWidget {
             "https://egov.uscis.gov/casestatus/landing.do",
           ),
           style: FilledButton.styleFrom(backgroundColor: ElpisColors.sage),
-          child: Text(
-            language == "es"
-                ? "Abrir Case Status oficial"
-                : "Abrir Case Status oficial",
-          ),
+          child: Text(l10n.openOfficialCaseStatusButton),
         ),
       );
     }
@@ -178,39 +174,39 @@ class _OtherTaskActions extends StatelessWidget {
     );
   }
 
+  List<String> _basePacket(
+    AppLocalizations l10n,
+    String name,
+    String city,
+    String detail,
+  ) {
+    return [
+      if (name.isNotEmpty) l10n.packetName(name),
+      if (city.isNotEmpty) l10n.packetCity(city),
+      if (detail.isNotEmpty) l10n.packetRequest(detail),
+    ];
+  }
+
   _TaskSpec _spec() {
-    final es = language == "es";
+    final l10n = l10nFor(language);
     if (intent == "mychart") {
       return _TaskSpec(
         storageKey: "conductor.mychart",
-        prepTitle: es ? "Preparar MyChart" : "Preparar o MyChart",
-        prepIntro: es
-            ? "MyChart es el portal de cada hospital o clínica. Anota el nombre de la organización y lo que necesitas. Tú entras y envías."
-            : "O MyChart é o portal de cada hospital ou clínica. Anote o nome da organização e o que você precisa. Você entra e envia.",
+        prepTitle: l10n.prepareMychart,
+        prepIntro: l10n.mychartPrepIntro,
         officialUrl: "https://www.mychart.org/l/en-us/login/",
-        packetSteps: (name, city, detail) => es
-            ? [
-                if (name.isNotEmpty) "Nombre: $name",
-                if (city.isNotEmpty) "Ciudad: $city",
-                if (detail.isNotEmpty) "Pedido: $detail",
-                "Abre Find your MyChart y busca tu hospital o clínica.",
-                "Entra tú mismo con tu usuario. Elpis no pide la contraseña.",
-                "Si no tienes cuenta, usa el código de activación o Sign up en el sitio de tu organización.",
-              ]
-            : [
-                if (name.isNotEmpty) "Nome: $name",
-                if (city.isNotEmpty) "Cidade: $city",
-                if (detail.isNotEmpty) "Pedido: $detail",
-                "Abra Find your MyChart e busque seu hospital ou clínica.",
-                "Entre você mesmo com o seu usuário. O Elpis não pede a senha.",
-                "Se ainda não tem conta, use o código de ativação ou Sign up no site da sua organização.",
-              ],
-        callTitle: es ? "Llamar por MyChart" : "Ligar sobre o MyChart",
-        callIntro: es
-            ? "Cada hospital tiene su propio teléfono de MyChart. Usa el número de tu tarjeta o del sitio de la clínica. La llamada sale de tu teléfono."
-            : "Cada hospital tem o próprio telefone do MyChart. Use o número do seu cartão ou do site da clínica. A ligação sai do seu telefone.",
+        packetSteps: (name, city, detail) => [
+          ..._basePacket(l10n, name, city, detail),
+          l10n.findMychartSearch,
+          l10n.signInMychartYourself,
+          l10n.mychartNoAccount,
+        ],
+        callTitle: l10n.callAboutMychart,
+        callIntro: l10n.mychartCallIntro,
         agencyLabel: "MyChart help desk",
-        script: englishScript?.trim().isNotEmpty == true ? englishScript! : "Hello, my name is [your name]. I need help with my MyChart account. I would like to [schedule an appointment / see my test results / send a message to my doctor]. Can you help me, or tell me the MyChart website for this clinic? Thank you.",
+        script: englishScript?.trim().isNotEmpty == true
+            ? englishScript!
+            : "Hello, my name is [your name]. I need help with my MyChart account. I would like to [schedule an appointment / see my test results / send a message to my doctor]. Can you help me, or tell me the MyChart website for this clinic? Thank you.",
         practiceTurns: const [
           "Thank you for calling. How can I help you?",
           "Can I have your full name, please?",
@@ -224,36 +220,23 @@ class _OtherTaskActions extends StatelessWidget {
     if (intent == "masshealth") {
       return _TaskSpec(
         storageKey: "conductor.masshealth",
-        prepTitle: es ? "Preparar MassHealth" : "Preparar o MassHealth",
-        prepIntro: es
-            ? "MassHealth es el seguro de salud de Massachusetts. Prepara lo que vas a necesitar. Tú creas la cuenta, entras y envías."
-            : "O MassHealth é o seguro de saúde de Massachusetts. Prepare o que você vai precisar. Você cria a conta, entra e envia.",
-        officialUrl: "https://www.mass.gov/how-to/apply-for-masshealth-the-health-safety-net-or-the-childrens-medical-security-plan",
-        packetSteps: (name, city, detail) => es
-            ? [
-                if (name.isNotEmpty) "Nombre: $name",
-                if (city.isNotEmpty) "Ciudad: $city",
-                if (detail.isNotEmpty) "Pedido: $detail",
-                "Ten a mano ingresos, seguro actual e información del hogar.",
-                "Si tienes menos de 65 años, la vía más rápida es una cuenta MA Login en mahix.org.",
-                "Escribe el SSN y los documentos solo en el sitio oficial. No los guardes en Elpis.",
-                "También puedes llamar al 800-841-2900. Hay intérprete.",
-              ]
-            : [
-                if (name.isNotEmpty) "Nome: $name",
-                if (city.isNotEmpty) "Cidade: $city",
-                if (detail.isNotEmpty) "Pedido: $detail",
-                "Tenha em mãos renda, seguro atual e informações da casa.",
-                "Se você tem menos de 65 anos, o caminho mais rápido é uma conta MA Login em mahix.org.",
-                "Digite o SSN e os documentos só no site oficial. Não guarde isso no Elpis.",
-                "Você também pode ligar para 800-841-2900. Há intérprete.",
-              ],
-        callTitle: es ? "Llamar a MassHealth" : "Ligar para o MassHealth",
-        callIntro: es
-            ? "La llamada sale de tu teléfono al centro oficial de MassHealth. Elpis no habla por ti."
-            : "A ligação sai do seu telefone para o centro oficial do MassHealth. O Elpis não fala no seu lugar.",
+        prepTitle: l10n.prepareMasshealth,
+        prepIntro: l10n.masshealthPrepIntroTask,
+        officialUrl:
+            "https://www.mass.gov/how-to/apply-for-masshealth-the-health-safety-net-or-the-childrens-medical-security-plan",
+        packetSteps: (name, city, detail) => [
+          ..._basePacket(l10n, name, city, detail),
+          l10n.masshealthHaveReady,
+          l10n.masshealthMaLogin,
+          l10n.masshealthSsnOfficial,
+          l10n.masshealthCallAlso,
+        ],
+        callTitle: l10n.callMasshealth,
+        callIntro: l10n.masshealthCallIntro,
         agencyLabel: "MassHealth Customer Service",
-        script: englishScript?.trim().isNotEmpty == true ? englishScript! : "Hello, my name is [your name]. I need help with MassHealth. I would like to [apply / renew my coverage / replace my card]. I live in [city], Massachusetts. I would also like a Portuguese or Spanish interpreter if one is available. Thank you.",
+        script: englishScript?.trim().isNotEmpty == true
+            ? englishScript!
+            : "Hello, my name is [your name]. I need help with MassHealth. I would like to [apply / renew my coverage / replace my card]. I live in [city], Massachusetts. I would also like a Portuguese or Spanish interpreter if one is available. Thank you.",
         practiceTurns: const [
           "MassHealth, how can I help you?",
           "Can I have your full name, please?",
@@ -267,39 +250,25 @@ class _OtherTaskActions extends StatelessWidget {
     }
 
     final state = StateDmvs.byCode(stateCode);
-    final stateName = state?.name ?? (es ? "tu estado" : "o seu estado");
-    final agency = state?.agency ?? (es ? "DMV del estado" : "DMV do estado");
+    final stateName = state?.name ?? l10n.yourState;
+    final agency = state?.agency ?? l10n.stateDmv;
     final url = state?.url ?? StateDmvs.usaGovDirectory;
     return _TaskSpec(
       storageKey: "conductor.dmv.${state?.code ?? "other"}",
-      prepTitle: es ? "Preparar el DMV" : "Preparar o DMV",
-      prepIntro: es
-          ? "Cada estado tiene su propio DMV. Prepara el pedido para $stateName. Tú entras al sitio oficial y envías."
-          : "Cada estado tem o próprio DMV. Prepare o pedido para $stateName. Você entra no site oficial e envia.",
+      prepTitle: l10n.prepareDmv,
+      prepIntro: l10n.dmvPrepIntroTask(stateName),
       officialUrl: url,
-      packetSteps: (name, city, detail) => es
-          ? [
-              if (name.isNotEmpty) "Nombre: $name",
-              if (city.isNotEmpty) "Ciudad: $city",
-              "Estado: $stateName",
-              if (detail.isNotEmpty) "Pedido: $detail",
-              "Abre el sitio oficial de $agency.",
-              "Entra tú mismo si el estado pide una cuenta. Elpis no pide la contraseña.",
-              "Confirma en el sitio si puedes renovar en línea o si necesitas una cita.",
-            ]
-          : [
-              if (name.isNotEmpty) "Nome: $name",
-              if (city.isNotEmpty) "Cidade: $city",
-              "Estado: $stateName",
-              if (detail.isNotEmpty) "Pedido: $detail",
-              "Abra o site oficial de $agency.",
-              "Entre você mesmo se o estado pedir uma conta. O Elpis não pede a senha.",
-              "Confirme no site se você pode renovar online ou se precisa de horário.",
-            ],
-      callTitle: es ? "Llamar al DMV" : "Ligar para o DMV",
-      callIntro: es
-          ? "El teléfono cambia en cada estado. Abre el sitio oficial y llama desde tu teléfono."
-          : "O telefone muda em cada estado. Abra o site oficial e ligue do seu telefone.",
+      packetSteps: (name, city, detail) => [
+        if (name.isNotEmpty) l10n.packetName(name),
+        if (city.isNotEmpty) l10n.packetCity(city),
+        l10n.packetState(stateName),
+        if (detail.isNotEmpty) l10n.packetRequest(detail),
+        l10n.openAgencySite(agency),
+        l10n.dmvSignInYourself,
+        l10n.dmvConfirmOnline,
+      ],
+      callTitle: l10n.callDmv,
+      callIntro: l10n.dmvCallIntro,
       agencyLabel: agency,
       script: englishScript?.trim().isNotEmpty == true
           ? englishScript!
