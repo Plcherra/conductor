@@ -1,6 +1,7 @@
 import "package:material_ui/material_ui.dart";
 
 import "../../core/theme.dart";
+import "appointment_prep_screen.dart";
 import "call_screen.dart";
 import "form_prep_screen.dart";
 import "link_opener.dart";
@@ -39,14 +40,22 @@ class RmvActions extends StatelessWidget {
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => FormPrepScreen(language: language),
+                  builder: (_) => intent == "rmv_appointment"
+                      ? AppointmentPrepScreen(language: language)
+                      : FormPrepScreen(language: language),
                 ),
               );
             },
             style: FilledButton.styleFrom(
               backgroundColor: ConductorColors.sage,
             ),
-            child: Text(copy.prepareRenewal),
+            child: Text(
+              intent == "rmv_appointment"
+                  ? (language == "es"
+                        ? "Preparar la cita"
+                        : "Preparar o horário")
+                  : copy.prepareRenewal,
+            ),
           ),
           OutlinedButton(
             onPressed: () {

@@ -46,6 +46,7 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
   bool _waitingForReturn = false;
 
   bool get _es => widget.language == "es";
+  bool get _publicTool => widget.service.kind == "uscis";
 
   @override
   void initState() {
@@ -174,6 +175,54 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
                   "Volte ao MyChart e termine o pedido você mesmo.",
                 ],
         );
+      case "uscis":
+        return TaskPrepScreen(
+          language: widget.language,
+          storageKey: "conductor.uscis",
+          title: es ? "Preparar el caso USCIS" : "Preparar o caso USCIS",
+          intro: es
+              ? "Anota el tipo de recado. El número de recibo se pega solo en el sitio oficial."
+              : "Anote o tipo de recado. O número do recibo vai só no site oficial.",
+          officialUrl: widget.service.url,
+          packetSteps: (name, city, detail) => es
+              ? [
+                  if (name.isNotEmpty) "Nombre: $name",
+                  if (detail.isNotEmpty) "Pedido: $detail",
+                  "Abre Case Status y pega el número de recibo.",
+                  "Si el mensaje no está claro, tráelo a Conductor.",
+                ]
+              : [
+                  if (name.isNotEmpty) "Nome: $name",
+                  if (detail.isNotEmpty) "Pedido: $detail",
+                  "Abra o Case Status e cole o número do recibo.",
+                  "Se o recado não estiver claro, traga o texto para o Conductor.",
+                ],
+        );
+      case "ssa":
+        return TaskPrepScreen(
+          language: widget.language,
+          storageKey: "conductor.ssa",
+          title: es ? "Preparar Social Security" : "Preparar o Social Security",
+          intro: es
+              ? "Ya entraste en my Social Security. Anota lo que vas a hacer. El envío sigue en el sitio oficial."
+              : "Você já entrou no my Social Security. Anote o que vai fazer. O envio continua no site oficial.",
+          officialUrl: widget.service.url,
+          packetSteps: (name, city, detail) => es
+              ? [
+                  if (name.isNotEmpty) "Nombre: $name",
+                  if (city.isNotEmpty) "Ciudad: $city",
+                  if (detail.isNotEmpty) "Pedido: $detail",
+                  "Vuelve a my Social Security y termina el pedido tú mismo.",
+                  "No escribas el SSN en Conductor.",
+                ]
+              : [
+                  if (name.isNotEmpty) "Nome: $name",
+                  if (city.isNotEmpty) "Cidade: $city",
+                  if (detail.isNotEmpty) "Pedido: $detail",
+                  "Volte ao my Social Security e termine o pedido você mesmo.",
+                  "Não escreva o SSN no Conductor.",
+                ],
+        );
       default:
         return TaskPrepScreen(
           language: widget.language,
@@ -225,8 +274,16 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
         "Yes. I need help getting back into my account.",
       ],
       officialUrl: widget.service.url,
-      phoneDisplay: widget.service.kind == "masshealth" ? "800-841-2900" : null,
-      telDigits: widget.service.kind == "masshealth" ? "8008412900" : null,
+      phoneDisplay: widget.service.kind == "masshealth"
+          ? "800-841-2900"
+          : widget.service.kind == "ssa"
+          ? "800-772-1213"
+          : null,
+      telDigits: widget.service.kind == "masshealth"
+          ? "8008412900"
+          : widget.service.kind == "ssa"
+          ? "8007721213"
+          : null,
     );
   }
 
@@ -243,17 +300,34 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
               children: [
                 Text(
-                  _es
-                      ? "El inicio de sesión ocurre en el sitio oficial. Conductor no recibe la contraseña. Cuando vuelvas, seguimos la tarea aquí."
-                      : "O login acontece no site oficial. O Conductor não recebe a senha. Quando você voltar, a gente continua a tarefa aqui.",
+                  _publicTool
+                      ? (_es
+                            ? "Case Status es público. Conductor no entra a tu cuenta de USCIS. Cuando vuelvas, seguimos la tarea aquí."
+                            : "O Case Status é público. O Conductor não entra na sua conta do USCIS. Quando você voltar, a gente continua a tarefa aqui.")
+                      : (_es
+                            ? "El inicio de sesión ocurre en el sitio oficial. Conductor no recibe la contraseña. Cuando vuelvas, seguimos la tarea aquí."
+                            : "O login acontece no site oficial. O Conductor não recebe a senha. Quando você voltar, a gente continua a tarefa aqui."),
                   style: const TextStyle(height: 1.45, fontSize: 16),
                 ),
                 const SizedBox(height: 16),
                 _step(
                   "1",
-                  _es ? "Abre el login oficial." : "Abra o login oficial.",
+                  _publicTool
+                      ? (_es
+                            ? "Abre el Case Status oficial."
+                            : "Abra o Case Status oficial.")
+                      : (_es
+                            ? "Abre el login oficial."
+                            : "Abra o login oficial."),
                 ),
-                _step("2", _es ? "Entra tú mismo." : "Entre você mesmo."),
+                _step(
+                  "2",
+                  _publicTool
+                      ? (_es
+                            ? "Pega el número de recibo tú mismo."
+                            : "Cole o número do recibo você mesmo.")
+                      : (_es ? "Entra tú mismo." : "Entre você mesmo."),
+                ),
                 _step(
                   "3",
                   _es
@@ -268,7 +342,11 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                   child: Text(
-                    _es ? "Abrir login oficial" : "Abrir login oficial",
+                    _publicTool
+                        ? (_es
+                              ? "Abrir Case Status oficial"
+                              : "Abrir Case Status oficial")
+                        : (_es ? "Abrir login oficial" : "Abrir login oficial"),
                   ),
                 ),
                 const SizedBox(height: 22),
@@ -285,20 +363,32 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
                   style: FilledButton.styleFrom(
                     backgroundColor: ConductorColors.sage,
                   ),
-                  child: Text(_es ? "Conseguí entrar" : "Consegui entrar"),
+                  child: Text(
+                    _publicTool
+                        ? (_es
+                              ? "Ya consulté el status"
+                              : "Já consultei o status")
+                        : (_es ? "Conseguí entrar" : "Consegui entrar"),
+                  ),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton(
                   onPressed: _helpSigningIn,
-                  child: Text(_es ? "No pude entrar" : "Não consegui entrar"),
-                ),
-                const SizedBox(height: 8),
-                OutlinedButton(
-                  onPressed: _noAccount,
                   child: Text(
-                    _es ? "Todavía no tengo cuenta" : "Ainda não tenho conta",
+                    _publicTool
+                        ? (_es ? "No pude consultar" : "Não consegui consultar")
+                        : (_es ? "No pude entrar" : "Não consegui entrar"),
                   ),
                 ),
+                if (!_publicTool) ...[
+                  const SizedBox(height: 8),
+                  OutlinedButton(
+                    onPressed: _noAccount,
+                    child: Text(
+                      _es ? "Todavía no tengo cuenta" : "Ainda não tenho conta",
+                    ),
+                  ),
+                ],
                 if (_status == ServiceSession.noAccount) ...[
                   const SizedBox(height: 16),
                   Text(
@@ -367,6 +457,16 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
       return _es
           ? "Crea una cuenta personal MyMassGov y vuelve a myRMV. Luego toca Conseguí entrar."
           : "Crie uma conta pessoal MyMassGov e volte ao myRMV. Depois toque em Consegui entrar.";
+    }
+    if (widget.service.kind == "uscis") {
+      return _es
+          ? "Case Status no pide cuenta. Abre el sitio oficial, pega el número de recibo y vuelve."
+          : "O Case Status não pede conta. Abra o site oficial, cole o número do recibo e volte.";
+    }
+    if (widget.service.kind == "ssa") {
+      return _es
+          ? "Crea o entra en my Social Security con Login.gov o ID.me. Luego vuelve y toca Conseguí entrar."
+          : "Crie ou entre no my Social Security com Login.gov ou ID.me. Depois volte e toque em Consegui entrar.";
     }
     return _es
         ? "Crea la cuenta en el sitio oficial del DMV. Luego vuelve y toca Conseguí entrar."

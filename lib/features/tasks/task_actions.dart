@@ -2,6 +2,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../core/theme.dart";
 import "../rmv/link_opener.dart";
+import "../rmv/plate_renewal_screen.dart";
 import "../rmv/rmv_actions.dart";
 import "state_dmvs.dart";
 import "state_picker_screen.dart";
@@ -25,6 +26,40 @@ class TaskActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (intent == "plate_renewal") {
+      return Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: FilledButton(
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => PlateRenewalScreen(language: language),
+              ),
+            );
+          },
+          style: FilledButton.styleFrom(backgroundColor: ConductorColors.sage),
+          child: Text(
+            language == "es" ? "Preparar la placa" : "Preparar a placa",
+          ),
+        ),
+      );
+    }
+    if (intent == "uscis_case") {
+      return Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: FilledButton(
+          onPressed: () => const LinkOpener().open(
+            "https://egov.uscis.gov/casestatus/landing.do",
+          ),
+          style: FilledButton.styleFrom(backgroundColor: ConductorColors.sage),
+          child: Text(
+            language == "es"
+                ? "Abrir Case Status oficial"
+                : "Abrir Case Status oficial",
+          ),
+        ),
+      );
+    }
     if (intent == "rmv_renewal" || intent == "rmv_appointment") {
       return RmvActions(
         language: language,

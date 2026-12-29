@@ -216,6 +216,12 @@ const INTENT_RULES = [
 
 export function detectIntent(input) {
   const text = String(input || "").toLowerCase();
+  if (/placa|plate|registration|registro do carro|matr[ií]cula/.test(text)) {
+    return "plate_renewal";
+  }
+  if (/uscis|caso de imigra|caso de inmigra|receipt number|n[uú]mero do recibo/.test(text)) {
+    return "uscis_case";
+  }
   if (/mychart|my chart/.test(text)) return "mychart";
   if (/masshealth|mass health|mahix/.test(text)) return "masshealth";
   const state = detectStateCode(input);

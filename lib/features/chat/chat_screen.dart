@@ -4,7 +4,13 @@ import "package:material_ui/material_ui.dart";
 import "../../core/config.dart";
 import "../../core/copy.dart";
 import "../../core/theme.dart";
+import "../../features/account/connections_screen.dart";
+import "../../features/account/onboarding_screen.dart";
+import "../../features/tasks/state_dmvs.dart";
+import "../../plugins/plugin_catalog.dart";
+import "../../plugins/skill_catalog.dart";
 import "../../state/chat_controller.dart";
+import "../../state/profile_controller.dart";
 import "widgets/ambient_background.dart";
 import "widgets/assistant_orb.dart";
 import "widgets/composer.dart";
@@ -21,6 +27,17 @@ class ChatScreen extends ConsumerStatefulWidget {
 class _ChatScreenState extends ConsumerState<ChatScreen> {
   final _composer = TextEditingController();
   final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final profile = ref.read(profileControllerProvider).profile;
+      if (profile.completed) {
+        ref.read(chatControllerProvider.notifier).setLanguage(profile.language);
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -117,7 +134,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                               ),
                             ),
                             Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                              padding: EdgeInsets.fromLTRB(
+                                MediaQuery.sizeOf(context).width < 380
+                                    ? 10
+                                    : 16,
+                                0,
+                                MediaQuery.sizeOf(context).width < 380
+                                    ? 10
+                                    : 16,
+                                16,
+                              ),
                               child: Composer(
                                 controller: _composer,
                                 copy: copy,
@@ -170,6 +196,7 @@ class _Header extends ConsumerWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final compact = constraints.maxWidth < 560;
+          final narrow = constraints.maxWidth < 380;
           return Row(
             children: [
               if (Navigator.of(context).canPop())
@@ -184,34 +211,70 @@ class _Header extends ConsumerWidget {
                   onPressed: () => _openHistory(context, copy),
                   icon: const Icon(Icons.forum_outlined),
                 ),
-              const AssistantOrb(size: 36),
-              const SizedBox(width: 10),
+              if (!compact) ...[
+                IconButton(
+                  tooltip: state.language == "es"
+                      ? "Cuentas y conexiones"
+                      : "Contas e conexões",
+                  onPressed: () {
+                    final profile = ref.read(profileControllerProvider).profile;
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ConnectionsScreen(
+                          language: profile.language,
+                          stateCode: profile.stateCode,
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.link),
+                ),
+                IconButton(
+                  tooltip: state.language == "es" ? "Mi perfil" : "Meu perfil",
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const OnboardingScreen(editing: true),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.person_outline),
+                ),
+              ],
+              if (!narrow) ...[
+                const AssistantOrb(size: 36),
+                const SizedBox(width: 10),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       "Conductor",
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontFamily: "Fraunces",
-                        fontSize: 26,
+                        fontSize: narrow ? 22 : 26,
                         height: 1,
                         color: ConductorColors.deep,
                       ),
                     ),
-                    Text(
-                      compact
-                          ? (remote || AppConfig.hasRemoteBackend
-                                ? copy.connectedMode
-                                : copy.localMode)
-                          : copy.tagline,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: ConductorColors.muted,
-                        fontSize: 13,
+                    if (!narrow)
+                      Text(
+                        compact
+                            ? (remote || AppConfig.hasRemoteBackend
+                                  ? copy.connectedMode
+                                  : copy.localMode)
+                            : copy.tagline,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: ConductorColors.muted,
+                          fontSize: 13,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -238,6 +301,45 @@ class _Header extends ConsumerWidget {
                 ),
                 const SizedBox(width: 8),
               ],
+              if (compact)
+                PopupMenuButton<String>(
+                  tooltip: state.language == "es" ? "Más" : "Mais",
+                  onSelected: (value) {
+                    final profile = ref.read(profileControllerProvider).profile;
+                    if (value == "accounts") {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => ConnectionsScreen(
+                            language: profile.language,
+                            stateCode: profile.stateCode,
+                          ),
+                        ),
+                      );
+                    } else {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const OnboardingScreen(editing: true),
+                        ),
+                      );
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: "accounts",
+                      child: Text(
+                        state.language == "es"
+                            ? "Cuentas y conexiones"
+                            : "Contas e conexões",
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: "profile",
+                      child: Text(
+                        state.language == "es" ? "Mi perfil" : "Meu perfil",
+                      ),
+                    ),
+                  ],
+                ),
               _LanguageToggle(language: state.language),
             ],
           );
@@ -252,7 +354,7 @@ class _Header extends ConsumerWidget {
       backgroundColor: ConductorColors.paper,
       showDragHandle: true,
       builder: (context) =>
-          SizedBox(height: 420, child: _HistoryRail(copy: copy, inSheet: true)),
+          SizedBox(height: 560, child: _HistoryRail(copy: copy, inSheet: true)),
     );
   }
 }
@@ -444,6 +546,12 @@ class _HistoryRail extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(chatControllerProvider);
+    final profile = ref.watch(profileControllerProvider).profile;
+    final es = profile.language == "es";
+    final plugins = PluginCatalog.forProfile(
+      language: profile.language,
+      stateCode: profile.stateCode,
+    );
     return Container(
       decoration: BoxDecoration(
         color: ConductorColors.paper.withValues(alpha: inSheet ? 1 : 0.72),
@@ -473,39 +581,111 @@ class _HistoryRail extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           Expanded(
-            child: state.conversations.isEmpty
-                ? Padding(
+            child: ListView(
+              children: [
+                if (state.conversations.isEmpty)
+                  Padding(
                     padding: const EdgeInsets.all(18),
                     child: Text(
                       copy.historyEmpty,
                       style: const TextStyle(color: ConductorColors.muted),
                     ),
                   )
-                : ListView.builder(
-                    itemCount: state.conversations.length,
-                    itemBuilder: (context, index) {
-                      final conversation = state.conversations[index];
-                      final selected = conversation.id == state.activeId;
-                      return ListTile(
-                        selected: selected,
-                        title: Text(
-                          conversation.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: Text(conversation.language.toUpperCase()),
-                        onTap: () {
-                          ref
-                              .read(chatControllerProvider.notifier)
-                              .openConversation(conversation.id);
-                          if (inSheet) Navigator.of(context).pop();
-                        },
-                      );
-                    },
+                else
+                  ...state.conversations.map((conversation) {
+                    final selected = conversation.id == state.activeId;
+                    return ListTile(
+                      selected: selected,
+                      title: Text(
+                        conversation.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(conversation.language.toUpperCase()),
+                      onTap: () {
+                        ref
+                            .read(chatControllerProvider.notifier)
+                            .openConversation(conversation.id);
+                        if (inSheet) Navigator.of(context).pop();
+                      },
+                    );
+                  }),
+                const Divider(),
+                _railLabel(es ? "Habilidades" : "Habilidades"),
+                ...SkillCatalog.all.map(
+                  (skill) => ListTile(
+                    title: Text(skill.title(profile.language)),
+                    onTap: () => _startPrompt(
+                      context,
+                      ref,
+                      skill.prompt(profile.language),
+                    ),
                   ),
+                ),
+                _railLabel(es ? "Servicios" : "Serviços"),
+                ...plugins.map(
+                  (plugin) => ListTile(
+                    title: Text(plugin.title(profile.language)),
+                    onTap: () => _startPrompt(
+                      context,
+                      ref,
+                      plugin.prompt(profile.language),
+                    ),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.link),
+                  title: Text(
+                    es ? "Cuentas y conexiones" : "Contas e conexões",
+                  ),
+                  onTap: () {
+                    if (inSheet) Navigator.of(context).pop();
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ConnectionsScreen(
+                          language: profile.language,
+                          stateCode: profile.stateCode,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                ListTile(
+                  title: Text(
+                    StateDmvs.byCode(profile.stateCode)?.name ??
+                        profile.stateCode,
+                  ),
+                  subtitle: Text(profile.displayName),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
+  }
+
+  Widget _railLabel(String label) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 8, 18, 4),
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontWeight: FontWeight.w700,
+          color: ConductorColors.sage,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _startPrompt(
+    BuildContext context,
+    WidgetRef ref,
+    String prompt,
+  ) async {
+    final chat = ref.read(chatControllerProvider.notifier);
+    await chat.startNewChat();
+    if (inSheet && context.mounted) Navigator.of(context).pop();
+    await chat.send(prompt);
   }
 }

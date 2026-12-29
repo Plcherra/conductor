@@ -71,6 +71,15 @@ String? detectStateCode(String input) => StateDmvs.detect(input)?.code;
 
 String detectIntent(String input) {
   final text = input.toLowerCase();
+  if (RegExp(r"placa|plate|registration|registro do carro|matr[ií]cula")
+      .hasMatch(text)) {
+    return "plate_renewal";
+  }
+  if (RegExp(
+    r"uscis|caso de imigra|caso de inmigra|receipt number|n[uú]mero do recibo",
+  ).hasMatch(text)) {
+    return "uscis_case";
+  }
   if (RegExp(r"mychart|my chart").hasMatch(text)) {
     return "mychart";
   }

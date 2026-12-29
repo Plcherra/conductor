@@ -50,16 +50,16 @@ class ChatState {
     }
     return language == "es"
         ? const [
+            "Quiero renovar la placa del carro.",
             "Necesito hacer una cita en la clínica.",
             "Necesito entrar a MyChart.",
-            "Necesito ayuda con MassHealth.",
-            "Quiero renovar la licencia en California.",
+            "Quiero ver el estado de mi caso de USCIS.",
           ]
         : const [
+            "Quero renovar a placa do carro.",
             "Quero renovar minha carteira de motorista no RMV.",
             "Preciso entrar no MyChart.",
-            "Preciso de ajuda com o MassHealth.",
-            "Quero renovar a carteira na Califórnia.",
+            "Quero ver o status do meu caso no USCIS.",
           ];
   }
 

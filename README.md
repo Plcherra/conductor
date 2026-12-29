@@ -1,6 +1,6 @@
 # Conductor
 
-Conductor is a bilingual assistant prototype for Portuguese and Spanish speakers in the United States. The app starts by asking for a language, then a name, country, and US state. After that, Conductor is the hub: chats, skills such as call scripts and interpreter help, and services such as RMV, DMV, MassHealth, and MyChart. Official accounts stay on the official site. Conductor starts that login, waits for you to come back, and then continues the task. It does not store those passwords or act inside the account.
+Conductor is a bilingual assistant prototype for Portuguese and Spanish speakers in the United States. The app starts by asking for a language, then a name, country, and US state. After that, the home screen is the chat, like a Grok-style assistant: skills, services, and accounts sit beside the conversation. Gmail, Outlook, Yahoo Mail, and Google Calendar can be connected when official authorization exists; this prototype shows a labeled example until those keys are added. myRMV, MyMassGov, DMV, USCIS, and Social Security accounts cannot be handed to Conductor. For a plate renewal or an RMV appointment, Conductor prepares the official steps, and you finish on myRMV.
 
 This version is a Flutter chat app with a local mock assistant. An optional Node.js backend can sit in front of OpenAI (or a compatible API). Conductor can prepare a packet, open the official site, and help with a call for Massachusetts RMV, other state DMVs, MyChart, and MassHealth. The user logs in and submits themselves. Conductor does not take over the phone or browser, and it never asks for a password.
 
@@ -18,13 +18,14 @@ The app starts in **local assistant** mode, so you can try it immediately with n
 ### Example conversation
 
 1. Choose **Português** or **Español**, then enter a name, country, and US state.
-2. From the hub, open a skill, a service, or **Falar com o Conductor**.
-3. Tap **Quero renovar minha carteira de motorista no RMV.**
-4. Conductor replies in Portuguese with next steps and an English call script.
-5. Use **Preparar renovação** to build a packet, then open the official myRMV site and submit it yourself.
-6. Use **Ligar para o RMV** to practice the call and dial the official Contact Center from your phone.
-7. Open **Contas oficiais**, start myRMV or another service, sign in on the official site, then come back and tell Conductor what happened.
-8. Try **Preciso entrar no MyChart.**, **Preciso de ajuda com o MassHealth.**, or **Quero renovar a carteira na Califórnia.**
+2. The chat opens. Tap **Quero renovar a placa do carro.** or **Quero renovar minha carteira de motorista no RMV.**
+3. Conductor replies in Portuguese with next steps and an English call script.
+4. For a plate, use **Preparar a placa**, confirm insurance and the plate number, then open myRMV and pay yourself.
+5. For an RMV visit, use **Preparar o horário**, enter the city, then open myRMV. The personal booking link arrives by email and expires in 24 hours.
+6. For a license, use **Preparar renovação** to build a packet, then open the official myRMV site and submit it yourself.
+7. Use **Ligar para o RMV** to practice the call and dial the official Contact Center from your phone.
+8. Open **Contas e conexões** to connect a sample Gmail, Outlook, Yahoo, or Calendar, or to start an official myRMV, MassHealth, MyChart, USCIS, or Social Security session.
+9. Try **Preciso entrar no MyChart.**, **Preciso de ajuda com o MassHealth.**, **Quero ver o status do meu caso no USCIS.**, or **Quero renovar a carteira na Califórnia.**
 
 You can also type freely, for example `Preciso marcar horário no RMV.`
 

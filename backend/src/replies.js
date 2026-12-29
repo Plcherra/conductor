@@ -66,6 +66,40 @@ const COPY = {
         "Prepare a ligação em inglês.",
       ],
     },
+    plate_renewal: {
+      reply:
+        "Vamos renovar a placa. Em Massachusetts isso costuma ser entrar no myRMV, confirmar o veículo, ver a taxa e pagar. O Conductor prepara esses passos. O login, o pagamento e o envio ficam com você no site oficial.",
+      nextSteps: [
+        "Confira se o seguro está ativo.",
+        "Veja se há tickets, imposto do carro ou EZ-Pass pendentes.",
+        "Anote o número e o tipo da placa.",
+        "Abra o myRMV, revise a taxa oficial e pague você mesmo.",
+      ],
+      englishScript:
+        "Hello, my name is [your name]. I need to renew my vehicle registration. My plate number is [plate]. Can you tell me if I can renew online? Thank you.",
+      suggestions: [
+        "O seguro não aparece no RMV.",
+        "Preciso marcar horário no RMV.",
+        "Prepare a ligação em inglês.",
+      ],
+    },
+    uscis_case: {
+      reply:
+        "O status do caso no USCIS pode ser visto no site oficial com o número do recibo. O Conductor não entra na sua conta do USCIS. Você consulta o status e eu ajudo a entender o recado.",
+      nextSteps: [
+        "Pegue o número do recibo na carta do USCIS.",
+        "Abra o site oficial de Case Status.",
+        "Cole o número e leia o status.",
+        "Se o recado não estiver claro, traga o texto para eu explicar.",
+      ],
+      englishScript:
+        "Hello, I am calling about my USCIS case. My receipt number is [receipt number]. Can you tell me the current status? Thank you.",
+      suggestions: [
+        "O que significa Case Was Received?",
+        "Não acho o número do recibo.",
+        "Prepare a ligação em inglês.",
+      ],
+    },
     rmv_renewal: {
       reply:
         "Vamos renovar sua carteira de motorista no RMV. Em Massachusetts, a renovação costuma ser feita pelo site do RMV, por correio ou em uma agência, conforme o tipo da sua licença e se ela ainda está válida.\n\nTenha em mãos: sua carteira atual, um comprovante de endereço em Massachusetts e um documento de identidade. Se a licença já venceu há muito tempo, pode ser preciso marcar um horário presencial.\n\nUse os botões abaixo para preparar o pedido, abrir o myRMV ou ligar para o RMV. O login e o envio ficam com você no site oficial.",
@@ -85,11 +119,11 @@ const COPY = {
     },
     rmv_appointment: {
       reply:
-        "Para marcar um horário no RMV, o caminho mais seguro é o site oficial: mass.gov/rmv. Lá você escolhe o serviço, a agência e um horário disponível.\n\nSe preferir ligar, eu posso montar um roteiro em inglês com o seu nome, o serviço e a cidade. Diga o que você precisa fazer no RMV — renovação, primeira via, troca de endereço ou outro serviço.",
+        "O horário do RMV começa em mass.gov/myRMV, em Schedule a Service Center Appointment. O site pede nome, e-mail e telefone, coloca você numa lista e depois envia um link pessoal que vence em 24 horas. O Conductor prepara o pedido. O captcha, a escolha do horário e a confirmação ficam com você no site oficial.",
       nextSteps: [
-        "Abra mass.gov/rmv e escolha “Book an appointment”.",
-        "Selecione o serviço e a cidade mais próxima.",
-        "Anote a data, o horário e o endereço da agência.",
+        "Diga o serviço e a cidade.",
+        "Abra myRMV e peça o horário no site oficial.",
+        "Olhe o e-mail: o link pessoal vence em 24 horas.",
         "Leve os documentos pedidos na confirmação.",
       ],
       englishScript:
@@ -235,6 +269,40 @@ const COPY = {
         "Prepara la llamada en inglés.",
       ],
     },
+    plate_renewal: {
+      reply:
+        "Vamos a renovar la placa. En Massachusetts eso suele ser entrar a myRMV, confirmar el vehículo, ver la tarifa y pagar. Conductor prepara esos pasos. El inicio de sesión, el pago y el envío quedan contigo en el sitio oficial.",
+      nextSteps: [
+        "Confirma que el seguro está activo.",
+        "Revisa si hay tickets, impuesto del carro o EZ-Pass pendientes.",
+        "Anota el número y el tipo de placa.",
+        "Abre myRMV, revisa la tarifa oficial y paga tú mismo.",
+      ],
+      englishScript:
+        "Hello, my name is [your name]. I need to renew my vehicle registration. My plate number is [plate]. Can you tell me if I can renew online? Thank you.",
+      suggestions: [
+        "El seguro no aparece en el RMV.",
+        "Necesito una cita en el RMV.",
+        "Prepara la llamada en inglés.",
+      ],
+    },
+    uscis_case: {
+      reply:
+        "El estado del caso en USCIS se puede ver en el sitio oficial con el número de recibo. Conductor no entra a tu cuenta de USCIS. Tú consultas el estado y yo ayudo a entender el mensaje.",
+      nextSteps: [
+        "Toma el número de recibo de la carta de USCIS.",
+        "Abre el sitio oficial de Case Status.",
+        "Pega el número y lee el estado.",
+        "Si el mensaje no está claro, tráelo para que yo lo explique.",
+      ],
+      englishScript:
+        "Hello, I am calling about my USCIS case. My receipt number is [receipt number]. Can you tell me the current status? Thank you.",
+      suggestions: [
+        "¿Qué significa Case Was Received?",
+        "No encuentro el número de recibo.",
+        "Prepara la llamada en inglés.",
+      ],
+    },
     rmv_renewal: {
       reply:
         "Vamos a renovar tu licencia de conducir en el RMV. En Massachusetts, la renovación suele hacerse en el sitio del RMV, por correo o en una oficina, según el tipo de licencia y si todavía está vigente.\n\nTen a mano: tu licencia actual, un comprobante de domicilio en Massachusetts y una identificación. Si la licencia venció hace tiempo, puede que necesites una cita presencial.\n\nUsa los botones de abajo para preparar la solicitud, abrir myRMV o llamar al RMV. El inicio de sesión y el envío quedan contigo en el sitio oficial.",
@@ -254,11 +322,11 @@ const COPY = {
     },
     rmv_appointment: {
       reply:
-        "Para pedir una cita en el RMV, lo más seguro es el sitio oficial: mass.gov/rmv. Allí eliges el servicio, la oficina y un horario disponible.\n\nSi prefieres llamar, puedo armar un guion en inglés con tu nombre, el servicio y la ciudad. Dime qué necesitas hacer en el RMV: renovación, primera licencia, cambio de dirección u otro trámite.",
+        "La cita del RMV empieza en mass.gov/myRMV, en Schedule a Service Center Appointment. El sitio pide nombre, correo y teléfono, te pone en una lista y después envía un enlace personal que vence en 24 horas. Conductor prepara el pedido. El captcha, la elección del horario y la confirmación quedan contigo en el sitio oficial.",
       nextSteps: [
-        "Abre mass.gov/rmv y elige “Book an appointment”.",
-        "Selecciona el servicio y la ciudad más cercana.",
-        "Anota la fecha, la hora y la dirección de la oficina.",
+        "Di el servicio y la ciudad.",
+        "Abre myRMV y pide la cita en el sitio oficial.",
+        "Revisa el correo: el enlace personal vence en 24 horas.",
         "Lleva los documentos que pide la confirmación.",
       ],
       englishScript:

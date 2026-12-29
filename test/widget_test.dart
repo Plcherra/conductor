@@ -1,6 +1,7 @@
 import "package:conductor/app.dart";
 import "package:conductor/services/detect.dart";
 import "package:conductor/services/mock_assistant.dart";
+import "package:flutter/rendering.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:shared_preferences/shared_preferences.dart";
@@ -26,15 +27,23 @@ void main() {
     expect(detectIntent(message), "clinic_appointment");
   });
 
-  test("detects MyChart, MassHealth, and another state's DMV", () {
-    expect(detectIntent("Preciso entrar no MyChart."), "mychart");
-    expect(detectIntent("Preciso de ajuda com o MassHealth."), "masshealth");
-    expect(
-      detectIntent("Quero renovar a carteira na Califórnia."),
-      "dmv_other",
-    );
-    expect(detectStateCode("Quero renovar a carteira na Califórnia."), "CA");
-  });
+  test(
+    "detects MyChart, MassHealth, plate renewal, and another state's DMV",
+    () {
+      expect(detectIntent("Preciso entrar no MyChart."), "mychart");
+      expect(detectIntent("Preciso de ajuda com o MassHealth."), "masshealth");
+      expect(detectIntent("Quero renovar a placa do carro."), "plate_renewal");
+      expect(
+        detectIntent("Quero ver o status do meu caso no USCIS."),
+        "uscis_case",
+      );
+      expect(
+        detectIntent("Quero renovar a carteira na Califórnia."),
+        "dmv_other",
+      );
+      expect(detectStateCode("Quero renovar a carteira na Califórnia."), "CA");
+    },
+  );
 
   test("mock assistant returns steps and an English script", () async {
     const assistant = MockAssistant();
@@ -47,9 +56,7 @@ void main() {
     expect(reply.englishScript, contains("RMV"));
   });
 
-  testWidgets("chat screen shows Conductor and completes an RMV example", (
-    tester,
-  ) async {
+  testWidgets("chat is the home and completes an RMV example", (tester) async {
     tester.view.physicalSize = const Size(430, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -60,29 +67,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 80));
 
     expect(find.text("Conductor"), findsOneWidget);
-    expect(find.text("Olá, Ana"), findsOneWidget);
-    expect(find.text("Habilidades"), findsOneWidget);
-    expect(find.text("Contas oficiais"), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text("RMV Massachusetts"),
-      240,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text("RMV Massachusetts"), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text("Falar com o Conductor"),
-      -240,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text("Falar com o Conductor"));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text("Como posso ajudar hoje?"), findsOneWidget);
 
-    await tester.tap(
-      find.text("Quero renovar minha carteira de motorista no RMV."),
+    await tester.enterText(
+      find.byType(TextField),
+      "Quero renovar minha carteira de motorista no RMV.",
     );
+    await tester.tap(find.byIcon(Icons.arrow_upward_rounded));
     await tester.pump();
     expect(find.text("Conductor está pensando"), findsOneWidget);
 
@@ -145,15 +136,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
 
-    expect(find.text("Hola, Ana"), findsOneWidget);
-    expect(find.text("Puerto Rico"), findsOneWidget);
-    expect(find.text("California"), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text("DMV de tu estado"),
-      240,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text("DMV de tu estado"), findsOneWidget);
+    expect(find.text("¿Cómo puedo ayudarte hoy?"), findsOneWidget);
+    expect(find.text("Quiero renovar la placa del carro."), findsOneWidget);
   });
 
   testWidgets(
@@ -168,13 +152,45 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 80));
 
-      await tester.tap(find.text("Contas oficiais"));
+      await tester.tap(find.byTooltip("Mais"));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text("Contas e conexões"));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 80));
 
       expect(find.text("Já tenho conta"), findsNothing);
+      expect(find.text("Gmail"), findsOneWidget);
+      expect(find.text("Yahoo Mail"), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text("iCloud Mail"),
+        240,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text("iCloud Mail"), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text("myRMV"),
+        240,
+        scrollable: find.byType(Scrollable).last,
+      );
       expect(find.text("myRMV"), findsOneWidget);
-      expect(find.textContaining("não se ligam com uma senha"), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text("USCIS Case Status"),
+        240,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text("USCIS Case Status"), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text("my Social Security"),
+        240,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text("my Social Security"), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text("myRMV"),
+        -240,
+        scrollable: find.byType(Scrollable).last,
+      );
       await tester.tap(find.text("Começar").first);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 80));
@@ -188,4 +204,97 @@ void main() {
       expect(find.text("Preparar a renovação"), findsOneWidget);
     },
   );
+
+  testWidgets("plate renewal prepares the official myRMV steps", (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ConductorApp());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+
+    await tester.tap(find.text("Quero renovar a placa do carro."));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 900));
+    await tester.pump(const Duration(milliseconds: 450));
+
+    expect(find.textContaining("Vamos renovar a placa"), findsOneWidget);
+    await tester.drag(
+      find.byKey(const Key("conversation-list")),
+      const Offset(0, -1400),
+    );
+    await tester.pump();
+    await tester.tap(find.text("Preparar a placa"));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text("Renovar a placa"), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, "1ABC23");
+    await tester.tap(find.text("O seguro do veículo está ativo."));
+    await tester.tap(
+      find.text("Não há tickets, excise tax nem EZ-Pass pendentes."),
+    );
+    await tester.pump();
+    expect(find.textContaining("Use a placa 1ABC23"), findsOneWidget);
+    expect(find.text("Abrir myRMV", skipOffstage: false), findsOneWidget);
+  });
+
+  testWidgets("chat title stays on one line at 320px", (tester) async {
+    tester.view.physicalSize = const Size(320, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ConductorApp());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+
+    expect(find.text("Conductor"), findsOneWidget);
+    final title = tester.renderObject<RenderParagraph>(find.text("Conductor"));
+    expect(title.size.height, lessThan(30));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets("RMV appointment prepares the official waitlist steps", (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ConductorApp());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+
+    await tester.enterText(
+      find.byType(TextField),
+      "Preciso marcar horário no RMV.",
+    );
+    await tester.tap(find.byIcon(Icons.arrow_upward_rounded));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 900));
+    await tester.pump(const Duration(milliseconds: 450));
+
+    expect(
+      find.textContaining("Schedule a Service Center Appointment"),
+      findsOneWidget,
+    );
+    await tester.drag(
+      find.byKey(const Key("conversation-list")),
+      const Offset(0, -1400),
+    );
+    await tester.pump();
+    await tester.tap(find.text("Preparar o horário"));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text("Preparar o horário"), findsWidgets);
+    await tester.enterText(find.byType(TextField).last, "Boston");
+    await tester.pump();
+    expect(find.textContaining("Boston"), findsWidgets);
+    expect(find.text("Abrir myRMV"), findsOneWidget);
+  });
 }

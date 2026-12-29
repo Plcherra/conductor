@@ -3,6 +3,8 @@ import "package:material_ui/material_ui.dart";
 import "../../core/theme.dart";
 import "../../features/account/service_session_screen.dart";
 import "../../features/tasks/state_dmvs.dart";
+import "../../plugins/connectable_catalog.dart";
+import "../../services/linked_account_store.dart";
 import "../../services/service_session_store.dart";
 
 class ConnectionsScreen extends StatefulWidget {
@@ -21,7 +23,9 @@ class ConnectionsScreen extends StatefulWidget {
 
 class _ConnectionsScreenState extends State<ConnectionsScreen> {
   final _store = ServiceSessionStore();
+  final _linkedStore = LinkedAccountStore();
   Map<String, ServiceSession> _sessions = {};
+  Set<String> _linked = {};
   bool _ready = false;
 
   bool get _es => widget.language == "es";
@@ -34,8 +38,10 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
 
   Future<void> _restore() async {
     final sessions = await _store.load();
+    final linked = await _linkedStore.load();
     setState(() {
       _sessions = sessions;
+      _linked = linked;
       _ready = true;
     });
   }
@@ -65,6 +71,18 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
         url: "https://www.mychart.org/l/en-us/login/",
         kind: "mychart",
       ),
+      const OfficialService(
+        id: "uscis",
+        title: "USCIS Case Status",
+        url: "https://egov.uscis.gov/casestatus/landing.do",
+        kind: "uscis",
+      ),
+      const OfficialService(
+        id: "ssa",
+        title: "my Social Security",
+        url: "https://www.ssa.gov/myaccount/",
+        kind: "ssa",
+      ),
     ];
   }
 
@@ -73,7 +91,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
     return Scaffold(
       backgroundColor: ConductorColors.ivory,
       appBar: AppBar(
-        title: Text(_es ? "Cuentas oficiales" : "Contas oficiais"),
+        title: Text(_es ? "Cuentas y conexiones" : "Contas e conexões"),
       ),
       body: !_ready
           ? const Center(
@@ -84,15 +102,107 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
               children: [
                 Text(
                   _es
-                      ? "Estas cuentas no se vinculan con una contraseña dentro de Conductor. Tú entras en el sitio oficial. Cuando vuelves, Conductor sigue la tarea contigo."
-                      : "Essas contas não se ligam com uma senha dentro do Conductor. Você entra no site oficial. Quando volta, o Conductor continua a tarefa com você.",
+                      ? "Algunas cuentas se pueden conectar con permiso oficial. El RMV y el DMV no. Para esas, tú entras en el sitio oficial y Conductor sigue la tarea cuando vuelves."
+                      : "Algumas contas podem ser conectadas com permissão oficial. O RMV e o DMV não. Nessas, você entra no site oficial e o Conductor continua a tarefa quando você volta.",
                   style: const TextStyle(height: 1.45, fontSize: 16),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 18),
+                Text(
+                  _es ? "Se pueden conectar" : "Podem ser conectadas",
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: ConductorColors.sage,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ...ConnectableCatalog.all.map(_connectCard),
+                const SizedBox(height: 12),
+                Text(
+                  _es ? "Sitios oficiales" : "Sites oficiais",
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: ConductorColors.sage,
+                  ),
+                ),
+                const SizedBox(height: 10),
                 ..._services.map(_card),
               ],
             ),
     );
+  }
+
+  Widget _connectCard(ConnectableAccount account) {
+    final linked = _linked.contains(account.id);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: ConductorColors.paper,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: ConductorColors.line),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              account.title,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              linked
+                  ? (_es
+                        ? "Ejemplo conectado. Los datos reales llegan cuando exista la autorización oficial."
+                        : "Exemplo conectado. Os dados reais chegam quando existir a autorização oficial.")
+                  : account.body(widget.language),
+              style: const TextStyle(color: ConductorColors.muted, height: 1.4),
+            ),
+            if (linked) ...[
+              const SizedBox(height: 8),
+              Text(
+                _sampleLine(account.id),
+                style: const TextStyle(height: 1.4),
+              ),
+            ],
+            const SizedBox(height: 12),
+            if (account.canSampleConnect)
+              FilledButton(
+                onPressed: () async {
+                  await _linkedStore.setLinked(account.id, !linked);
+                  await _restore();
+                },
+                style: FilledButton.styleFrom(
+                  backgroundColor: ConductorColors.sage,
+                ),
+                child: Text(
+                  linked
+                      ? (_es ? "Quitar ejemplo" : "Tirar exemplo")
+                      : (_es ? "Conectar ejemplo" : "Conectar exemplo"),
+                ),
+              )
+            else
+              Text(
+                _es
+                    ? "Todavía no hay conexión real en este prototipo."
+                    : "Ainda não há conexão real neste protótipo.",
+                style: const TextStyle(color: ConductorColors.muted),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _sampleLine(String id) {
+    if (id == "google-calendar") {
+      return _es
+          ? "Ejemplo: cita del RMV el martes a las 10:00."
+          : "Exemplo: horário do RMV na terça às 10:00.";
+    }
+    return _es
+        ? "Ejemplo: el RMV envió el enlace para elegir fecha y hora. Ese enlace vence en 24 horas."
+        : "Exemplo: o RMV enviou o link para escolher data e hora. Esse link vence em 24 horas.";
   }
 
   Widget _card(OfficialService service) {
@@ -115,7 +225,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              _statusLabel(status),
+              _statusLabel(status, service),
               style: const TextStyle(color: ConductorColors.muted, height: 1.4),
             ),
             const SizedBox(height: 12),
@@ -142,7 +252,27 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
     );
   }
 
-  String _statusLabel(String status) {
+  String _statusLabel(String status, OfficialService service) {
+    if (service.kind == "uscis") {
+      switch (status) {
+        case ServiceSession.opened:
+          return _es
+              ? "Abriste el Case Status oficial. Vuelve y di qué pasó."
+              : "Você abriu o Case Status oficial. Volte e diga o que aconteceu.";
+        case ServiceSession.signedIn:
+          return _es
+              ? "Consultaste el status en el sitio oficial."
+              : "Você consultou o status no site oficial.";
+        case ServiceSession.blocked:
+          return _es
+              ? "No pudiste consultar. Conductor puede preparar la llamada."
+              : "Você não conseguiu consultar. O Conductor pode preparar a ligação.";
+        default:
+          return _es
+              ? "Todavía no empezó. Case Status es público y no pide cuenta."
+              : "Ainda não começou. O Case Status é público e não pede conta.";
+      }
+    }
     switch (status) {
       case ServiceSession.opened:
         return _es

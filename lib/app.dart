@@ -3,7 +3,7 @@ import "package:material_ui/material_ui.dart";
 
 import "core/theme.dart";
 import "features/account/onboarding_screen.dart";
-import "features/hub/hub_screen.dart";
+import "features/chat/chat_screen.dart";
 import "state/profile_controller.dart";
 
 class ConductorApp extends StatelessWidget {
@@ -39,6 +39,6 @@ class _RootGate extends ConsumerWidget {
     if (!profile.profile.completed) {
       return const OnboardingScreen();
     }
-    return const HubScreen();
+    return const ChatScreen();
   }
 }

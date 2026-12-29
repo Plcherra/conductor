@@ -33,6 +33,16 @@ class PluginCatalog {
     return [
       if (inMassachusetts)
         const ConductorPlugin(
+          id: "plate",
+          titlePt: "Placa do carro",
+          titleEs: "Placa del carro",
+          bodyPt: "Renovar o registro no myRMV. Você entra e paga.",
+          bodyEs: "Renovar el registro en myRMV. Tú entras y pagas.",
+          promptPt: "Quero renovar a placa do carro.",
+          promptEs: "Quiero renovar la placa del carro.",
+        ),
+      if (inMassachusetts)
+        const ConductorPlugin(
           id: "rmv",
           titlePt: "RMV Massachusetts",
           titleEs: "RMV Massachusetts",

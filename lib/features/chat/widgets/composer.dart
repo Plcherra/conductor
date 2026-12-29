@@ -21,8 +21,9 @@ class Composer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final narrow = MediaQuery.sizeOf(context).width < 380;
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      padding: EdgeInsets.fromLTRB(narrow ? 6 : 12, 10, narrow ? 8 : 12, 12),
       decoration: BoxDecoration(
         color: ConductorColors.paper.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(28),
@@ -40,6 +41,9 @@ class Composer extends StatelessWidget {
           IconButton(
             tooltip: copy.voiceSoon,
             onPressed: onVoice,
+            visualDensity: narrow
+                ? VisualDensity.compact
+                : VisualDensity.standard,
             icon: const Icon(
               Icons.mic_none_rounded,
               color: ConductorColors.sage,
@@ -55,6 +59,7 @@ class Composer extends StatelessWidget {
               onSubmitted: (_) => onSend(),
               decoration: InputDecoration(
                 hintText: copy.composerHint,
+                hintMaxLines: 1,
                 border: InputBorder.none,
                 hintStyle: const TextStyle(color: ConductorColors.muted),
               ),
