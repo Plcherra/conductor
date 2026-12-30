@@ -1,16 +1,26 @@
 import { handleCors, jsonResponse } from "../_shared/cors.ts";
-import { LETTER_SCAN_BUCKET } from "../_shared/letter.ts";
+import { LETTER_SCAN_BUCKET, secretsMatch } from "../_shared/letter.ts";
 import { adminClient, secretKey } from "../_shared/supabase.ts";
 
-function authorized(req: Request): boolean {
-  const cronSecret = Deno.env.get("LETTER_SCAN_CRON_SECRET")?.trim();
-  const headerSecret = req.headers.get("x-cron-secret")?.trim();
-  if (cronSecret && headerSecret && headerSecret === cronSecret) return true;
+async function vaultSecretMatches(headerSecret: string): Promise<boolean> {
+  if (!headerSecret) return false;
+  const { data, error } = await adminClient().rpc("letter_scan_cron_secret_matches", {
+    p_secret: headerSecret,
+  });
+  return !error && data === true;
+}
+
+async function authorized(req: Request): Promise<boolean> {
+  const headerSecret = req.headers.get("x-cron-secret")?.trim() ?? "";
+  const cronSecret = Deno.env.get("LETTER_SCAN_CRON_SECRET")?.trim() ?? "";
+  if (cronSecret && secretsMatch(headerSecret, cronSecret)) return true;
 
   const authorization = req.headers.get("Authorization") ?? "";
   const token = authorization.replace(/^Bearer\s+/i, "").trim();
   const service = secretKey();
-  return Boolean(service) && token === service;
+  if (service && secretsMatch(token, service)) return true;
+
+  return await vaultSecretMatches(headerSecret);
 }
 
 const STORAGE_REMOVE_LIMIT = 1000;
@@ -63,7 +73,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") {
     return jsonResponse(req, { error: "method_not_allowed" }, 405);
   }
-  if (!authorized(req)) {
+  if (!(await authorized(req))) {
     return jsonResponse(req, { error: "unauthorized" }, 401);
   }
 
