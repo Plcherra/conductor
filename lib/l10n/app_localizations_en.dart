@@ -1185,4 +1185,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatUnavailable =>
       'Chat is not available right now. Try again later.';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get emailConfirmedWelcome => 'Email confirmed, welcome to Elpis';
+
+  @override
+  String get emailConfirmedBody =>
+      'Your account is ready. Continue to finish setting up Elpis.';
+
+  @override
+  String get authLinkExpiredTitle => 'This link expired or is not valid';
+
+  @override
+  String get authLinkExpiredBody =>
+      'Ask for a new confirmation email, or sign in if you already confirmed your account.';
+
+  @override
+  String get resendConfirmation => 'Resend confirmation email';
+
+  @override
+  String get confirmationEmailResent =>
+      'If that account still needs confirmation, we sent a new email.';
 }

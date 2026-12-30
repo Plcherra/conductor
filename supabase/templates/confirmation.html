@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Elpis</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F6F1E8;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F6F1E8;">
+    <tr>
+      <td align="center" style="padding:32px 16px;">
+        <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;background-color:#FFFCF7;border:1px solid #E4D9C8;">
+          <tr>
+            <td style="padding:28px 28px 8px 28px;font-family:Georgia,'Times New Roman',serif;font-size:32px;line-height:1.2;color:#16352F;">
+              Elpis
+            </td>
+          </tr>
+{{ if eq .Data.language "pt" }}
+          <tr>
+            <td style="padding:8px 28px 0 28px;font-family:Arial,Helvetica,sans-serif;font-size:22px;line-height:1.35;color:#16352F;font-weight:bold;">
+              Confirme seu e-mail
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:14px 28px 0 28px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#1C2B28;">
+              Obrigado por criar sua conta no Elpis. Toque no botão abaixo para confirmar este e-mail e entrar no aplicativo.
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:22px 28px 0 28px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td bgcolor="#2F6F62" style="background-color:#2F6F62;border-radius:12px;">
+                    <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 22px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.2;color:#FFFFFF;text-decoration:none;font-weight:bold;">Confirmar e-mail</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:18px 28px 0 28px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5C6B66;">
+              Se o botão não funcionar, copie e cole este link no navegador:<br>
+              <a href="{{ .ConfirmationURL }}" style="color:#2F6F62;word-break:break-all;">{{ .ConfirmationURL }}</a>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:14px 28px 0 28px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5C6B66;">
+              Se você não criou uma conta no Elpis, pode ignorar esta mensagem.
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:22px 28px 28px 28px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:#5C6B66;border-top:1px solid #E4D9C8;">
+              Precisa de ajuda? Escreva para <a href="mailto:support@helloelpis.com" style="color:#2F6F62;text-decoration:none;">support@helloelpis.com</a>
+              &nbsp;·&nbsp;
+              <a href="https://helloelpis.com/pt/privacy" style="color:#2F6F62;text-decoration:none;">Privacidade</a>
+            </td>
+          </tr>
+{{ else if eq .Data.language "es" }}
+          <tr>
+            <td style="padding:8px 28px 0 28px;font-family:Arial,Helvetica,sans-serif;font-size:22px;line-height:1.35;color:#16352F;font-weight:bold;">
+              Confirma tu correo
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:14px 28px 0 28px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#1C2B28;">
+              Gracias por crear tu cuenta en Elpis. Toca el botón de abajo para confirmar este correo y entrar a la aplicación.
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:22px 28px 0 28px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td bgcolor="#2F6F62" style="background-color:#2F6F62;border-radius:12px;">
+                    <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 22px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.2;color:#FFFFFF;text-decoration:none;font-weight:bold;">Confirmar correo</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:18px 28px 0 28px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5C6B66;">
+              Si el botón no funciona, copia y pega este enlace en el navegador:<br>
+              <a href="{{ .ConfirmationURL }}" style="color:#2F6F62;word-break:break-all;">{{ .ConfirmationURL }}</a>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:14px 28px 0 28px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5C6B66;">
+              Si no creaste una cuenta en Elpis, puedes ignorar este mensaje.
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:22px 28px 28px 28px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:#5C6B66;border-top:1px solid #E4D9C8;">
+              ¿Necesitas ayuda? Escribe a <a href="mailto:support@helloelpis.com" style="color:#2F6F62;text-decoration:none;">support@helloelpis.com</a>
+              &nbsp;·&nbsp;
+              <a href="https://helloelpis.com/es/privacy" style="color:#2F6F62;text-decoration:none;">Privacidad</a>
+            </td>
+          </tr>
+{{ else }}
+          <tr>
+            <td style="padding:8px 28px 0 28px;font-family:Arial,Helvetica,sans-serif;font-size:22px;line-height:1.35;color:#16352F;font-weight:bold;">
+              Confirm your email
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:14px 28px 0 28px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#1C2B28;">
+              Thank you for creating your Elpis account. Tap the button below to confirm this email and open the app.
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:22px 28px 0 28px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td bgcolor="#2F6F62" style="background-color:#2F6F62;border-radius:12px;">
+                    <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 22px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.2;color:#FFFFFF;text-decoration:none;font-weight:bold;">Confirm email</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:18px 28px 0 28px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5C6B66;">
+              If the button does not work, copy and paste this link into your browser:<br>
+              <a href="{{ .ConfirmationURL }}" style="color:#2F6F62;word-break:break-all;">{{ .ConfirmationURL }}</a>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:14px 28px 0 28px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5C6B66;">
+              If you did not create an Elpis account, you can ignore this message.
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:22px 28px 28px 28px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:#5C6B66;border-top:1px solid #E4D9C8;">
+              Need help? Write to <a href="mailto:support@helloelpis.com" style="color:#2F6F62;text-decoration:none;">support@helloelpis.com</a>
+              &nbsp;·&nbsp;
+              <a href="https://helloelpis.com/privacy" style="color:#2F6F62;text-decoration:none;">Privacy</a>
+            </td>
+          </tr>
+{{ end }}
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
