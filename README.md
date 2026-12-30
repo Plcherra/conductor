@@ -154,9 +154,12 @@ supabase functions deploy google-oauth-complete --project-ref pkowdlmebkayaapdcr
 supabase functions deploy calendar-events --project-ref pkowdlmebkayaapdcrnn
 supabase functions deploy gmail-messages --project-ref pkowdlmebkayaapdcrnn
 supabase functions deploy google-disconnect --project-ref pkowdlmebkayaapdcrnn
+supabase functions deploy delete-account --project-ref pkowdlmebkayaapdcrnn
 ```
 
-Keep `https://helloelpis.com/app/` in the Auth redirect list. The Google OAuth client must keep `https://pkowdlmebkayaapdcrnn.supabase.co/functions/v1/google-oauth-callback` as an authorized redirect URI.
+Keep `https://helloelpis.com/app/` in the Auth redirect list. Also add `com.helloelpis.app://login-callback/` for the iOS and Android apps. The Google OAuth client must keep `https://pkowdlmebkayaapdcrnn.supabase.co/functions/v1/google-oauth-callback` as an authorized redirect URI.
+
+Native store builds are described in `docs/release-ios.md` and `docs/release-android.md`.
 
 Pedro also needs these Google Cloud console changes before Gmail works for test users:
 

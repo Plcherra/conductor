@@ -42,12 +42,45 @@ export function googleConsentUrl(options: {
   return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
 }
 
+const DEFAULT_APP_REDIRECT = "https://helloelpis.com/app/";
+const MOBILE_APP_REDIRECT = "com.helloelpis.app://login-callback/";
+const ALLOWED_RETURN_TO = new Set([
+  "https://helloelpis.com/app/",
+  "https://www.helloelpis.com/app/",
+  "https://helloelpis.com/auth/callback",
+  "https://www.helloelpis.com/auth/callback",
+  MOBILE_APP_REDIRECT,
+  "com.helloelpis.app://login-callback",
+]);
+
+export function allowedReturnTo(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (ALLOWED_RETURN_TO.has(trimmed)) return trimmed;
+  try {
+    const url = new URL(trimmed);
+    const host = url.hostname.toLowerCase();
+    if (
+      (url.protocol === "http:" || url.protocol === "https:") &&
+      (host === "localhost" || host === "127.0.0.1")
+    ) {
+      return trimmed;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export function appRedirectUrl(
   flag: "connected" | "error" | "pending",
   ticket?: string,
+  returnTo?: string | null,
 ): string {
-  const base = (Deno.env.get("APP_REDIRECT_URL") ?? "https://helloelpis.com/app/").trim();
-  const url = new URL(base.endsWith("/") ? base : `${base}/`);
+  const fallback = (Deno.env.get("APP_REDIRECT_URL") ?? DEFAULT_APP_REDIRECT).trim();
+  const base = allowedReturnTo(returnTo) ?? fallback;
+  const url = new URL(base.endsWith("/") || base.includes("://login-callback") ? base : `${base}/`);
   url.searchParams.set("calendar", flag);
   if (ticket) url.searchParams.set("ticket", ticket);
   return url.toString();

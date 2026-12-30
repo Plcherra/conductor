@@ -44,6 +44,26 @@ void main() {
     );
   });
 
+  test("mobile auth redirect uses the custom scheme", () {
+    expect(AppConfig.mobileAuthRedirect, "com.helloelpis.app://login-callback/");
+    expect(
+      AppConfig.calendarReturnTo(),
+      AppConfig.isMobileNative
+          ? AppConfig.mobileAuthRedirect
+          : AppConfig.authRedirectTo(),
+    );
+  });
+
+  test("parses a mobile custom-scheme confirmation redirect", () {
+    final confirmed = AuthCallback.parse(
+      Uri.parse(
+        "com.helloelpis.app://login-callback/?code=pkce-code&type=signup",
+      ),
+    );
+    expect(confirmed.hasSessionGrant, isTrue);
+    expect(confirmed.isConfirmation, isTrue);
+  });
+
   test("parses confirmation and expired auth redirects from hash or query", () {
     final confirmed = AuthCallback.parse(
       Uri.parse("https://helloelpis.com/app/#access_token=tok&type=signup"),

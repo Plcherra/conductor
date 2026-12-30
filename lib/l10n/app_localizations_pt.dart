@@ -1295,4 +1295,31 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get voiceStop => 'Parar de ouvir';
+
+  @override
+  String get deleteAccount => 'Apagar conta';
+
+  @override
+  String get deleteAccountHelp =>
+      'Isto apaga para sempre a sua conta Elpis, as conversas, o perfil e o Google Calendar conectado.';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Apagar esta conta?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Isto não pode ser desfeito. As conversas, o perfil e as conexões serão removidos.';
+
+  @override
+  String get deleteAccountConfirm => 'Apagar conta';
+
+  @override
+  String get deleteAccountCancel => 'Manter conta';
+
+  @override
+  String get deleteAccountFailed =>
+      'Não foi possível apagar a conta. Tente de novo.';
+
+  @override
+  String get deleteAccountBusy => 'Apagando a conta...';
 }

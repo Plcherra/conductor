@@ -485,5 +485,13 @@
   "voiceListening": "Listening… Speak in your language.",
   "voicePermissionDenied": "Microphone access was denied. You can still type in your language.",
   "voiceUnavailable": "Voice input is not available on this device. Please type instead.",
-  "voiceStop": "Stop listening"
+  "voiceStop": "Stop listening",
+  "deleteAccount": "Delete account",
+  "deleteAccountHelp": "This permanently deletes your Elpis account, conversations, profile, and connected Google Calendar.",
+  "deleteAccountConfirmTitle": "Delete this account?",
+  "deleteAccountConfirmBody": "This cannot be undone. Your conversations, profile, and connections will be removed.",
+  "deleteAccountConfirm": "Delete account",
+  "deleteAccountCancel": "Keep account",
+  "deleteAccountFailed": "Could not delete the account. Try again.",
+  "deleteAccountBusy": "Deleting account..."
 }

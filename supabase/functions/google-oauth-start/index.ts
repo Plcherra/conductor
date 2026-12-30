@@ -1,6 +1,6 @@
 import { handleCors, jsonResponse } from "../_shared/cors.ts";
 import { randomState, sha256Hex } from "../_shared/crypto.ts";
-import { DEFAULT_GOOGLE_SCOPES, googleConsentUrl } from "../_shared/google.ts";
+import { allowedReturnTo, DEFAULT_GOOGLE_SCOPES, googleConsentUrl } from "../_shared/google.ts";
 import { AuthError, adminClient, requireUser } from "../_shared/supabase.ts";
 
 Deno.serve(async (req) => {
@@ -17,6 +17,9 @@ Deno.serve(async (req) => {
       return jsonResponse(req, { error: "google_unavailable" }, 503);
     }
 
+    const payload = await req.json().catch(() => ({})) as { returnTo?: unknown };
+    const returnTo = allowedReturnTo(payload.returnTo);
+
     const state = randomState();
     const nonce = randomState();
     const admin = adminClient();
@@ -26,6 +29,7 @@ Deno.serve(async (req) => {
       user_id_hash: await sha256Hex(user.id),
       nonce_hash: await sha256Hex(nonce),
       scopes: DEFAULT_GOOGLE_SCOPES,
+      return_to: returnTo,
       expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
     });
     if (error) throw error;

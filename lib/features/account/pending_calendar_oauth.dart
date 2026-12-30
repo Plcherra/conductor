@@ -1,5 +1,8 @@
+import "dart:async";
+
 import "package:material_ui/material_ui.dart";
 
+import "../../services/app_deep_links.dart";
 import "../../services/calendar_service.dart";
 
 /// Finishes a pending Google Calendar OAuth return on every layout.
@@ -20,16 +23,30 @@ class PendingCalendarOauth extends StatefulWidget {
 
 class _PendingCalendarOauthState extends State<PendingCalendarOauth> {
   var _ready = false;
+  StreamSubscription<Uri>? _links;
 
   @override
   void initState() {
     super.initState();
     _complete();
+    _links = AppDeepLinks.instance.stream.listen((_) {
+      _complete(showSpinner: false);
+    });
   }
 
-  Future<void> _complete() async {
-    final flag = Uri.base.queryParameters["calendar"];
-    final ticket = Uri.base.queryParameters["ticket"];
+  @override
+  void dispose() {
+    _links?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _complete({bool showSpinner = true}) async {
+    final params = {
+      ...Uri.base.queryParameters,
+      ...AppDeepLinks.instance.query,
+    };
+    final flag = params["calendar"];
+    final ticket = params["ticket"];
     if (flag == "pending" && ticket != null && ticket.isNotEmpty) {
       try {
         await widget.calendarService.completeConnect(ticket);
@@ -37,7 +54,9 @@ class _PendingCalendarOauthState extends State<PendingCalendarOauth> {
         // ConnectionsScreen still shows the localized connect error.
       }
     }
-    if (mounted) setState(() => _ready = true);
+    if (mounted && (showSpinner || !_ready)) {
+      setState(() => _ready = true);
+    }
   }
 
   @override

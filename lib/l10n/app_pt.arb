@@ -373,5 +373,13 @@
   "voiceListening": "Ouvindo… Fale no seu idioma.",
   "voicePermissionDenied": "O acesso ao microfone foi negado. Você ainda pode escrever no seu idioma.",
   "voiceUnavailable": "A entrada de voz não está disponível neste aparelho. Escreva, por favor.",
-  "voiceStop": "Parar de ouvir"
+  "voiceStop": "Parar de ouvir",
+  "deleteAccount": "Apagar conta",
+  "deleteAccountHelp": "Isto apaga para sempre a sua conta Elpis, as conversas, o perfil e o Google Calendar conectado.",
+  "deleteAccountConfirmTitle": "Apagar esta conta?",
+  "deleteAccountConfirmBody": "Isto não pode ser desfeito. As conversas, o perfil e as conexões serão removidos.",
+  "deleteAccountConfirm": "Apagar conta",
+  "deleteAccountCancel": "Manter conta",
+  "deleteAccountFailed": "Não foi possível apagar a conta. Tente de novo.",
+  "deleteAccountBusy": "Apagando a conta..."
 }
