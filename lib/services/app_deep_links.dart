@@ -12,11 +12,18 @@ class AppDeepLinks {
   static final AppDeepLinks instance = AppDeepLinks._();
 
   final _controller = StreamController<Uri>.broadcast();
+  final _calendarReturns = StreamController<void>.broadcast();
   StreamSubscription<Uri>? _subscription;
   Uri? latest;
   var _started = false;
 
   Stream<Uri> get stream => _controller.stream;
+
+  Stream<void> get calendarReturns => _calendarReturns.stream;
+
+  void notifyCalendarReturn() {
+    if (!_calendarReturns.isClosed) _calendarReturns.add(null);
+  }
 
   Future<void> start() async {
     if (_started || kIsWeb) return;

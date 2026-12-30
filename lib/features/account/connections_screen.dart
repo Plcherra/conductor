@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
@@ -56,6 +58,7 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
   String? _gmailError;
   Future<void> Function()? _retrySync;
   final _pendingLinked = <String, bool>{};
+  StreamSubscription<void>? _calendarReturns;
 
   AppLocalizations get _l10n => l10nFor(widget.language);
 
@@ -63,10 +66,14 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
   void initState() {
     super.initState();
     _restore();
+    _calendarReturns = AppDeepLinks.instance.calendarReturns.listen((_) {
+      _restore();
+    });
   }
 
   @override
   void dispose() {
+    _calendarReturns?.cancel();
     _gmailQuery.dispose();
     super.dispose();
   }
