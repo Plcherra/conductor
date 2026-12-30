@@ -41,10 +41,14 @@ export function googleConsentUrl(options: {
   return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
 }
 
-export function appRedirectUrl(flag: "connected" | "error"): string {
+export function appRedirectUrl(
+  flag: "connected" | "error" | "pending",
+  ticket?: string,
+): string {
   const base = (Deno.env.get("APP_REDIRECT_URL") ?? "https://helloelpis.com/app/").trim();
   const url = new URL(base.endsWith("/") ? base : `${base}/`);
   url.searchParams.set("calendar", flag);
+  if (ticket) url.searchParams.set("ticket", ticket);
   return url.toString();
 }
 

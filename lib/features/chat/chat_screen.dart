@@ -244,10 +244,18 @@ String _chatErrorText(String error, String language) {
       return l10n.chatTooLong;
     case "chat_unavailable":
       return l10n.chatUnavailable;
+    case "duplicate_message":
+      return l10n.chatDuplicate;
+    case "unauthorized":
+      return l10n.chatUnauthorized;
     case "failed":
+    case "chat_failed":
+    case "empty_message":
+    case "invalid_message":
+    case "method_not_allowed":
       return l10n.errorRetry;
     default:
-      return error;
+      return l10n.errorRetry;
   }
 }
 

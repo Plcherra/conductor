@@ -370,6 +370,8 @@ add("calendarUpcoming", "Next 14 days", "Próximos 14 dias", "Próximos 14 días
 add("chatRateLimited", "There were too many messages this hour. Wait and try again.", "Houve mensagens demais nesta hora. Espere e tente de novo.", "Hubo demasiados mensajes en esta hora. Espera e inténtalo de nuevo.")
 add("chatTooLong", "That message is too long. Shorten it and try again.", "Essa mensagem é longa demais. Encurte e tente de novo.", "Ese mensaje es demasiado largo. Acórtalo e inténtalo de nuevo.")
 add("chatUnavailable", "Chat is not available right now. Try again later.", "O chat não está disponível agora. Tente mais tarde.", "El chat no está disponible ahora. Inténtalo más tarde.")
+add("chatDuplicate", "That message was already sent. Write a new one.", "Essa mensagem já foi enviada. Escreva outra.", "Ese mensaje ya se envió. Escribe otro.")
+add("chatUnauthorized", "Sign in again to continue chatting.", "Entre de novo para continuar a conversa.", "Entra de nuevo para seguir conversando.")
 add(
     "mychartRecordsBody",
     "The real records connection uses the hospital's official login and Epic registration. Until then, open the portal and come back so Elpis can continue.",

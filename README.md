@@ -89,11 +89,25 @@ Signed-in chat and Google Calendar live in `supabase/functions`. This repository
 
 Functions:
 
-- `chat` — requires a user JWT. Loads `profiles.language` and recent conversation messages under existing RLS, calls `https://api.x.ai/v1/chat/completions`, saves the user and assistant messages, and applies a per-user hourly rate limit plus a 4000-character input cap.
-- `google-oauth-start` — requires a user JWT. Returns a Google consent URL with `calendar.readonly`, `openid`, and `email`.
-- `google-oauth-callback` — registered redirect URI `https://pkowdlmebkayaapdcrnn.supabase.co/functions/v1/google-oauth-callback`. `verify_jwt` is false; the function validates a single-use stored state instead. It encrypts tokens with AES-GCM and redirects to `https://helloelpis.com/app/?calendar=connected` or `calendar=error`.
-- `calendar-events` — returns the next 14 days of events and refreshes the access token when needed.
+- `chat` — requires a user JWT. Rejects a reused `userMessageId`, reserves the hourly quota before calling Grok, loads `profiles.language` and recent conversation messages under existing RLS, calls `https://api.x.ai/v1/chat/completions`, and upserts the user and assistant messages with the IDs shared with the client.
+- `google-oauth-start` — requires a user JWT. Stores a hash of the user id and a session nonce, then returns a Google consent URL with `calendar.readonly`, `openid`, and `email`.
+- `google-oauth-callback` — registered redirect URI `https://pkowdlmebkayaapdcrnn.supabase.co/functions/v1/google-oauth-callback`. `verify_jwt` is false because Google redirects the browser here with no Elpis JWT. The function validates a single-use stored state, encrypts tokens with AES-GCM, stores them as pending, and redirects to `https://helloelpis.com/app/?calendar=pending&ticket=...` or `calendar=error`. Tokens are not usable until `google-oauth-complete` succeeds.
+- `google-oauth-complete` — requires a user JWT. Accepts the pending ticket and the nonce saved by the initiating app session. It writes `google_connections` only when the signed-in user matches the user who started OAuth.
+- `calendar-events` — returns the next 14 days of events and refreshes the access token when needed. A fetch error keeps `connected: true` so the app can still offer Disconnect.
 - `google-disconnect` — revokes the Google token and deletes the stored connection.
+
+### Google Calendar OAuth threat model
+
+The callback cannot see the Elpis session cookie or JWT. An attacker who starts OAuth on their own account could send the Google consent URL to someone else. If the callback wrote tokens immediately, the victim's Google Calendar would attach to the attacker's Elpis account.
+
+Mitigation:
+
+1. Start stores `user_id`, `sha256(user_id)`, and `sha256(nonce)`. The app keeps the nonce in the initiating session.
+2. Callback consumes the single-use state and stores encrypted tokens in `google_oauth_pending`. It does not write `google_connections`.
+3. The app returns with a one-time ticket and calls `google-oauth-complete` with the current JWT and the stored nonce.
+4. Complete writes the connection only when the JWT user matches the pending user and the nonce hash matches. A mismatched or missing session deletes the pending row.
+
+A stolen ticket without the initiating nonce and matching Elpis session cannot finish the link.
 
 Gmail is not part of this change. The token table stores a `scopes` array so `gmail.readonly` can be added later without a new table.
 
@@ -131,6 +145,7 @@ supabase secrets set --project-ref pkowdlmebkayaapdcrnn \
 supabase functions deploy chat --project-ref pkowdlmebkayaapdcrnn
 supabase functions deploy google-oauth-start --project-ref pkowdlmebkayaapdcrnn
 supabase functions deploy google-oauth-callback --project-ref pkowdlmebkayaapdcrnn --no-verify-jwt
+supabase functions deploy google-oauth-complete --project-ref pkowdlmebkayaapdcrnn
 supabase functions deploy calendar-events --project-ref pkowdlmebkayaapdcrnn
 supabase functions deploy google-disconnect --project-ref pkowdlmebkayaapdcrnn
 ```

@@ -1187,6 +1187,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Chat is not available right now. Try again later.';
 
   @override
+  String get chatDuplicate => 'That message was already sent. Write a new one.';
+
+  @override
+  String get chatUnauthorized => 'Sign in again to continue chatting.';
+
+  @override
   String get showPassword => 'Show password';
 
   @override

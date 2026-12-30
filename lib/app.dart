@@ -7,6 +7,7 @@ import "features/account/auth_link_error_screen.dart";
 import "features/account/auth_screen.dart";
 import "features/account/auth_welcome_screen.dart";
 import "features/account/onboarding_screen.dart";
+import "features/account/pending_calendar_oauth.dart";
 import "features/shell/app_shell.dart";
 import "features/splash/splash_screen.dart";
 import "l10n/app_localizations.dart";
@@ -130,6 +131,6 @@ class _RootGate extends ConsumerWidget {
     if (!profile.completed) {
       return const OnboardingScreen();
     }
-    return const AppShell();
+    return const PendingCalendarOauth(child: AppShell());
   }
 }
