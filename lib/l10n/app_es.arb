@@ -328,5 +328,14 @@
   "countryCU": "Cuba",
   "countryES": "España",
   "dialectCaribbean": "Caribe",
-  "dialectCentralAmerica": "Centroamérica"
+  "dialectCentralAmerica": "Centroamérica",
+  "showPassword": "Mostrar contraseña",
+  "hidePassword": "Ocultar contraseña",
+  "newPassword": "Nueva contraseña",
+  "emailConfirmedWelcome": "Correo confirmado, bienvenido a Elpis",
+  "emailConfirmedBody": "Tu cuenta está lista. Continúa para terminar de configurar Elpis.",
+  "authLinkExpiredTitle": "Este enlace venció o no es válido",
+  "authLinkExpiredBody": "Pide un nuevo correo de confirmación, o entra si ya confirmaste tu cuenta.",
+  "resendConfirmation": "Reenviar correo de confirmación",
+  "confirmationEmailResent": "Si esa cuenta todavía necesita confirmación, enviamos un nuevo correo."
 }

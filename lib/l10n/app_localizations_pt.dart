@@ -1144,4 +1144,34 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dialectCentralAmerica => 'América Central';
+
+  @override
+  String get showPassword => 'Mostrar senha';
+
+  @override
+  String get hidePassword => 'Ocultar senha';
+
+  @override
+  String get newPassword => 'Nova senha';
+
+  @override
+  String get emailConfirmedWelcome => 'E-mail confirmado, bem-vindo ao Elpis';
+
+  @override
+  String get emailConfirmedBody =>
+      'Sua conta está pronta. Continue para terminar de configurar o Elpis.';
+
+  @override
+  String get authLinkExpiredTitle => 'Este link expirou ou não é válido';
+
+  @override
+  String get authLinkExpiredBody =>
+      'Peça um novo e-mail de confirmação, ou entre se você já confirmou a conta.';
+
+  @override
+  String get resendConfirmation => 'Reenviar e-mail de confirmação';
+
+  @override
+  String get confirmationEmailResent =>
+      'Se essa conta ainda precisar de confirmação, enviamos um novo e-mail.';
 }

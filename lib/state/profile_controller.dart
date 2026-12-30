@@ -33,7 +33,8 @@ class ProfileController extends Notifier<ProfileState> {
     state = const ProfileState(ready: false, profile: UserProfile.empty);
     final auth = ref.read(authControllerProvider);
     if (auth.requiresAccount && !auth.signedIn) {
-      state = const ProfileState(ready: true, profile: UserProfile.empty);
+      final local = await ref.read(profileStoreProvider).loadLocal();
+      state = ProfileState(ready: true, profile: local);
       return;
     }
     final profile = await ref.read(profileStoreProvider).load();

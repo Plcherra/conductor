@@ -433,5 +433,14 @@
   "countryCU": "Cuba",
   "countryES": "Spain",
   "dialectCaribbean": "Caribbean",
-  "dialectCentralAmerica": "Central America"
+  "dialectCentralAmerica": "Central America",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "newPassword": "New password",
+  "emailConfirmedWelcome": "Email confirmed, welcome to Elpis",
+  "emailConfirmedBody": "Your account is ready. Continue to finish setting up Elpis.",
+  "authLinkExpiredTitle": "This link expired or is not valid",
+  "authLinkExpiredBody": "Ask for a new confirmation email, or sign in if you already confirmed your account.",
+  "resendConfirmation": "Resend confirmation email",
+  "confirmationEmailResent": "If that account still needs confirmation, we sent a new email."
 }
