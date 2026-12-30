@@ -27,6 +27,13 @@ import {
   normalizeLanguage,
   validateChatInput,
 } from "./language.ts";
+import {
+  detectTaskTopic,
+  extractJsonObject,
+  parsePhoneScript,
+  parseTaskPlan,
+  sanitizeHttpsUrl,
+} from "./guide.ts";
 import { buildSystemPrompt } from "./prompt.ts";
 import { DEFAULT_XAI_MODEL, XAI_CHAT_COMPLETIONS_URL } from "./xai.ts";
 
@@ -153,6 +160,8 @@ Deno.test("system prompt stays in the user language and forbids secrets", () => 
   });
   assertEquals(prompt.includes("Always answer in Spanish."), true);
   assertEquals(prompt.includes("Never ask for passwords"), true);
+  assertEquals(prompt.includes("not legal advice"), true);
+  assertEquals(prompt.includes("accredited representative"), true);
   assertEquals(prompt.includes("Ana"), true);
   assertEquals(prompt.includes("RMV"), true);
   const withMail = buildSystemPrompt({
@@ -163,6 +172,47 @@ Deno.test("system prompt stays in the user language and forbids secrets", () => 
   assertEquals(withMail.includes("Always answer in Portuguese."), true);
   assertEquals(withMail.includes("RMV appointment"), true);
   assertEquals(withMail.includes("USCIS notice"), true);
+});
+
+Deno.test("task plan parser keeps official https links and drops others", () => {
+  const plan = parseTaskPlan({
+    title: "Renew a plate",
+    summary: "Finish on myRMV.",
+    topic: "dmv",
+    steps: [{ id: "s1", title: "Open myRMV", detail: "Sign in yourself." }],
+    documents: ["Insurance card"],
+    officialLinks: [
+      { label: "myRMV", url: "https://www.mass.gov/myrmv" },
+      { label: "Bad", url: "javascript:alert(1)" },
+      { label: "Http", url: "http://example.com" },
+    ],
+    deadlines: ["Check the renewal notice"],
+    locations: ["Online"],
+  }, "renew plate");
+  assertEquals(plan.steps.length, 1);
+  assertEquals(plan.officialLinks.length, 1);
+  assertEquals(plan.officialLinks[0]?.url, "https://www.mass.gov/myrmv");
+  assertEquals(sanitizeHttpsUrl("https://www.uscis.gov"), "https://www.uscis.gov/");
+  assertEquals(detectTaskTopic("Quero ver o status no USCIS."), "immigration");
+});
+
+Deno.test("phone script parser requires an English opening", () => {
+  const script = parsePhoneScript({
+    title: "MassHealth",
+    englishScript: "Hello, I need help with MassHealth.",
+    translation: "Olá, preciso de ajuda com o MassHealth.",
+    keyPhrases: [{ english: "I need an interpreter.", translation: "Preciso de um intérprete." }],
+    likelyQuestions: [{
+      question: "What is your name?",
+      answerEnglish: "My name is [your name].",
+      answerTranslation: "Meu nome é [seu nome].",
+    }],
+    practiceTurns: [{ speaker: "them", english: "How can I help you?" }],
+  });
+  assertEquals(script.englishScript.includes("MassHealth"), true);
+  assertEquals(script.keyPhrases.length, 1);
+  const extracted = extractJsonObject("```json\n{\"ok\":true}\n```") as { ok: boolean };
+  assertEquals(extracted.ok, true);
 });
 
 Deno.test("xAI defaults use the documented chat completions endpoint", () => {

@@ -6,6 +6,11 @@ import "../../core/copy.dart";
 import "../../core/theme.dart";
 import "../../features/account/connections_screen.dart";
 import "../../features/account/profile_screen.dart";
+import "../../features/guide/guide_nav.dart";
+import "../../features/guide/legal_disclaimer.dart";
+import "../../features/guide/phone_helper_screen.dart";
+import "../../features/guide/task_guide_screen.dart";
+import "../../features/letter/letter_scan_screen.dart";
 import "../../features/tasks/state_dmvs.dart";
 import "../../l10n/strings.dart";
 import "../../plugins/plugin_catalog.dart";
@@ -248,15 +253,35 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                           : 16,
                                       16,
                                     ),
-                                    child: Composer(
-                                      controller: _composer,
-                                      copy: copy,
-                                      enabled: !state.isSending,
-                                      listening: _listening,
-                                      onSend: _send,
-                                      onVoice: (state.isSending && !_listening)
-                                          ? () {}
-                                          : _toggleVoice,
+                                    child: Row(
+                                      children: [
+                                        IconButton(
+                                          tooltip: l10nFor(language).letterTitle,
+                                          onPressed: state.isSending
+                                              ? null
+                                              : () => openLetterScan(
+                                                    context,
+                                                    inShell: widget.inShell,
+                                                  ),
+                                          icon: Icon(
+                                            Icons.document_scanner_outlined,
+                                            color: ElpisColors.muted,
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Composer(
+                                            controller: _composer,
+                                            copy: copy,
+                                            enabled: !state.isSending,
+                                            listening: _listening,
+                                            onSend: _send,
+                                            onVoice: (state.isSending &&
+                                                    !_listening)
+                                                ? () {}
+                                                : _toggleVoice,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],
@@ -507,13 +532,13 @@ class _ConversationBody extends ConsumerWidget {
     }
 
     if (state.messages.isEmpty && !state.isSending) {
-      final narrow = MediaQuery.sizeOf(context).width < 380;
+      final narrow = MediaQuery.sizeOf(context).width < 430;
       return ListView(
-        padding: EdgeInsets.fromLTRB(24, narrow ? 8 : 24, 24, 12),
+        padding: EdgeInsets.fromLTRB(24, narrow ? 8 : 24, 24, 36),
         children: [
           SizedBox(height: narrow ? 4 : 24),
-          Center(child: AssistantOrb(size: narrow ? 64 : 80)),
-          SizedBox(height: narrow ? 14 : 22),
+          Center(child: AssistantOrb(size: narrow ? 56 : 80)),
+          SizedBox(height: narrow ? 10 : 22),
           Text(
             copy.emptyTitle,
             textAlign: TextAlign.center,
@@ -535,7 +560,15 @@ class _ConversationBody extends ConsumerWidget {
               fontSize: 16,
             ),
           ),
-          SizedBox(height: narrow ? 18 : 28),
+          SizedBox(height: narrow ? 12 : 28),
+          LegalDisclaimer(language: language, compact: true),
+          SizedBox(height: narrow ? 12 : 20),
+          OutlinedButton.icon(
+            onPressed: () => openLetterScan(context, inShell: true),
+            icon: const Icon(Icons.document_scanner_outlined),
+            label: Text(l10nFor(language).letterTitle),
+          ),
+          SizedBox(height: narrow ? 12 : 20),
           Text(
             copy.tryExample,
             textAlign: TextAlign.center,
@@ -721,11 +754,39 @@ class _HistoryRail extends ConsumerWidget {
                   ...SkillCatalog.all.map(
                     (skill) => ListTile(
                       title: Text(skill.title(profile.language)),
-                      onTap: () => _startPrompt(
-                        context,
-                        ref,
-                        skill.prompt(profile.language),
-                      ),
+                      onTap: () {
+                        if (skillOpensPhoneHelper(skill.id)) {
+                          if (inSheet) Navigator.of(context).pop();
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => PhoneHelperScreen(
+                                language: profile.language,
+                                initialDescription: skill.prompt(
+                                  profile.language,
+                                ),
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        if (skillOpensTaskGuide(skill.id)) {
+                          if (inSheet) Navigator.of(context).pop();
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => TaskGuideScreen(
+                                language: profile.language,
+                                goal: skill.prompt(profile.language),
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        _startPrompt(
+                          context,
+                          ref,
+                          skill.prompt(profile.language),
+                        );
+                      },
                     ),
                   ),
                   _railLabel(l10n.services),

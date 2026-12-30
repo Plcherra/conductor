@@ -5,6 +5,12 @@ import "../../core/theme.dart";
 import "../../features/account/connections_screen.dart";
 import "../../features/account/onboarding_screen.dart";
 import "../../features/chat/chat_screen.dart";
+import "../../features/guide/guide_copy.dart";
+import "../../features/guide/guide_nav.dart";
+import "../../features/guide/legal_disclaimer.dart";
+import "../../features/guide/phone_helper_screen.dart";
+import "../../features/guide/task_guide_screen.dart";
+import "../../features/letter/letter_scan_screen.dart";
 import "../../features/tasks/state_dmvs.dart";
 import "../../l10n/strings.dart";
 import "../../models/user_profile.dart";
@@ -91,6 +97,8 @@ class HubScreen extends ConsumerWidget {
                     style: const TextStyle(height: 1.45, fontSize: 16),
                   ),
                   const SizedBox(height: 12),
+                  LegalDisclaimer(language: profile.language),
+                  const SizedBox(height: 12),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
@@ -125,6 +133,12 @@ class HubScreen extends ConsumerWidget {
                     },
                     child: Text(l10n.officialAccounts),
                   ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () => openLetterScan(context, inShell: inShell),
+                    icon: const Icon(Icons.document_scanner_outlined),
+                    label: Text(l10n.letterTitle),
+                  ),
                   const SizedBox(height: 22),
                   Text(
                     l10n.skills,
@@ -138,13 +152,27 @@ class HubScreen extends ConsumerWidget {
                     (skill) => _tile(
                       title: skill.title(profile.language),
                       body: skill.body(profile.language),
-                      onTap: () => _openChat(
+                      onTap: () => _openSkill(
                         context,
                         ref,
                         profile,
+                        skill.id,
                         skill.prompt(profile.language),
                       ),
                     ),
+                  ),
+                  _tile(
+                    title: GuideCopy.of(profile.language).makeChecklist,
+                    body: GuideCopy.of(profile.language).goalLabel,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => TaskStartScreen(
+                            language: profile.language,
+                          ),
+                        ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -159,12 +187,16 @@ class HubScreen extends ConsumerWidget {
                     (plugin) => _tile(
                       title: plugin.title(profile.language),
                       body: plugin.body(profile.language),
-                      onTap: () => _openChat(
-                        context,
-                        ref,
-                        profile,
-                        plugin.prompt(profile.language),
-                      ),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => TaskGuideScreen(
+                              language: profile.language,
+                              goal: plugin.prompt(profile.language),
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ],
@@ -227,6 +259,38 @@ class HubScreen extends ConsumerWidget {
       ),
       child: Text(label, style: const TextStyle(fontSize: 13)),
     );
+  }
+
+  Future<void> _openSkill(
+    BuildContext context,
+    WidgetRef ref,
+    UserProfile profile,
+    String skillId,
+    String prompt,
+  ) async {
+    if (skillOpensPhoneHelper(skillId)) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PhoneHelperScreen(
+            language: profile.language,
+            initialDescription: prompt,
+          ),
+        ),
+      );
+      return;
+    }
+    if (skillOpensTaskGuide(skillId)) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => TaskGuideScreen(
+            language: profile.language,
+            goal: prompt,
+          ),
+        ),
+      );
+      return;
+    }
+    await _openChat(context, ref, profile, prompt);
   }
 
   Future<void> _openChat(

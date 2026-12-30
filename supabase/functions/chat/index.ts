@@ -10,6 +10,7 @@ import {
   validateChatInput,
 } from "../_shared/language.ts";
 import { formatEventsForPrompt } from "../_shared/google.ts";
+import { formatTaskPlanForPrompt } from "../_shared/guide.ts";
 import { buildSystemPrompt } from "../_shared/prompt.ts";
 import { AuthError, adminClient, requireUser } from "../_shared/supabase.ts";
 import {
@@ -43,6 +44,7 @@ Deno.serve(async (req) => {
       assistantMessageId?: unknown;
       title?: unknown;
       gmailMessageId?: unknown;
+      taskPlanId?: unknown;
     };
     const validated = validateChatInput(payload.message);
     if (!validated.ok) {
@@ -55,6 +57,10 @@ Deno.serve(async (req) => {
     const gmailMessageId = isGmailMessageId(payload.gmailMessageId)
       ? payload.gmailMessageId.trim()
       : "";
+    const taskPlanId =
+      typeof payload.taskPlanId === "string" && payload.taskPlanId.trim()
+        ? payload.taskPlanId.trim()
+        : "";
 
     const { data: existingUserMessage } = await supabase
       .from("messages")
@@ -132,6 +138,25 @@ Deno.serve(async (req) => {
       // Chat still works if Gmail is disconnected or the fetch fails.
     }
 
+    let taskContext: string | null = null;
+    try {
+      let planQuery = supabase
+        .from("task_plans")
+        .select(
+          "title, goal, summary, topic, checklist, documents, official_links, deadlines, locations, checked_step_ids",
+        );
+      planQuery = taskPlanId
+        ? planQuery.eq("id", taskPlanId)
+        : planQuery.eq("conversation_id", conversationId);
+      const { data: plan } = await planQuery
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (plan) taskContext = formatTaskPlanForPrompt(plan);
+    } catch {
+      taskContext = null;
+    }
+
     const history = [...(historyRows ?? [])].reverse();
     const messages: ChatTurn[] = [
       {
@@ -144,6 +169,7 @@ Deno.serve(async (req) => {
           calendarContext,
           gmailContext,
           gmailMessageContext,
+          taskContext,
         }),
       },
       ...history.map((row) => ({

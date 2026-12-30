@@ -45,6 +45,12 @@ content_path = "./supabase/templates/invite.html"
 [functions.chat]
 verify_jwt = true
 
+[functions.task-plan]
+verify_jwt = true
+
+[functions.phone-script]
+verify_jwt = true
+
 [functions.google-oauth-start]
 verify_jwt = true
 
@@ -65,3 +71,9 @@ verify_jwt = true
 
 [functions.delete-account]
 verify_jwt = true
+
+[functions.explain-letter]
+verify_jwt = true
+
+[functions.cleanup-letter-scans]
+verify_jwt = false

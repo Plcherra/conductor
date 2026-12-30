@@ -50,6 +50,7 @@ class AssistantService {
     String? dialect,
     String? countryCode,
     String? gmailMessageId,
+    String? taskPlanId,
   }) async {
     if (usesLiveChat) {
       return _sendLive(
@@ -60,6 +61,7 @@ class AssistantService {
         assistantMessageId: assistantMessageId,
         profileState: profileState,
         gmailMessageId: gmailMessageId,
+        taskPlanId: taskPlanId,
       );
     }
 
@@ -136,6 +138,7 @@ class AssistantService {
     String? assistantMessageId,
     String? profileState,
     String? gmailMessageId,
+    String? taskPlanId,
   }) async {
     final client = ElpisSupabase.client;
     if (client == null) {
@@ -151,6 +154,7 @@ class AssistantService {
           "assistantMessageId": assistantMessageId,
           if (gmailMessageId != null && gmailMessageId.isNotEmpty)
             "gmailMessageId": gmailMessageId,
+          if (taskPlanId != null && taskPlanId.isNotEmpty) "taskPlanId": taskPlanId,
         },
       );
       final data = _asMap(response.data);

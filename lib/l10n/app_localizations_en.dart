@@ -1320,4 +1320,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountBusy => 'Deleting account...';
+
+  @override
+  String get letterTitle => 'Read a letter';
+
+  @override
+  String get letterBody =>
+      'Photograph or upload an English letter, bill, school form, court date, MassHealth notice, or USCIS notice. Elpis explains it in your language.';
+
+  @override
+  String get letterTakePhoto => 'Take a photo';
+
+  @override
+  String get letterChoosePhoto => 'Choose a photo';
+
+  @override
+  String get letterUploadPdf => 'Upload a PDF';
+
+  @override
+  String get letterWorking => 'Elpis is reading the letter';
+
+  @override
+  String get letterWhatItIs => 'What it is';
+
+  @override
+  String get letterWhoSent => 'Who sent it';
+
+  @override
+  String get letterWhatItAsks => 'What it asks';
+
+  @override
+  String get letterDeadlines => 'Deadlines';
+
+  @override
+  String get letterAmounts => 'Amounts';
+
+  @override
+  String get letterNextSteps => 'Next steps';
+
+  @override
+  String get letterCaution =>
+      'This is not legal advice. Verify every deadline on the original letter.';
+
+  @override
+  String get letterAskWhatToDo => 'What should I do first?';
+
+  @override
+  String get letterAskDeadline => 'Explain the deadline';
+
+  @override
+  String get letterScanAnother => 'Read another letter';
+
+  @override
+  String get letterNeedSignIn => 'Sign in to read a letter with Elpis.';
+
+  @override
+  String get letterFailed =>
+      'Elpis could not read that letter. Try a clearer photo or PDF.';
+
+  @override
+  String get letterTooLarge =>
+      'That file is too large. Use a photo or PDF under 10 MB.';
+
+  @override
+  String get letterUnsupported => 'Use a JPEG, PNG, WebP photo, or a PDF.';
+
+  @override
+  String get letterRateLimited =>
+      'There were too many letters this hour. Wait and try again.';
+
+  @override
+  String get letterUnavailable =>
+      'Letter reading is not available right now. Try again later.';
+
+  @override
+  String get letterNoDeadlines => 'No deadline was found on this letter.';
+
+  @override
+  String get letterNoAmounts => 'No amount was found on this letter.';
+
+  @override
+  String get letterFollowUpLead =>
+      'I photographed a letter. Elpis explained it like this:';
 }

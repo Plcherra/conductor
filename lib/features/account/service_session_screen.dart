@@ -1,11 +1,9 @@
 import "package:material_ui/material_ui.dart";
 
 import "../../core/theme.dart";
-import "../../features/rmv/call_screen.dart";
-import "../../features/rmv/form_prep_screen.dart";
+import "../../features/guide/phone_helper_screen.dart";
+import "../../features/guide/task_guide_screen.dart";
 import "../../features/rmv/link_opener.dart";
-import "../../features/tasks/task_call_screen.dart";
-import "../../features/tasks/task_prep_screen.dart";
 import "../../l10n/strings.dart";
 import "../../services/service_session_store.dart";
 
@@ -103,133 +101,32 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
     await _setStatus(ServiceSession.signedIn);
     if (!mounted) return;
     await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => _prepScreen()));
+        .push(MaterialPageRoute<void>(builder: (_) => _guideScreen()));
   }
 
   Future<void> _helpSigningIn() async {
     await _setStatus(ServiceSession.blocked);
     if (!mounted) return;
     await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => _callScreen()));
+        .push(MaterialPageRoute<void>(builder: (_) => _phoneScreen()));
   }
 
   Future<void> _noAccount() async {
     await _setStatus(ServiceSession.noAccount);
   }
 
-  List<String> _packet(
-    AppLocalizations l10n,
-    String name,
-    String city,
-    String detail,
-    List<String> extra,
-  ) {
-    return [
-      if (name.isNotEmpty) l10n.packetName(name),
-      if (city.isNotEmpty) l10n.packetCity(city),
-      if (detail.isNotEmpty) l10n.packetRequest(detail),
-      ...extra,
-    ];
-  }
-
-  Widget _prepScreen() {
-    final l10n = _l10n;
-    switch (widget.service.kind) {
-      case "rmv":
-        return FormPrepScreen(language: widget.language);
-      case "masshealth":
-        return TaskPrepScreen(
-          language: widget.language,
-          storageKey: "conductor.masshealth",
-          title: l10n.prepareMasshealth,
-          intro: l10n.masshealthPrepIntro,
-          officialUrl: widget.service.url,
-          packetSteps: (name, city, detail) => _packet(l10n, name, city, detail, [
-            l10n.returnMaLogin,
-            l10n.doNotWriteSsnOrPassword,
-          ]),
-        );
-      case "mychart":
-        return TaskPrepScreen(
-          language: widget.language,
-          storageKey: "conductor.mychart",
-          title: l10n.prepareMychart,
-          intro: l10n.mychartPrepIntroSession,
-          officialUrl: widget.service.url,
-          packetSteps: (name, city, detail) =>
-              _packet(l10n, name, city, detail, [l10n.returnMychart]),
-        );
-      case "uscis":
-        return TaskPrepScreen(
-          language: widget.language,
-          storageKey: "conductor.uscis",
-          title: l10n.prepareUscis,
-          intro: l10n.uscisPrepIntro,
-          officialUrl: widget.service.url,
-          packetSteps: (name, city, detail) => _packet(l10n, name, "", detail, [
-            l10n.openCaseStatusPasteReceipt,
-            l10n.unclearNoticeBringToElpis,
-          ]),
-        );
-      case "ssa":
-        return TaskPrepScreen(
-          language: widget.language,
-          storageKey: "conductor.ssa",
-          title: l10n.prepareSsa,
-          intro: l10n.ssaPrepIntro,
-          officialUrl: widget.service.url,
-          packetSteps: (name, city, detail) => _packet(l10n, name, city, detail, [
-            l10n.returnSsa,
-            l10n.doNotWriteSsn,
-          ]),
-        );
-      default:
-        return TaskPrepScreen(
-          language: widget.language,
-          storageKey: "conductor.dmv.${widget.service.stateCode ?? "other"}",
-          title: l10n.prepareDmv,
-          intro: l10n.dmvPrepIntroSession,
-          officialUrl: widget.service.url,
-          packetSteps: (name, city, detail) =>
-              _packet(l10n, name, city, detail, [l10n.returnDmv]),
-        );
-    }
-  }
-
-  Widget _callScreen() {
-    final l10n = _l10n;
-    if (widget.service.kind == "rmv") {
-      return CallScreen(
-        language: widget.language,
-        englishScript:
-            "Hello, my name is [your name]. I could not sign in to myRMV. Can you help me, or tell me how to reset my MyMassGov login? I would also like a Portuguese or Spanish interpreter if one is available. Thank you.",
-      );
-    }
-    return TaskCallScreen(
+  Widget _guideScreen() {
+    return TaskGuideScreen(
       language: widget.language,
-      title: l10n.askHelpSigningIn,
-      intro: l10n.callFromYourPhone,
-      agencyLabel: widget.service.title,
-      englishScript:
-          "Hello, my name is [your name]. I could not sign in to ${widget.service.title}. Can you help me get back into my account? I would also like an interpreter if one is available. Thank you.",
-      practiceTurns: const [
-        "Thank you for calling. How can I help you?",
-        "Can I have your full name, please?",
-        "My name is [your name].",
-        "Are you calling because you cannot sign in?",
-        "Yes. I need help getting back into my account.",
-      ],
-      officialUrl: widget.service.url,
-      phoneDisplay: widget.service.kind == "masshealth"
-          ? "800-841-2900"
-          : widget.service.kind == "ssa"
-          ? "800-772-1213"
-          : null,
-      telDigits: widget.service.kind == "masshealth"
-          ? "8008412900"
-          : widget.service.kind == "ssa"
-          ? "8007721213"
-          : null,
+      goal: "Continue on ${widget.service.title} after opening the official site.",
+    );
+  }
+
+  Widget _phoneScreen() {
+    return PhoneHelperScreen(
+      language: widget.language,
+      initialDescription:
+          "I could not sign in to ${widget.service.title}. I need help getting back into my account.",
     );
   }
 
