@@ -65,6 +65,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     final state = ref.watch(chatControllerProvider);
     final profile = ref.watch(profileControllerProvider).profile;
     final language = profile.language;
@@ -265,6 +266,7 @@ class _Header extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ElpisColors.depend(context);
     final remote = ref.watch(assistantServiceProvider).usesRemote;
     final l10n = l10nFor(language);
     final phone = MediaQuery.sizeOf(context).width < 980;
@@ -444,6 +446,7 @@ class _ConversationBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ElpisColors.depend(context);
     final state = ref.watch(chatControllerProvider);
 
     if (!state.ready) {
@@ -530,6 +533,7 @@ class _ExampleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     return Material(
       color: ElpisColors.paper,
       shape: RoundedRectangleBorder(
@@ -556,6 +560,7 @@ class _SuggestionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -589,6 +594,7 @@ class _HistoryRail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ElpisColors.depend(context);
     final state = ref.watch(chatControllerProvider);
     final profile = ref.watch(profileControllerProvider).profile;
     final l10n = l10nFor(profile.language);

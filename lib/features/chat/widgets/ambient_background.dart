@@ -9,6 +9,7 @@ class AmbientBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     return ColoredBox(color: ElpisColors.ivory, child: child);
   }
 }

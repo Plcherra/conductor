@@ -15,6 +15,7 @@ class AppShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ElpisColors.depend(context);
     final profile = ref.watch(profileControllerProvider).profile;
     final tab = ref.watch(shellTabProvider);
     final wide = MediaQuery.sizeOf(context).width >= 980;

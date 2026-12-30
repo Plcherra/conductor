@@ -101,6 +101,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     final l10n = l10nFor(_languageChosen ? _language : "en");
     if (!_languageChosen) return _languageGate();
 

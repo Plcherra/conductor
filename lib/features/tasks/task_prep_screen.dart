@@ -81,6 +81,7 @@ class _TaskPrepScreenState extends State<TaskPrepScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     return Scaffold(
       backgroundColor: ElpisColors.ivory,
       appBar: AppBar(title: Text(widget.title)),

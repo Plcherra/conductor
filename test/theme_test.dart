@@ -63,4 +63,21 @@ void main() {
     app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.themeMode, ThemeMode.system);
   });
+
+  testWidgets("switching to dark recolors the services tab", (tester) async {
+    await openSettings(tester);
+    await tester.tap(find.byKey(const Key("settings-theme-dark")));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+
+    await tester.tap(find.text("Services"));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+    expect(scaffold.backgroundColor ?? ElpisColors.ivory, ElpisPalette.dark.ivory);
+    expect(ElpisColors.ivory, ElpisPalette.dark.ivory);
+    final title = tester.widget<Text>(find.text("Elpis").first);
+    expect(title.style?.color, ElpisPalette.dark.deep);
+  });
 }

@@ -33,6 +33,7 @@ class _TypingIndicatorState extends State<TypingIndicator>
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     final reduce = MediaQuery.disableAnimationsOf(context);
     return Row(
       children: [

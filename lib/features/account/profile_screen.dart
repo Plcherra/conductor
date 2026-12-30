@@ -16,6 +16,7 @@ class ProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ElpisColors.depend(context);
     final profile = ref.watch(profileControllerProvider).profile;
     final appearance = ref.watch(themeControllerProvider);
     final email = ref.watch(authControllerProvider).email;

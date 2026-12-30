@@ -27,6 +27,7 @@ class TaskActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     final l10n = l10nFor(language);
     if (intent == "plate_renewal") {
       return Padding(
@@ -92,6 +93,7 @@ class _OtherTaskActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     final copy = TaskCopy.of(language);
     final spec = _spec();
 

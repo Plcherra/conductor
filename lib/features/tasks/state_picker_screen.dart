@@ -19,6 +19,7 @@ class _StatePickerScreenState extends State<StatePickerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     final copy = TaskCopy.of(widget.language);
     final query = _query.trim().toLowerCase();
     final states = StateDmvs.all.where((state) {

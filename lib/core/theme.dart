@@ -84,12 +84,39 @@ class ElpisPalette {
   );
 }
 
+class ElpisPaletteScope extends InheritedWidget {
+  const ElpisPaletteScope({
+    super.key,
+    required this.palette,
+    required super.child,
+  });
+
+  final ElpisPalette palette;
+
+  static ElpisPalette of(BuildContext context) {
+    final scope =
+        context.dependOnInheritedWidgetOfExactType<ElpisPaletteScope>();
+    return scope?.palette ?? ElpisColors.palette;
+  }
+
+  @override
+  bool updateShouldNotify(covariant ElpisPaletteScope oldWidget) =>
+      oldWidget.palette != palette;
+}
+
 class ElpisColors {
   const ElpisColors._();
 
   static ElpisPalette _palette = ElpisPalette.light;
 
   static void apply(ElpisPalette palette) => _palette = palette;
+
+  /// Subscribe the current widget to appearance changes.
+  static ElpisPalette depend(BuildContext context) {
+    final palette = ElpisPaletteScope.of(context);
+    apply(palette);
+    return palette;
+  }
 
   static ElpisPalette get palette => _palette;
   static Color get ivory => _palette.ivory;

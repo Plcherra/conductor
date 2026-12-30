@@ -16,6 +16,7 @@ class EnglishScriptCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(top: 12),

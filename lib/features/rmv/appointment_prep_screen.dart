@@ -29,6 +29,7 @@ class _AppointmentPrepScreenState extends State<AppointmentPrepScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     final l10n = _l10n;
     return Scaffold(
       backgroundColor: ElpisColors.ivory,

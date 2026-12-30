@@ -33,6 +33,7 @@ class _ElpisRootState extends ConsumerState<_ElpisRoot> {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     final profile = ref.watch(profileControllerProvider).profile;
     final language = LocaleConfig.normalize(profile.language);
     final appearance = ref.watch(themeControllerProvider);
@@ -60,7 +61,10 @@ class _ElpisRootState extends ConsumerState<_ElpisRoot> {
           MediaQuery.platformBrightnessOf(context),
         );
         ElpisColors.apply(resolved);
-        return child ?? const SizedBox.shrink();
+        return ElpisPaletteScope(
+          palette: resolved,
+          child: child ?? const SizedBox.shrink(),
+        );
       },
       home: _RootGate(
         splashDone: _splashDone,
@@ -83,6 +87,7 @@ class _RootGate extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ElpisColors.depend(context);
     final auth = ref.watch(authControllerProvider);
     final profileState = ref.watch(profileControllerProvider);
     final profile = profileState.profile;

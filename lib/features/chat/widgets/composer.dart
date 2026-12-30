@@ -21,6 +21,7 @@ class Composer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     final narrow = MediaQuery.sizeOf(context).width < 380;
     return Container(
       padding: EdgeInsets.fromLTRB(narrow ? 4 : 8, 6, narrow ? 6 : 8, 6),

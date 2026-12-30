@@ -90,6 +90,7 @@ class _FormPrepScreenState extends State<FormPrepScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     return Scaffold(
       backgroundColor: ElpisColors.ivory,
       appBar: AppBar(

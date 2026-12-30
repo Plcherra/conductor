@@ -24,6 +24,7 @@ class RmvActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     if (!_isRmv) return const SizedBox.shrink();
     final copy = RmvCopy.of(language);
     final script = englishScript?.trim().isNotEmpty == true

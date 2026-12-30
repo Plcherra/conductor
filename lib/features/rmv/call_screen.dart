@@ -72,6 +72,7 @@ class _CallScreenState extends State<CallScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     return Scaffold(
       backgroundColor: ElpisColors.ivory,
       appBar: AppBar(

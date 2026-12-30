@@ -24,6 +24,7 @@ class LegalLinks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     final l10n = l10nFor(language);
     return Wrap(
       spacing: 8,

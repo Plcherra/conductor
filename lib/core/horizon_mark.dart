@@ -23,6 +23,7 @@ class HorizonMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     final resolved = style ?? ElpisColors.logoStyle;
     final colors = _colorsFor(resolved);
     return Semantics(

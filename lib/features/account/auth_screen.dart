@@ -88,6 +88,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     final auth = ref.watch(authControllerProvider);
     final l10n = l10nFor(ref.watch(profileControllerProvider).profile.language);
     final recovering = auth.recoveringPassword;
