@@ -7,6 +7,7 @@ import "../../features/rmv/link_opener.dart";
 import "../../features/tasks/state_dmvs.dart";
 import "../../l10n/strings.dart";
 import "../../plugins/connectable_catalog.dart";
+import "../../services/app_deep_links.dart";
 import "../../services/calendar_service.dart";
 import "../../services/linked_account_store.dart";
 import "../../services/service_session_store.dart";
@@ -65,7 +66,8 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   Future<void> _restore() async {
     final sessions = await _store.load();
     final linked = await _linkedStore.load();
-    final flag = Uri.base.queryParameters["calendar"];
+    final flag = Uri.base.queryParameters["calendar"] ??
+        AppDeepLinks.instance.query["calendar"];
     final calendar = await widget.calendarService.load();
     if (!mounted) return;
     setState(() {

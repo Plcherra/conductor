@@ -357,5 +357,13 @@
   "themeSystem": "Sistema",
   "themeLight": "Claro",
   "themeDark": "Escuro",
-  "themeElpis": "Elpis"
+  "themeElpis": "Elpis",
+  "deleteAccount": "Apagar conta",
+  "deleteAccountHelp": "Isto apaga para sempre a sua conta Elpis, as conversas, o perfil e o Google Calendar conectado.",
+  "deleteAccountConfirmTitle": "Apagar esta conta?",
+  "deleteAccountConfirmBody": "Isto não pode ser desfeito. As conversas, o perfil e as conexões serão removidos.",
+  "deleteAccountConfirm": "Apagar conta",
+  "deleteAccountCancel": "Manter conta",
+  "deleteAccountFailed": "Não foi possível apagar a conta. Tente de novo.",
+  "deleteAccountBusy": "Apagando a conta..."
 }

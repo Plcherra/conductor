@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "Elpis";
+"NSCameraUsageDescription" = "Elpis uses the camera so you can photograph a letter or notice and get help understanding it.";
+"NSMicrophoneUsageDescription" = "Elpis uses the microphone so you can speak instead of typing.";
+"NSPhotoLibraryUsageDescription" = "Elpis uses your photo library so you can choose a picture of a letter or notice.";
+"NSSpeechRecognitionUsageDescription" = "Elpis uses speech recognition to turn what you say into text in the chat.";

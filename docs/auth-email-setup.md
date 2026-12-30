@@ -50,9 +50,13 @@ In Supabase, open **Authentication → URL Configuration**.
 - Redirect URLs:
   - `https://helloelpis.com/app/**`
   - `https://www.helloelpis.com/app/**`
+  - `https://helloelpis.com/auth/callback`
+  - `https://www.helloelpis.com/auth/callback`
+  - `com.helloelpis.app://login-callback/`
+  - `com.helloelpis.app://login-callback/**`
   - `http://localhost:*/**`
 
-The Flutter app sends `emailRedirectTo` / `redirectTo` as `https://helloelpis.com/app/` in production. On localhost it uses the current origin so a local confirmation link returns to the running app. Add any extra local port you use if the wildcard is not accepted.
+The Flutter web app still sends `emailRedirectTo` / `redirectTo` as `https://helloelpis.com/app/` in production. On localhost it uses the current origin so a local confirmation link returns to the running app. The iOS and Android apps send `com.helloelpis.app://login-callback/`. Add any extra local port you use if the wildcard is not accepted. Keep the Site URL as `https://helloelpis.com/app/` so the website flow does not change.
 
 ## Local development
 

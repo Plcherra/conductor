@@ -462,5 +462,13 @@
   "themeSystem": "System",
   "themeLight": "Light",
   "themeDark": "Dark",
-  "themeElpis": "Elpis"
+  "themeElpis": "Elpis",
+  "deleteAccount": "Delete account",
+  "deleteAccountHelp": "This permanently deletes your Elpis account, conversations, profile, and connected Google Calendar.",
+  "deleteAccountConfirmTitle": "Delete this account?",
+  "deleteAccountConfirmBody": "This cannot be undone. Your conversations, profile, and connections will be removed.",
+  "deleteAccountConfirm": "Delete account",
+  "deleteAccountCancel": "Keep account",
+  "deleteAccountFailed": "Could not delete the account. Try again.",
+  "deleteAccountBusy": "Deleting account..."
 }

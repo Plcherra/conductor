@@ -12,6 +12,10 @@ additional_redirect_urls = [
   "https://www.helloelpis.com/app/**",
   "http://localhost:*/**",
   "http://127.0.0.1:*/**",
+  "com.helloelpis.app://login-callback/",
+  "com.helloelpis.app://login-callback/**",
+  "https://helloelpis.com/auth/callback",
+  "https://www.helloelpis.com/auth/callback",
 ]
 
 [auth.email]
@@ -54,4 +58,7 @@ verify_jwt = true
 verify_jwt = true
 
 [functions.google-disconnect]
+verify_jwt = true
+
+[functions.delete-account]
 verify_jwt = true

@@ -9,13 +9,17 @@ import {
 import { adminClient } from "../_shared/supabase.ts";
 import { loadGoogleConnection } from "../_shared/tokens.ts";
 
-function redirect(flag: "pending" | "error", ticket?: string): Response {
+function redirect(
+  flag: "pending" | "error",
+  ticket?: string,
+  returnTo?: string | null,
+): Response {
   return corsResponse(
     new Request("https://helloelpis.com"),
     null,
     {
       status: 302,
-      headers: { Location: appRedirectUrl(flag, ticket) },
+      headers: { Location: appRedirectUrl(flag, ticket, returnTo) },
     },
   );
 }
@@ -34,6 +38,8 @@ Deno.serve(async (req) => {
       return redirect("error");
     }
 
+    let returnTo: string | null = null;
+
     const admin = adminClient();
     const stateHash = await sha256Hex(state);
     const now = new Date().toISOString();
@@ -43,20 +49,21 @@ Deno.serve(async (req) => {
       .eq("state_hash", stateHash)
       .is("used_at", null)
       .gt("expires_at", now)
-      .select("user_id, user_id_hash, nonce_hash, scopes")
+      .select("user_id, user_id_hash, nonce_hash, scopes, return_to")
       .maybeSingle();
     if (stateError || !stored?.nonce_hash || !stored.user_id_hash) {
       return redirect("error");
     }
+    returnTo = stored.return_to ?? null;
     if (stored.user_id_hash !== await sha256Hex(stored.user_id)) {
-      return redirect("error");
+      return redirect("error", undefined, returnTo);
     }
 
     const clientId = Deno.env.get("GOOGLE_CLIENT_ID")?.trim() ?? "";
     const clientSecret = Deno.env.get("GOOGLE_CLIENT_SECRET")?.trim() ?? "";
     const encKey = Deno.env.get("GOOGLE_TOKEN_ENC_KEY")?.trim() ?? "";
     if (!clientId || !clientSecret || !encKey) {
-      return redirect("error");
+      return redirect("error", undefined, returnTo);
     }
 
     const tokens = await exchangeGoogleCode({
@@ -70,7 +77,7 @@ Deno.serve(async (req) => {
       refreshToken = await decryptSecret(existing.refresh_token_encrypted, encKey);
     }
     if (!refreshToken || !tokens.access_token) {
-      return redirect("error");
+      return redirect("error", undefined, returnTo);
     }
 
     const profile = await fetchGoogleEmail(tokens.access_token);
@@ -96,7 +103,7 @@ Deno.serve(async (req) => {
     });
     if (pendingError) throw pendingError;
 
-    return redirect("pending", ticket);
+    return redirect("pending", ticket, returnTo);
   } catch (error) {
     console.error("google-oauth-callback failed", error);
     return redirect("error");
