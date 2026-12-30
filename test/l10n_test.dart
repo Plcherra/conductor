@@ -79,6 +79,14 @@ void main() {
       for (final account in ConnectableCatalog.all) {
         expect(account.body(language), isNotEmpty);
       }
+      expect(
+        ConnectableCatalog.all.map((account) => account.id),
+        isNot(contains("outlook")),
+      );
+      expect(
+        ConnectableCatalog.all.map((account) => account.id),
+        isNot(contains("yahoo")),
+      );
       expect(l10n.emptyTitle, isNotEmpty);
       expect(l10n.navAccounts, isNotEmpty);
       expect(l10n.letterTitle, isNotEmpty);

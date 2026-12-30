@@ -1,13 +1,11 @@
 import "package:elpis/app.dart";
 import "package:elpis/core/copy.dart";
 import "package:elpis/features/account/auth_screen.dart";
-import "package:elpis/features/account/connections_screen.dart";
 import "package:elpis/features/chat/chat_screen.dart";
 import "package:elpis/models/chat_message.dart";
 import "package:elpis/models/conversation.dart";
 import "package:elpis/services/detect.dart";
 import "package:elpis/services/history_store.dart";
-import "package:elpis/services/linked_account_store.dart";
 import "package:elpis/services/mock_assistant.dart";
 import "package:elpis/services/sync_failure.dart";
 import "package:elpis/state/chat_controller.dart";
@@ -255,12 +253,9 @@ void main() {
 
       expect(find.text("Já tenho conta"), findsNothing);
       expect(find.text("Gmail"), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text("Yahoo Mail"),
-        240,
-        scrollable: find.byType(Scrollable).last,
-      );
-      expect(find.text("Yahoo Mail"), findsOneWidget);
+      expect(find.text("Yahoo Mail"), findsNothing);
+      expect(find.text("Outlook"), findsNothing);
+      expect(find.text("Conectar exemplo"), findsNothing);
       await tester.scrollUntilVisible(
         find.text("iCloud Mail"),
         240,
@@ -508,115 +503,6 @@ void main() {
       findsNothing,
     );
   });
-
-  testWidgets("linked-account save errors stay visible with a retry", (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(430, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    final store = _FailingLinkedAccountStore();
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: ConnectionsScreen(
-            language: "pt",
-            stateCode: "MA",
-            linkedAccountStore: store,
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 80));
-
-    await tester.tap(find.text("Conectar exemplo").first);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 80));
-
-    expect(
-      find.text("Não foi possível salvar a conta conectada. Tente de novo."),
-      findsOneWidget,
-    );
-    expect(find.text("Tentar de novo"), findsOneWidget);
-    expect(find.text("Tirar exemplo"), findsOneWidget);
-    expect(find.text("Conectar Gmail"), findsOneWidget);
-
-    store.failSave = false;
-    await tester.tap(find.text("Tentar de novo"));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 80));
-    expect(
-      find.text("Não foi possível salvar a conta conectada. Tente de novo."),
-      findsNothing,
-    );
-  });
-
-  testWidgets("a later successful account save keeps an earlier failed retry", (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(430, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    final store = _FailingLinkedAccountStore()
-      ..failSave = false
-      ..failIds.add("outlook");
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: ConnectionsScreen(
-            language: "pt",
-            stateCode: "MA",
-            linkedAccountStore: store,
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 80));
-
-    await tester.tap(find.text("Conectar exemplo").first);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 80));
-    expect(
-      find.text("Não foi possível salvar a conta conectada. Tente de novo."),
-      findsOneWidget,
-    );
-
-    await tester.scrollUntilVisible(
-      find.text("Yahoo Mail"),
-      240,
-      scrollable: find.byType(Scrollable).last,
-    );
-    final yahooConnect = find.descendant(
-      of: find.ancestor(
-        of: find.text("Yahoo Mail"),
-        matching: find.byType(Container),
-      ),
-      matching: find.text("Conectar exemplo"),
-    );
-    await tester.ensureVisible(yahooConnect);
-    await tester.pump();
-    await tester.tap(yahooConnect);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 80));
-    expect(store.ids, containsAll(["outlook", "yahoo"]));
-    expect(find.text("Tirar exemplo", skipOffstage: false), findsNWidgets(2));
-    await tester.scrollUntilVisible(
-      find.text("Não foi possível salvar a conta conectada. Tente de novo."),
-      -240,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(
-      find.text("Não foi possível salvar a conta conectada. Tente de novo."),
-      findsOneWidget,
-    );
-    expect(find.text("Tentar de novo"), findsOneWidget);
-  });
 }
 
 class _FailingHistoryStore extends HistoryStore {
@@ -626,26 +512,5 @@ class _FailingHistoryStore extends HistoryStore {
   Future<void> save(List<Conversation> conversations) async {
     await super.save(conversations);
     if (failSave) throw const SyncFailure();
-  }
-}
-
-class _FailingLinkedAccountStore extends LinkedAccountStore {
-  bool failSave = true;
-  final failIds = <String>{};
-  final ids = <String>{};
-
-  @override
-  Future<LinkedAccountSnapshot> load() async {
-    return LinkedAccountSnapshot(ids: {...ids});
-  }
-
-  @override
-  Future<void> setLinked(String id, bool linked) async {
-    if (linked) {
-      ids.add(id);
-    } else {
-      ids.remove(id);
-    }
-    if (failSave || failIds.contains(id)) throw const SyncFailure();
   }
 }
