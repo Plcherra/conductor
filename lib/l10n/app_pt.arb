@@ -351,5 +351,11 @@
   "authLinkExpiredTitle": "Este link expirou ou não é válido",
   "authLinkExpiredBody": "Peça um novo e-mail de confirmação, ou entre se você já confirmou a conta.",
   "resendConfirmation": "Reenviar e-mail de confirmação",
-  "confirmationEmailResent": "Se essa conta ainda precisar de confirmação, enviamos um novo e-mail."
+  "confirmationEmailResent": "Se essa conta ainda precisar de confirmação, enviamos um novo e-mail.",
+  "appearance": "Aparência",
+  "appearanceHelp": "Escolha claro, escuro, Elpis, ou siga o ajuste do sistema.",
+  "themeSystem": "Sistema",
+  "themeLight": "Claro",
+  "themeDark": "Escuro",
+  "themeElpis": "Elpis"
 }

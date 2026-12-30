@@ -23,6 +23,7 @@ class HubScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ElpisColors.depend(context);
     final profile = ref.watch(profileControllerProvider).profile;
     final l10n = l10nFor(profile.language);
     final stateName =
@@ -48,13 +49,13 @@ class HubScreen extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      const AssistantOrb(size: 42),
+                      const AssistantOrb(size: 28),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           l10n.appName,
-                          style: const TextStyle(
-                            fontFamily: "Fraunces",
+                          style: TextStyle(
+                            fontFamily: "Inter",
                             fontSize: 28,
                             color: ElpisColors.deep,
                           ),
@@ -78,8 +79,8 @@ class HubScreen extends ConsumerWidget {
                   const SizedBox(height: 18),
                   Text(
                     hello,
-                    style: const TextStyle(
-                      fontFamily: "Fraunces",
+                    style: TextStyle(
+                      fontFamily: "Inter",
                       fontSize: 30,
                       color: ElpisColors.deep,
                     ),
@@ -127,7 +128,7 @@ class HubScreen extends ConsumerWidget {
                   const SizedBox(height: 22),
                   Text(
                     l10n.skills,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: ElpisColors.sage,
                     ),
@@ -148,7 +149,7 @@ class HubScreen extends ConsumerWidget {
                   const SizedBox(height: 12),
                   Text(
                     l10n.services,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: ElpisColors.sage,
                     ),
@@ -184,9 +185,9 @@ class HubScreen extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
         color: ElpisColors.paper,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(12),
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(12),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -203,7 +204,7 @@ class HubScreen extends ConsumerWidget {
                 const SizedBox(height: 4),
                 Text(
                   body,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: ElpisColors.muted,
                     height: 1.4,
                   ),

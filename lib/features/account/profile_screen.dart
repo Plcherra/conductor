@@ -8,6 +8,7 @@ import "../../features/tasks/state_dmvs.dart";
 import "../../l10n/strings.dart";
 import "../../state/auth_controller.dart";
 import "../../state/profile_controller.dart";
+import "../../state/theme_controller.dart";
 import "onboarding_screen.dart";
 
 class ProfileScreen extends ConsumerWidget {
@@ -15,7 +16,9 @@ class ProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ElpisColors.depend(context);
     final profile = ref.watch(profileControllerProvider).profile;
+    final appearance = ref.watch(themeControllerProvider);
     final email = ref.watch(authControllerProvider).email;
     final l10n = l10nFor(profile.language);
     final country = countryLabel(l10n, profile.countryCode);
@@ -41,67 +44,89 @@ class ProfileScreen extends ConsumerWidget {
         children: [
           Text(
             profile.displayName.isEmpty ? l10n.yourProfile : profile.displayName,
-            style: const TextStyle(
-              fontFamily: "Fraunces",
-              fontSize: 32,
+            style: TextStyle(
+              fontFamily: "Inter",
+              fontSize: 28,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.4,
               color: ElpisColors.deep,
             ),
           ),
           if (email != null) ...[
             const SizedBox(height: 6),
-            Text(email, style: const TextStyle(color: ElpisColors.muted)),
+            Text(email, style: TextStyle(color: ElpisColors.muted)),
           ],
           const SizedBox(height: 22),
           Text(
             l10n.settings,
-            style: const TextStyle(
-              fontWeight: FontWeight.w700,
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
               color: ElpisColors.sage,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             l10n.settingsLanguageHelp,
-            style: const TextStyle(color: ElpisColors.muted, height: 1.4),
+            style: TextStyle(color: ElpisColors.muted, height: 1.4),
           ),
           const SizedBox(height: 12),
           Text(
             l10n.language,
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
           ),
           const SizedBox(height: 8),
           for (final language in LocaleConfig.languages)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Material(
-                color: profile.language == language.code
-                    ? ElpisColors.sage
-                    : ElpisColors.paper,
-                borderRadius: BorderRadius.circular(16),
-                child: InkWell(
-                  key: Key("settings-language-${language.code}"),
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () => ref
-                      .read(profileControllerProvider.notifier)
-                      .setLanguage(language.code),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    child: Text(
-                      language.nativeName,
-                      style: TextStyle(
-                        color: profile.language == language.code
-                            ? Colors.white
-                            : ElpisColors.ink,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+            _choice(
+              key: Key("settings-language-${language.code}"),
+              label: language.nativeName,
+              selected: profile.language == language.code,
+              onTap: () => ref
+                  .read(profileControllerProvider.notifier)
+                  .setLanguage(language.code),
             ),
+          const SizedBox(height: 16),
+          Text(
+            l10n.appearance,
+            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.appearanceHelp,
+            style: TextStyle(color: ElpisColors.muted, height: 1.4),
+          ),
+          const SizedBox(height: 8),
+          _choice(
+            key: const Key("settings-theme-system"),
+            label: l10n.themeSystem,
+            selected: appearance == ElpisAppearance.system,
+            onTap: () => ref
+                .read(themeControllerProvider.notifier)
+                .setAppearance(ElpisAppearance.system),
+          ),
+          _choice(
+            key: const Key("settings-theme-light"),
+            label: l10n.themeLight,
+            selected: appearance == ElpisAppearance.light,
+            onTap: () => ref
+                .read(themeControllerProvider.notifier)
+                .setAppearance(ElpisAppearance.light),
+          ),
+          _choice(
+            key: const Key("settings-theme-dark"),
+            label: l10n.themeDark,
+            selected: appearance == ElpisAppearance.dark,
+            onTap: () => ref
+                .read(themeControllerProvider.notifier)
+                .setAppearance(ElpisAppearance.dark),
+          ),
+          _choice(
+            key: const Key("settings-theme-elpis"),
+            label: l10n.themeElpis,
+            selected: appearance == ElpisAppearance.elpis,
+            onTap: () => ref
+                .read(themeControllerProvider.notifier)
+                .setAppearance(ElpisAppearance.elpis),
+          ),
           const SizedBox(height: 8),
           _row(l10n.country, country),
           _row(l10n.state, stateName),
@@ -114,19 +139,49 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               );
             },
-            style: FilledButton.styleFrom(
-              backgroundColor: ElpisColors.sage,
-            ),
             child: Text(l10n.editProfile),
           ),
           const SizedBox(height: 12),
           Text(
             l10n.profileSavedHelp,
-            style: const TextStyle(color: ElpisColors.muted, height: 1.4),
+            style: TextStyle(color: ElpisColors.muted, height: 1.4),
           ),
           const SizedBox(height: 8),
           LegalLinks(language: profile.language),
         ],
+      ),
+    );
+  }
+
+  Widget _choice({
+    required Key key,
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: selected ? ElpisColors.sage : ElpisColors.paper,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          key: key,
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: selected ? ElpisColors.onAccent : ElpisColors.ink,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -138,7 +193,7 @@ class ProfileScreen extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: ElpisColors.paper,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: ElpisColors.line),
         ),
         child: Row(
@@ -146,10 +201,10 @@ class ProfileScreen extends ConsumerWidget {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(color: ElpisColors.muted),
+                style: TextStyle(color: ElpisColors.muted),
               ),
             ),
-            Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
           ],
         ),
       ),

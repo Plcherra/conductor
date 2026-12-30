@@ -29,6 +29,7 @@ class _PasswordFieldState extends State<PasswordField> {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     final tooltip = _visible ? widget.hideLabel : widget.showLabel;
     return TextField(
       controller: widget.controller,
@@ -42,7 +43,7 @@ class _PasswordFieldState extends State<PasswordField> {
         floatingLabelBehavior: FloatingLabelBehavior.auto,
         contentPadding: const EdgeInsets.fromLTRB(16, 18, 8, 18),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
         ),
         suffixIcon: Semantics(

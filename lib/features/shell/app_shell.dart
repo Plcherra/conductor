@@ -15,6 +15,7 @@ class AppShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ElpisColors.depend(context);
     final profile = ref.watch(profileControllerProvider).profile;
     final tab = ref.watch(shellTabProvider);
     final wide = MediaQuery.sizeOf(context).width >= 980;
@@ -39,15 +40,15 @@ class AppShell extends ConsumerWidget {
       backgroundColor: ElpisColors.ivory,
       body: IndexedStack(index: tab, children: pages),
       bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           border: Border(top: BorderSide(color: ElpisColors.line)),
         ),
         child: NavigationBar(
           selectedIndex: tab,
           onDestinationSelected: (index) =>
               ref.read(shellTabProvider.notifier).open(index),
-          backgroundColor: ElpisColors.paper,
-          indicatorColor: ElpisColors.sage.withValues(alpha: 0.16),
+          backgroundColor: ElpisColors.ivory,
+          indicatorColor: ElpisColors.sage.withValues(alpha: 0.12),
           destinations: [
             NavigationDestination(
               icon: const Icon(Icons.chat_bubble_outline),

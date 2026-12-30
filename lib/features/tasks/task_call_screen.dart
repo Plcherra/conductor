@@ -59,6 +59,7 @@ class _TaskCallScreenState extends State<TaskCallScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     return Scaffold(
       backgroundColor: ElpisColors.ivory,
       appBar: AppBar(
@@ -72,7 +73,7 @@ class _TaskCallScreenState extends State<TaskCallScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
       children: [
-        Text(widget.intro, style: const TextStyle(height: 1.45, fontSize: 16)),
+        Text(widget.intro, style: TextStyle(height: 1.45, fontSize: 16)),
         const SizedBox(height: 18),
         Container(
           padding: const EdgeInsets.all(18),
@@ -86,13 +87,13 @@ class _TaskCallScreenState extends State<TaskCallScreen> {
             children: [
               Text(
                 widget.agencyLabel,
-                style: const TextStyle(color: ElpisColors.muted),
+                style: TextStyle(color: ElpisColors.muted),
               ),
               const SizedBox(height: 4),
               Text(
                 widget.phoneDisplay ?? copy.noPhone,
                 style: TextStyle(
-                  fontFamily: widget.phoneDisplay == null ? null : "Fraunces",
+                  fontFamily: widget.phoneDisplay == null ? null : "Inter",
                   fontSize: widget.phoneDisplay == null ? 16 : 32,
                   color: ElpisColors.deep,
                   height: 1.3,

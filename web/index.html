@@ -7,58 +7,177 @@
 
     The path provided below has to start and end with a slash "/" in order for
     it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-    Production builds use `--base-href /app/` so the Flutter app is served
-    under /app and the marketing site can stay at /.
   -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Bilingual AI assistant for Portuguese and Spanish speakers in the US.">
-
-  <!--
-    Uncomment the tag below to lay the app out underneath the parts of the
-    screen that the device obstructs, such as a display cutout, the rounded
-    corners of the screen, or a home indicator.
-
-    Without it, the browser keeps the app clear of them, and `SafeArea` and
-    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
-    screen, and it is up to the app to keep its own content out of the way,
-    which is what `SafeArea` is for.
-  -->
-  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
+  <meta name="description" content="AI assistant for Portuguese, Spanish, and English speakers in the US.">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Elpis">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 
   <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
   <link rel="icon" type="image/png" href="favicon.png"/>
 
   <title>Elpis</title>
   <style>
-    html, body { background: #F6F1E8; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #FFFFFF;
+    }
+    #elpis-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFFFFF;
+      transition: background-color 200ms ease;
+    }
+    #elpis-splash svg {
+      width: 112px;
+      height: 112px;
+    }
+    #elpis-top, #elpis-bottom {
+      transition: fill 200ms ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #elpis-splash,
+      #elpis-top,
+      #elpis-bottom {
+        transition: none;
+      }
+    }
   </style>
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <div id="elpis-splash" aria-hidden="true">
+    <svg viewBox="0 0 1024 1024" width="112" height="112">
+      <path id="elpis-top" fill="#111111" d="M4.016,576 A512,512 0 1,1 1019.984,576 Z"/>
+      <path id="elpis-bottom" fill="#111111" d="M16.258,640 L1007.742,640 A512,512 0 0,1 16.258,640 Z"/>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      var fadeMs = 200;
+      var holdMs = 400;
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var splash = document.getElementById("elpis-splash");
+      var top = document.getElementById("elpis-top");
+      var bottom = document.getElementById("elpis-bottom");
+      var rotationStarted = false;
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+      function readTheme() {
+        try {
+          var raw = localStorage.getItem("flutter.conductor.theme.v1")
+            || localStorage.getItem("conductor.theme.v1")
+            || "system";
+          return String(raw).replace(/^"|"$/g, "");
+        } catch (e) {
+          return "system";
+        }
+      }
+
+      function resolvedTheme() {
+        var theme = readTheme();
+        if (theme === "system") {
+          return window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+        return theme;
+      }
+
+      function resting() {
+        var theme = resolvedTheme();
+        if (theme === "dark") {
+          return { background: "#111111", top: "#FFFFFF", bottom: "#FFFFFF" };
+        }
+        if (theme === "elpis") {
+          return { background: "#FFFFFF", top: "#125E50", bottom: "#111111" };
+        }
+        return { background: "#FFFFFF", top: "#111111", bottom: "#111111" };
+      }
+
+      function seed() {
+        var theme = resolvedTheme();
+        if (theme === "dark") {
+          return { background: "#111111", top: "#FFFFFF", bottom: "#125E50" };
+        }
+        if (theme === "elpis") {
+          return { background: "#FFFFFF", top: "#125E50", bottom: "#111111" };
+        }
+        return { background: "#FFFFFF", top: "#111111", bottom: "#125E50" };
+      }
+
+      var state = resting();
+
+      function apply() {
+        splash.style.background = state.background;
+        document.documentElement.style.background = state.background;
+        document.body.style.background = state.background;
+        top.setAttribute("fill", state.top);
+        bottom.setAttribute("fill", state.bottom);
+      }
+
+      function rotate() {
+        var nextBackground = state.top;
+        var nextTop = state.bottom;
+        var nextBottom = state.background;
+        state.background = nextBackground;
+        state.top = nextTop;
+        state.bottom = nextBottom;
+      }
+
+      function distinct(frame) {
+        return frame.top !== frame.bottom
+          && frame.top !== frame.background
+          && frame.bottom !== frame.background;
+      }
+
+      function same(a, b) {
+        return a.background === b.background && a.top === b.top && a.bottom === b.bottom;
+      }
+
+      function step() {
+        if (reduce || !document.getElementById("elpis-splash")) return;
+        if (!rotationStarted) {
+          rotationStarted = true;
+          var next = seed();
+          state = distinct(next) && !same(next, state) ? next : (function () {
+            var rotated = {
+              background: next.top,
+              top: next.bottom,
+              bottom: next.background
+            };
+            return rotated;
+          })();
+        } else {
+          rotate();
+        }
+        apply();
+        window.setTimeout(step, fadeMs + holdMs);
+      }
+
+      apply();
+      if (!reduce) window.setTimeout(step, holdMs);
+
+      window.addEventListener("flutter-first-frame", function () {
+        var node = document.getElementById("elpis-splash");
+        if (node) node.remove();
+      });
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

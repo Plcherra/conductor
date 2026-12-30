@@ -24,6 +24,7 @@ class LegalLinks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     final l10n = l10nFor(language);
     return Wrap(
       spacing: 8,
@@ -32,14 +33,14 @@ class LegalLinks extends StatelessWidget {
           onPressed: () => _open("privacy"),
           child: Text(
             l10n.privacy,
-            style: const TextStyle(color: ElpisColors.sage),
+            style: TextStyle(color: ElpisColors.sage),
           ),
         ),
         TextButton(
           onPressed: () => _open("terms"),
           child: Text(
             l10n.terms,
-            style: const TextStyle(color: ElpisColors.sage),
+            style: TextStyle(color: ElpisColors.sage),
           ),
         ),
       ],

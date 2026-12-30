@@ -56,15 +56,35 @@ void main() {
     await tester.pump(const Duration(milliseconds: 80));
     expect(find.text("Configurações"), findsOneWidget);
     expect(find.text("Idioma"), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text("Privacidade"),
+      240,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text("Privacidade"), findsOneWidget);
     expect(find.text("Termos"), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.byKey(const Key("settings-language-en")),
+      -240,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(find.byKey(const Key("settings-language-en")));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
 
+    await tester.scrollUntilVisible(
+      find.text("Settings"),
+      -240,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text("Settings"), findsOneWidget);
     expect(find.text("Language"), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text("Privacy"),
+      240,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text("Privacy"), findsOneWidget);
     expect(find.text("Terms"), findsOneWidget);
     expect(find.text("Privacidade"), findsNothing);

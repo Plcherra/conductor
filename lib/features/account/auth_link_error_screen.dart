@@ -65,6 +65,7 @@ class _AuthLinkErrorScreenState extends ConsumerState<AuthLinkErrorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     final language = ref.watch(profileControllerProvider).profile.language;
     final l10n = l10nFor(language);
     return Scaffold(
@@ -75,9 +76,10 @@ class _AuthLinkErrorScreenState extends ConsumerState<AuthLinkErrorScreen> {
           children: [
             Text(
               l10n.appName,
-              style: const TextStyle(
-                fontFamily: "Fraunces",
-                fontSize: 34,
+              style: TextStyle(
+                fontFamily: "Inter",
+                fontSize: 32,
+                fontWeight: FontWeight.w600,
                 color: ElpisColors.deep,
               ),
             ),
@@ -87,13 +89,13 @@ class _AuthLinkErrorScreenState extends ConsumerState<AuthLinkErrorScreen> {
               padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
               decoration: BoxDecoration(
                 color: ElpisColors.paper,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: ElpisColors.line),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.link_off_rounded,
                     color: ElpisColors.clay,
                     size: 36,
@@ -101,9 +103,10 @@ class _AuthLinkErrorScreenState extends ConsumerState<AuthLinkErrorScreen> {
                   const SizedBox(height: 14),
                   Text(
                     l10n.authLinkExpiredTitle,
-                    style: const TextStyle(
-                      fontFamily: "Fraunces",
-                      fontSize: 28,
+                    style: TextStyle(
+                      fontFamily: "Inter",
+                      fontSize: 26,
+                      fontWeight: FontWeight.w600,
                       height: 1.2,
                       color: ElpisColors.deep,
                     ),

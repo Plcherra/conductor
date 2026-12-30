@@ -2,10 +2,41 @@ import "dart:io";
 import "dart:ui" as ui;
 
 import "package:elpis/app.dart";
+import "package:elpis/core/horizon_mark.dart";
+import "package:elpis/core/splash_colors.dart";
+import "package:elpis/core/theme.dart";
 import "package:flutter/rendering.dart";
+import "package:flutter/services.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:shared_preferences/shared_preferences.dart";
+
+Future<void> _loadFonts() async {
+  Future<void> load(String family, List<String> paths) async {
+    final loader = FontLoader(family);
+    for (final path in paths) {
+      loader.addFont(rootBundle.load(path));
+    }
+    await loader.load();
+  }
+
+  await load("Inter", [
+    "assets/fonts/Inter-Regular.ttf",
+    "assets/fonts/Inter-Medium.ttf",
+    "assets/fonts/Inter-SemiBold.ttf",
+    "assets/fonts/Inter-Bold.ttf",
+  ]);
+
+  final flutterRoot = Platform.environment["FLUTTER_ROOT"] ?? "${Platform.environment["HOME"]}/flutter";
+  final icons = File(
+    "$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf",
+  );
+  if (icons.existsSync()) {
+    final loader = FontLoader("MaterialIcons")
+      ..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));
+    await loader.load();
+  }
+}
 
 Future<void> _save(WidgetTester tester, String name) async {
   final boundary = tester.renderObject<RenderRepaintBoundary>(
@@ -22,6 +53,7 @@ Future<void> _save(WidgetTester tester, String name) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(_loadFonts);
 
   Future<void> pump(WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -46,38 +78,72 @@ void main() {
     await _save(tester, "onboarding-language");
   }, skip: !capture);
 
-  for (final language in [
-    ("pt", "Português", "Como posso ajudar hoje?", "Conta"),
-    ("es", "Español", "¿Cómo puedo ayudarte hoy?", "Cuenta"),
-    ("en", "English", "How can I help today?", "Account"),
+  for (final theme in [
+    ("light", "settings-theme-light"),
+    ("dark", "settings-theme-dark"),
+    ("elpis", "settings-theme-elpis"),
   ]) {
-    testWidgets("capture ${language.$1} chat and settings", (tester) async {
-      SharedPreferences.setMockInitialValues({});
+    testWidgets("capture ${theme.$1} chat onboarding settings", (tester) async {
+      SharedPreferences.setMockInitialValues({
+        "conductor.theme.v1": theme.$1,
+      });
       await pump(tester);
-      await tester.tap(find.text(language.$2));
+      await _save(tester, "onboarding-${theme.$1}");
+      await tester.tap(find.text("English"));
       await tester.pump();
       await tester.enterText(find.byType(TextField), "Ana");
       await tester.pump();
-      final continueLabel = language.$1 == "en" ? "Continue" : "Continuar";
-      await tester.tap(find.text(continueLabel));
+      await tester.tap(find.text("Continue"));
       await tester.pump();
-      await tester.tap(find.text(continueLabel));
+      await tester.tap(find.text("Continue"));
       await tester.pump();
-      final enter = language.$1 == "es"
-          ? "Entrar a Elpis"
-          : language.$1 == "en"
-          ? "Enter Elpis"
-          : "Entrar no Elpis";
-      await tester.tap(find.text(enter));
+      await tester.tap(find.text("Enter Elpis"));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 120));
-      expect(find.text(language.$3), findsOneWidget);
-      await _save(tester, "chat-${language.$1}");
+      expect(find.text("How can I help today?"), findsOneWidget);
+      await _save(tester, "chat-${theme.$1}");
 
-      await tester.tap(find.text(language.$4));
+      await tester.tap(find.text("Account"));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 120));
-      await _save(tester, "settings-${language.$1}");
+      await _save(tester, "settings-${theme.$1}");
     }, skip: !capture);
   }
+
+  testWidgets("capture splash frames", (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    var frame = splashRestingFrame(ElpisAppearance.elpis, Brightness.light);
+    final frames = <SplashFrame>[frame];
+    for (var i = 0; i < 3; i++) {
+      frame = nextSplashFrame(frame);
+      frames.add(frame);
+    }
+
+    for (var i = 0; i < frames.length; i++) {
+      final current = frames[i];
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: const Key("screenshot-root"),
+          child: ColoredBox(
+            color: current.background,
+            child: Center(
+              child: CustomPaint(
+                size: const Size.square(112),
+                painter: HorizonMarkPainter(
+                  top: current.top,
+                  bottom: current.bottom,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await _save(tester, "splash-$i");
+    }
+  }, skip: !capture);
 }

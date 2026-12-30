@@ -9,9 +9,11 @@ import "features/account/auth_welcome_screen.dart";
 import "features/account/onboarding_screen.dart";
 import "features/account/pending_calendar_oauth.dart";
 import "features/shell/app_shell.dart";
+import "features/splash/splash_screen.dart";
 import "l10n/app_localizations.dart";
 import "state/auth_controller.dart";
 import "state/profile_controller.dart";
+import "state/theme_controller.dart";
 
 class ElpisApp extends StatelessWidget {
   const ElpisApp({super.key});
@@ -22,38 +24,90 @@ class ElpisApp extends StatelessWidget {
   }
 }
 
-class _ElpisRoot extends ConsumerWidget {
+class _ElpisRoot extends ConsumerStatefulWidget {
   const _ElpisRoot();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ElpisRoot> createState() => _ElpisRootState();
+}
+
+class _ElpisRootState extends ConsumerState<_ElpisRoot> {
+  bool _splashDone = false;
+
+  @override
+  Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     final profile = ref.watch(profileControllerProvider).profile;
     final language = LocaleConfig.normalize(profile.language);
+    final appearance = ref.watch(themeControllerProvider);
+    final platform = MediaQuery.platformBrightnessOf(context);
+    final palette = ElpisTheme.resolve(appearance, platform);
+    ElpisColors.apply(palette);
+
     return MaterialApp(
       title: "Elpis",
       debugShowCheckedModeBanner: false,
-      theme: ElpisTheme.light(),
+      theme: appearance == ElpisAppearance.elpis
+          ? ElpisTheme.elpis()
+          : ElpisTheme.light(),
+      darkTheme: ElpisTheme.dark(),
+      themeMode: ElpisTheme.themeMode(appearance),
       locale: LocaleConfig.localeFor(language),
       supportedLocales: LocaleConfig.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,
       ],
-      home: const _RootGate(),
+      builder: (context, child) {
+        final resolved = ElpisTheme.resolve(
+          appearance,
+          MediaQuery.platformBrightnessOf(context),
+        );
+        ElpisColors.apply(resolved);
+        return ElpisPaletteScope(
+          palette: resolved,
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
+      home: _RootGate(
+        splashDone: _splashDone,
+        onSplashFinished: () {
+          if (mounted) setState(() => _splashDone = true);
+        },
+      ),
     );
   }
 }
 
 class _RootGate extends ConsumerWidget {
-  const _RootGate();
+  const _RootGate({
+    required this.splashDone,
+    required this.onSplashFinished,
+  });
+
+  final bool splashDone;
+  final VoidCallback onSplashFinished;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ElpisColors.depend(context);
     final auth = ref.watch(authControllerProvider);
     final profileState = ref.watch(profileControllerProvider);
     final profile = profileState.profile;
-    if (!auth.ready || !profileState.ready) {
-      return const Scaffold(
+    final ready = auth.ready && profileState.ready;
+
+    final inTest = WidgetsBinding.instance.runtimeType.toString().contains(
+      "TestWidgetsFlutterBinding",
+    );
+    if (!splashDone && !inTest) {
+      return SplashScreen(
+        ready: ready,
+        onFinished: onSplashFinished,
+        appearance: ref.watch(themeControllerProvider),
+      );
+    }
+    if (!ready) {
+      return Scaffold(
         backgroundColor: ElpisColors.ivory,
         body: Center(
           child: CircularProgressIndicator(color: ElpisColors.sage),

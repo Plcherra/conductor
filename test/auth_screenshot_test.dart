@@ -19,8 +19,8 @@ Future<void> _loadFonts() async {
     await loader.load();
   }
 
-  await load("Outfit", "assets/fonts/Outfit-Variable.ttf");
-  await load("Fraunces", "assets/fonts/Fraunces-Regular.ttf");
+  await load("Inter", "assets/fonts/Inter-Regular.ttf");
+  await load("Inter", "assets/fonts/Inter-SemiBold.ttf");
   final flutterRoot =
       Platform.environment["FLUTTER_ROOT"] ?? "/tmp/flutter-install/flutter";
   final icons = File(

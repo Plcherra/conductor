@@ -16,13 +16,15 @@ class EnglishScriptCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3EBE0),
-        borderRadius: BorderRadius.circular(16),
+        color: ElpisColors.ivory,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: ElpisColors.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -31,16 +33,16 @@ class EnglishScriptCard extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 8,
             children: [
-              const Icon(
+              Icon(
                 Icons.record_voice_over_outlined,
                 size: 18,
-                color: ElpisColors.deep,
+                color: ElpisColors.ink,
               ),
               Text(
                 copy.englishScript,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  color: ElpisColors.deep,
+                  color: ElpisColors.ink,
                 ),
               ),
               TextButton(
@@ -67,7 +69,7 @@ class EnglishScriptCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             script,
-            style: const TextStyle(height: 1.45, color: ElpisColors.ink),
+            style: TextStyle(height: 1.45, color: ElpisColors.ink),
           ),
         ],
       ),

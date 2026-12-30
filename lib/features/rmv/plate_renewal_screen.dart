@@ -31,6 +31,7 @@ class _PlateRenewalScreenState extends State<PlateRenewalScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     final l10n = _l10n;
     return Scaffold(
       backgroundColor: ElpisColors.ivory,
@@ -72,7 +73,7 @@ class _PlateRenewalScreenState extends State<PlateRenewalScreen> {
           const SizedBox(height: 8),
           Text(
             l10n.platePrivacy,
-            style: const TextStyle(color: ElpisColors.muted, height: 1.4),
+            style: TextStyle(color: ElpisColors.muted, height: 1.4),
           ),
           const SizedBox(height: 16),
           if (_ready) ...[

@@ -1221,4 +1221,23 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get confirmationEmailResent =>
       'Se essa conta ainda precisar de confirmação, enviamos um novo e-mail.';
+
+  @override
+  String get appearance => 'Aparência';
+
+  @override
+  String get appearanceHelp =>
+      'Escolha claro, escuro, Elpis, ou siga o ajuste do sistema.';
+
+  @override
+  String get themeSystem => 'Sistema';
+
+  @override
+  String get themeLight => 'Claro';
+
+  @override
+  String get themeDark => 'Escuro';
+
+  @override
+  String get themeElpis => 'Elpis';
 }

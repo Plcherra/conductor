@@ -3,6 +3,7 @@ import "dart:async";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../core/horizon_mark.dart";
 import "../../core/locale_config.dart";
 import "../../core/theme.dart";
 import "../../features/tasks/state_dmvs.dart";
@@ -100,6 +101,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     final l10n = l10nFor(_languageChosen ? _language : "en");
     if (!_languageChosen) return _languageGate();
 
@@ -129,24 +131,28 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const HorizonMark(size: 36),
+              const SizedBox(height: 16),
               Text(
                 l10n.appName,
-                style: const TextStyle(
-                  fontFamily: "Fraunces",
-                  fontSize: 32,
+                style: TextStyle(
+                  fontFamily: "Inter",
+                  fontSize: 28,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.4,
                   color: ElpisColors.deep,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 l10n.onboardingIntro,
-                style: const TextStyle(height: 1.45, fontSize: 16),
+                style: TextStyle(height: 1.45, fontSize: 16),
               ),
               if (ref.watch(authControllerProvider).email != null) ...[
                 const SizedBox(height: 8),
                 Text(
                   ref.watch(authControllerProvider).email!,
-                  style: const TextStyle(color: ElpisColors.muted),
+                  style: TextStyle(color: ElpisColors.muted),
                 ),
               ],
               const SizedBox(height: 20),
@@ -206,11 +212,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
+              const HorizonMark(size: 48),
+              const SizedBox(height: 20),
+              Text(
                 "Elpis",
                 style: TextStyle(
-                  fontFamily: "Fraunces",
-                  fontSize: 36,
+                  fontFamily: "Inter",
+                  fontSize: 32,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.5,
                   color: ElpisColors.deep,
                 ),
               ),
@@ -223,10 +233,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   duration: const Duration(milliseconds: 180),
                   child: Text(
                     prompt,
-                    style: const TextStyle(
-                      fontFamily: "Fraunces",
-                      fontSize: 32,
+                    style: TextStyle(
+                      fontFamily: "Inter",
+                      fontSize: 28,
+                      fontWeight: FontWeight.w600,
                       height: 1.15,
+                      letterSpacing: -0.4,
                       color: ElpisColors.deep,
                     ),
                   ),
@@ -241,7 +253,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     .map((item) => item.nativeName)
                     .join("  ·  "),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: ElpisColors.muted),
+                style: TextStyle(color: ElpisColors.muted),
               ),
             ],
           ),
@@ -255,18 +267,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
         color: ElpisColors.paper,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(12),
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(12),
           onTap: () => _chooseLanguage(language),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-            child: Text(
-              language.nativeName,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: ElpisColors.ink,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+              child: Text(
+                language.nativeName,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: ElpisColors.ink,
+                ),
               ),
             ),
           ),
@@ -297,7 +312,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             const SizedBox(height: 16),
             Text(
               l10n.profileStaysPrivate,
-              style: const TextStyle(color: ElpisColors.muted, height: 1.4),
+              style: TextStyle(color: ElpisColors.muted, height: 1.4),
             ),
           ],
         );
@@ -354,16 +369,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: selected ? ElpisColors.sage : ElpisColors.paper,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Text(
               label,
               style: TextStyle(
-                color: selected ? Colors.white : ElpisColors.ink,
+                color: selected ? ElpisColors.onAccent : ElpisColors.ink,
                 fontWeight: FontWeight.w600,
               ),
             ),

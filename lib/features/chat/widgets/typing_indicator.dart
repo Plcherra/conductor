@@ -33,16 +33,18 @@ class _TypingIndicatorState extends State<TypingIndicator>
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
+    final reduce = MediaQuery.disableAnimationsOf(context);
     return Row(
       children: [
-        const AssistantOrb(size: 28, thinking: true),
+        const AssistantOrb(size: 22),
         const SizedBox(width: 10),
         Flexible(
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               color: ElpisColors.paper,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(color: ElpisColors.line),
             ),
             child: Row(
@@ -53,17 +55,19 @@ class _TypingIndicatorState extends State<TypingIndicator>
                   builder: (context, _) {
                     return Row(
                       children: List.generate(3, (index) {
-                        final t = (_controller.value + index * 0.18) % 1;
-                        final dy = (t < 0.5 ? t : 1 - t) * -6;
+                        final t = reduce
+                            ? 0.0
+                            : (_controller.value + index * 0.18) % 1;
+                        final dy = (t < 0.5 ? t : 1 - t) * -4;
                         return Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 3),
                           child: Transform.translate(
                             offset: Offset(0, dy),
                             child: Container(
-                              width: 7,
-                              height: 7,
-                              decoration: const BoxDecoration(
-                                color: ElpisColors.sage,
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: ElpisColors.muted,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -78,7 +82,7 @@ class _TypingIndicatorState extends State<TypingIndicator>
                   child: Text(
                     widget.label,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: ElpisColors.muted,
                       fontSize: 13,
                     ),

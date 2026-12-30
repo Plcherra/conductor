@@ -29,6 +29,7 @@ class _AppointmentPrepScreenState extends State<AppointmentPrepScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     final l10n = _l10n;
     return Scaffold(
       backgroundColor: ElpisColors.ivory,
@@ -68,7 +69,7 @@ class _AppointmentPrepScreenState extends State<AppointmentPrepScreen> {
           const SizedBox(height: 16),
           Text(
             l10n.appointmentPrivacy,
-            style: const TextStyle(color: ElpisColors.muted, height: 1.4),
+            style: TextStyle(color: ElpisColors.muted, height: 1.4),
           ),
           const SizedBox(height: 16),
           if (_ready) ...[

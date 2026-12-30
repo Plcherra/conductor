@@ -65,6 +65,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     final state = ref.watch(chatControllerProvider);
     final profile = ref.watch(profileControllerProvider).profile;
     final language = profile.language;
@@ -130,7 +131,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                 ),
                                 child: Text(
                                   _chatErrorText(state.error!, language),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: ElpisColors.clay,
                                   ),
                                 ),
@@ -150,7 +151,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                         state.saveError == "sync"
                                             ? copy.syncFailed
                                             : copy.saveFailed,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: ElpisColors.clay,
                                         ),
                                       ),
@@ -273,6 +274,7 @@ class _Header extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ElpisColors.depend(context);
     final remote = ref.watch(assistantServiceProvider).usesRemote;
     final l10n = l10nFor(language);
     final phone = MediaQuery.sizeOf(context).width < 980;
@@ -339,8 +341,9 @@ class _Header extends ConsumerWidget {
                       softWrap: false,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: "Fraunces",
-                        fontSize: narrow ? 22 : 26,
+                        fontFamily: "Inter",
+                        fontSize: narrow ? 20 : 22,
+                        fontWeight: FontWeight.w600,
                         height: 1,
                         color: ElpisColors.deep,
                       ),
@@ -354,7 +357,7 @@ class _Header extends ConsumerWidget {
                             : copy.tagline,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: ElpisColors.muted,
                           fontSize: 13,
                         ),
@@ -377,7 +380,7 @@ class _Header extends ConsumerWidget {
                     remote || AppConfig.hasRemoteBackend
                         ? copy.connectedMode
                         : copy.localMode,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       color: ElpisColors.muted,
                     ),
@@ -451,10 +454,11 @@ class _ConversationBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ElpisColors.depend(context);
     final state = ref.watch(chatControllerProvider);
 
     if (!state.ready) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: ElpisColors.sage),
       );
     }
@@ -465,14 +469,16 @@ class _ConversationBody extends ConsumerWidget {
         padding: EdgeInsets.fromLTRB(24, narrow ? 8 : 24, 24, 12),
         children: [
           SizedBox(height: narrow ? 4 : 24),
-          Center(child: AssistantOrb(size: narrow ? 72 : 108)),
+          Center(child: AssistantOrb(size: narrow ? 64 : 80)),
           SizedBox(height: narrow ? 14 : 22),
           Text(
             copy.emptyTitle,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: "Fraunces",
-              fontSize: narrow ? 28 : 32,
+              fontFamily: "Inter",
+              fontSize: narrow ? 26 : 28,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.4,
               color: ElpisColors.deep,
             ),
           ),
@@ -480,7 +486,7 @@ class _ConversationBody extends ConsumerWidget {
           Text(
             copy.emptyBody,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               color: ElpisColors.muted,
               height: 1.5,
               fontSize: 16,
@@ -490,7 +496,7 @@ class _ConversationBody extends ConsumerWidget {
           Text(
             copy.tryExample,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w700,
               color: ElpisColors.sage,
             ),
@@ -535,14 +541,15 @@ class _ExampleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     return Material(
       color: ElpisColors.paper,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: ElpisColors.line),
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: ElpisColors.line),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -561,6 +568,7 @@ class _SuggestionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -578,7 +586,7 @@ class _SuggestionRow extends StatelessWidget {
               ),
               onPressed: onTap == null ? null : () => onTap!(text),
               backgroundColor: ElpisColors.paper,
-              side: const BorderSide(color: ElpisColors.line),
+              side: BorderSide(color: ElpisColors.line),
             ),
           ),
       ],
@@ -594,6 +602,7 @@ class _HistoryRail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ElpisColors.depend(context);
     final state = ref.watch(chatControllerProvider);
     final profile = ref.watch(profileControllerProvider).profile;
     final l10n = l10nFor(profile.language);
@@ -607,7 +616,7 @@ class _HistoryRail extends ConsumerWidget {
         decoration: BoxDecoration(
           border: inSheet
               ? null
-              : const Border(right: BorderSide(color: ElpisColors.line)),
+              : Border(right: BorderSide(color: ElpisColors.line)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -616,7 +625,11 @@ class _HistoryRail extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
               child: Text(
                 copy.history,
-                style: const TextStyle(fontFamily: "Fraunces", fontSize: 22),
+                style: TextStyle(
+                  fontFamily: "Inter",
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             Padding(
@@ -638,7 +651,7 @@ class _HistoryRail extends ConsumerWidget {
                       padding: const EdgeInsets.all(18),
                       child: Text(
                         copy.historyEmpty,
-                        style: const TextStyle(color: ElpisColors.muted),
+                        style: TextStyle(color: ElpisColors.muted),
                       ),
                     )
                   else
@@ -719,7 +732,7 @@ class _HistoryRail extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(18, 8, 18, 4),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontWeight: FontWeight.w700,
           color: ElpisColors.sage,
         ),

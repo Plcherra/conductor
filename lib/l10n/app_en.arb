@@ -456,5 +456,11 @@
   "authLinkExpiredTitle": "This link expired or is not valid",
   "authLinkExpiredBody": "Ask for a new confirmation email, or sign in if you already confirmed your account.",
   "resendConfirmation": "Resend confirmation email",
-  "confirmationEmailResent": "If that account still needs confirmation, we sent a new email."
+  "confirmationEmailResent": "If that account still needs confirmation, we sent a new email.",
+  "appearance": "Appearance",
+  "appearanceHelp": "Choose light, dark, Elpis, or follow the system setting.",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeElpis": "Elpis"
 }

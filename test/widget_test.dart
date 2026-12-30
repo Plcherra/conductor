@@ -150,8 +150,18 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
     expect(find.text("Sua conta"), findsOneWidget);
-    expect(find.text("Editar perfil"), findsOneWidget);
     expect(find.text("Ana"), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text("Editar perfil"),
+      240,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text("Editar perfil"), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text("Privacidade"),
+      240,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text("Privacidade"), findsOneWidget);
     expect(find.text("Termos"), findsOneWidget);
   });

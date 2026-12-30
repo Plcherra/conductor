@@ -31,10 +31,14 @@ flutter:
   uses-material-design: true
   assets:
     - assets/fonts/
+    - assets/brand/
   fonts:
-    - family: Fraunces
+    - family: Inter
       fonts:
-        - asset: assets/fonts/Fraunces-Regular.ttf
-    - family: Outfit
-      fonts:
-        - asset: assets/fonts/Outfit-Variable.ttf
+        - asset: assets/fonts/Inter-Regular.ttf
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700

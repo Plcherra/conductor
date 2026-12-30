@@ -220,6 +220,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ElpisColors.depend(context);
     final l10n = _l10n;
     return Scaffold(
       backgroundColor: ElpisColors.ivory,
@@ -228,7 +229,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
         title: Text(l10n.accountsAndConnections),
       ),
       body: !_ready
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(color: ElpisColors.sage),
             )
           : ListView(
@@ -240,7 +241,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                       Expanded(
                         child: Text(
                           _syncError!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: ElpisColors.clay,
                             height: 1.4,
                           ),
@@ -258,12 +259,12 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                 ],
                 Text(
                   l10n.connectionsIntro,
-                  style: const TextStyle(height: 1.45, fontSize: 16),
+                  style: TextStyle(height: 1.45, fontSize: 16),
                 ),
                 const SizedBox(height: 18),
                 Text(
                   l10n.canConnect,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: ElpisColors.sage,
                   ),
@@ -273,7 +274,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                 const SizedBox(height: 12),
                 Text(
                   l10n.officialSites,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: ElpisColors.sage,
                   ),
@@ -304,12 +305,12 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
           children: [
             Text(
               account.title,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
             ),
             const SizedBox(height: 4),
             Text(
               linked ? l10n.sampleConnected : account.body(widget.language),
-              style: const TextStyle(color: ElpisColors.muted, height: 1.4),
+              style: TextStyle(color: ElpisColors.muted, height: 1.4),
             ),
             if (linked) ...[
               const SizedBox(height: 8),
@@ -330,7 +331,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
             else
               Text(
                 l10n.noRealConnectionYet,
-                style: const TextStyle(color: ElpisColors.muted),
+                style: TextStyle(color: ElpisColors.muted),
               ),
           ],
         ),
@@ -354,17 +355,17 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
           children: [
             Text(
               account.title,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
             ),
             const SizedBox(height: 4),
             Text(
               account.body(widget.language),
-              style: const TextStyle(color: ElpisColors.muted, height: 1.4),
+              style: TextStyle(color: ElpisColors.muted, height: 1.4),
             ),
             const SizedBox(height: 12),
             Text(
               l10n.comingSoon,
-              style: const TextStyle(color: ElpisColors.muted),
+              style: TextStyle(color: ElpisColors.muted),
             ),
           ],
         ),
@@ -395,17 +396,17 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
               _calendar.connected
                   ? l10n.calendarConnected
                   : l10n.calendarBody,
-              style: const TextStyle(color: ElpisColors.muted, height: 1.4),
+              style: TextStyle(color: ElpisColors.muted, height: 1.4),
             ),
             if (_calendarNotice != null) ...[
               const SizedBox(height: 8),
-              Text(_calendarNotice!, style: const TextStyle(height: 1.4)),
+              Text(_calendarNotice!, style: TextStyle(height: 1.4)),
             ],
             if (_calendarError != null) ...[
               const SizedBox(height: 8),
               Text(
                 _calendarError!,
-                style: const TextStyle(color: ElpisColors.clay, height: 1.4),
+                style: TextStyle(color: ElpisColors.clay, height: 1.4),
               ),
               TextButton(
                 onPressed: _calendarBusy ? null : _restore,
@@ -416,7 +417,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
               const SizedBox(height: 8),
               Text(
                 l10n.calendarUpcoming,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w700,
                   color: ElpisColors.sage,
                 ),
@@ -484,12 +485,12 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
           children: [
             Text(
               service.title,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
             ),
             const SizedBox(height: 4),
             Text(
               _statusLabel(status, service),
-              style: const TextStyle(color: ElpisColors.muted, height: 1.4),
+              style: TextStyle(color: ElpisColors.muted, height: 1.4),
             ),
             const SizedBox(height: 12),
             FilledButton(
