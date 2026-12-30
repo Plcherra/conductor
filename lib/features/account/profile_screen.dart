@@ -4,6 +4,7 @@ import "package:material_ui/material_ui.dart";
 import "../../core/legal_links.dart";
 import "../../core/locale_config.dart";
 import "../../core/theme.dart";
+import "../../features/guide/legal_disclaimer.dart";
 import "../../features/tasks/state_dmvs.dart";
 import "../../l10n/strings.dart";
 import "../../state/auth_controller.dart";
@@ -146,6 +147,8 @@ class ProfileScreen extends ConsumerWidget {
             l10n.profileSavedHelp,
             style: TextStyle(color: ElpisColors.muted, height: 1.4),
           ),
+          const SizedBox(height: 8),
+          LegalDisclaimer(language: profile.language, immigration: true),
           const SizedBox(height: 8),
           LegalLinks(language: profile.language),
         ],

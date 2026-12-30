@@ -124,16 +124,16 @@ void main() {
     expect(find.textContaining("Vamos renovar sua carteira"), findsOneWidget);
     expect(find.text("Próximos passos"), findsOneWidget);
     expect(find.text("Na ligação, diga"), findsOneWidget);
-    expect(find.text("Preparar renovação"), findsOneWidget);
-    expect(find.text("Ligar para o RMV"), findsOneWidget);
+    expect(find.text("Abrir checklist"), findsOneWidget);
 
-    await tester.ensureVisible(find.text("Preparar renovação"));
+    await tester.ensureVisible(find.text("Abrir checklist"));
     await tester.pump();
-    await tester.tap(find.text("Preparar renovação"));
+    await tester.tap(find.text("Abrir checklist"));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text("Preparar a renovação"), findsOneWidget);
-    expect(find.textContaining("não pede senha"), findsOneWidget);
+    expect(find.text("Renovação da carteira"), findsOneWidget);
+    expect(find.textContaining("não é aconselhamento jurídico"), findsWidgets);
+    expect(find.text("Separe os documentos desta lista"), findsOneWidget);
   });
 
   testWidgets("mobile account tab shows the saved profile", (tester) async {
@@ -295,7 +295,8 @@ void main() {
       await tester.tap(find.text("Consegui entrar"));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 80));
-      expect(find.text("Preparar a renovação"), findsOneWidget);
+      expect(find.text("Horário no RMV"), findsOneWidget);
+      expect(find.textContaining("site oficial"), findsWidgets);
     },
   );
 
@@ -317,20 +318,17 @@ void main() {
     await tester.pump(const Duration(milliseconds: 450));
 
     expect(find.textContaining("Vamos renovar a placa"), findsOneWidget);
-    await tester.ensureVisible(find.text("Preparar a placa"));
+    await tester.ensureVisible(find.text("Abrir checklist"));
     await tester.pump();
-    await tester.tap(find.text("Preparar a placa"));
+    await tester.tap(find.text("Abrir checklist"));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text("Renovar a placa"), findsOneWidget);
-    await tester.enterText(find.byType(TextField).last, "1ABC23");
-    await tester.tap(find.text("O seguro do veículo está ativo."));
-    await tester.tap(
-      find.text("Não há tickets, excise tax nem EZ-Pass pendentes."),
-    );
+    expect(find.text("myRMV"), findsOneWidget);
+    expect(find.textContaining("não entra na sua conta"), findsOneWidget);
+    await tester.tap(find.text("Separe os documentos desta lista"));
     await tester.pump();
-    expect(find.textContaining("Use a placa 1ABC23"), findsOneWidget);
-    expect(find.text("Abrir myRMV", skipOffstage: false), findsOneWidget);
+    expect(find.textContaining("1 de 4 passos"), findsOneWidget);
   });
 
   testWidgets("chat title stays on one line at 320px", (tester) async {
@@ -385,16 +383,14 @@ void main() {
       find.textContaining("Schedule a Service Center Appointment"),
       findsOneWidget,
     );
-    await tester.ensureVisible(find.text("Preparar o horário"));
+    await tester.ensureVisible(find.text("Abrir checklist"));
     await tester.pump();
-    await tester.tap(find.text("Preparar o horário"));
+    await tester.tap(find.text("Abrir checklist"));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text("Preparar o horário"), findsWidgets);
-    await tester.enterText(find.byType(TextField).last, "Boston");
-    await tester.pump();
-    expect(find.textContaining("Boston"), findsWidgets);
-    expect(find.text("Abrir myRMV"), findsOneWidget);
+    expect(find.text("Horário no RMV"), findsOneWidget);
+    expect(find.text("myRMV"), findsOneWidget);
+    expect(find.textContaining("não é aconselhamento jurídico"), findsWidgets);
   });
 
   test("save and sync errors are translated in Portuguese and Spanish", () {

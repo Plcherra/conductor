@@ -1,8 +1,8 @@
 # Elpis
 
-Elpis is an assistant for Portuguese, Spanish, and English speakers in the United States. The app starts by asking for a language, then an Elpis account, then a name, country, and US state. After that, the home screen is the chat. The chosen language applies to the whole app and can be changed in Settings. On a phone, the bottom bar opens Chat, Services, Accounts, and Account. On a wide screen, skills, services, and accounts sit beside the conversation. Signed-in chat goes through the `chat` Edge Function and Grok. Google Calendar can be connected with read-only Google authorization. Gmail stays marked coming soon. Outlook and Yahoo Mail still show a labeled sample. myRMV, MyMassGov, DMV, USCIS, and Social Security accounts cannot be handed to Elpis. For a plate renewal or an RMV appointment, Elpis prepares the official steps, and you finish on myRMV.
+Elpis is an assistant for Portuguese, Spanish, and English speakers in the United States. The app starts by asking for a language, then an Elpis account, then a name, country, and US state. After that, the home screen is the chat. The chosen language applies to the whole app and can be changed in Settings. On a phone, the bottom bar opens Chat, Services, Accounts, and Account. On a wide screen, skills, services, and accounts sit beside the conversation. Signed-in chat goes through the `chat` Edge Function and Grok. Google Calendar can be connected with read-only Google authorization. Gmail stays marked coming soon. Outlook and Yahoo Mail still show a labeled sample. myRMV, MyMassGov, DMV, USCIS, and Social Security accounts cannot be handed to Elpis. For paperwork goals, Elpis builds a Grok-guided checklist. You check off steps, and you finish on the official site.
 
-Unsigned local runs and widget tests still use the in-app mock assistant. An optional Node.js backend can sit in front of OpenAI (or a compatible API). Elpis can prepare a packet, open the official site, and help with a call for Massachusetts RMV, other state DMVs, MyChart, and MassHealth. The user logs in and submits themselves. Elpis does not take over the phone or browser, and it never asks for a password.
+Unsigned local runs and widget tests still use the in-app mock assistant. An optional Node.js backend can sit in front of OpenAI (or a compatible API). Elpis can build a checklist, open the official site, and rehearse an English call for Massachusetts RMV, other state DMVs, MyChart, MassHealth, USCIS, and SSA. The user logs in and submits themselves. Elpis does not take over the phone or browser, and it never asks for a password. Elpis is not a lawyer and does not give legal advice.
 
 ## Run the Flutter app
 
@@ -34,10 +34,10 @@ Without a signed-in Supabase session, the app uses the **local assistant**, so w
 1. Choose **Português**, **Español**, or **English**, create an Elpis account with email and password, then enter a name, country, and US state.
 2. The chat opens. Tap **Quero renovar a placa do carro.** or **Quero renovar minha carteira de motorista no RMV.**
 3. Elpis replies in Portuguese with next steps and an English call script.
-4. For a plate, use **Preparar a placa**, confirm insurance and the plate number, then open myRMV and pay yourself.
-5. For an RMV visit, use **Preparar o horário**, enter the city, then open myRMV. The personal booking link arrives by email and expires in 24 hours.
-6. For a license, use **Preparar renovação** to build a packet, then open the official myRMV site and submit it yourself.
-7. Use **Ligar para o RMV** to practice the call and dial the official Contact Center from your phone.
+4. Use **Abrir checklist** to get a Grok-guided list of steps, documents, official links, deadlines, and where to go. Check off steps as you go. Progress stays with your Elpis account.
+5. Open the official myRMV, Mass.gov, USCIS, or SSA link yourself. Elpis never logs in for you.
+6. Use **Ensaio de ligação** to describe a call, get an English script with translation, and practice with spoken playback. Elpis does not place the call.
+7. For USCIS or other immigration topics, Elpis points you to accredited representatives or immigration lawyers.
 8. Open **Contas e conexões** to connect Google Calendar, see Gmail marked coming soon, connect a sample Outlook or Yahoo account, or start an official myRMV, MassHealth, MyChart, USCIS, or Social Security session.
 9. Try **Preciso entrar no MyChart.**, **Preciso de ajuda com o MassHealth.**, **Quero ver o status do meu caso no USCIS.**, or **Quero renovar a carteira na Califórnia.**
 
@@ -89,7 +89,9 @@ Signed-in chat and Google Calendar live in `supabase/functions`. This repository
 
 Functions:
 
-- `chat` — requires a user JWT. Rejects a reused `userMessageId`, reserves the hourly quota before calling Grok, loads `profiles.language` and recent conversation messages under existing RLS, calls `https://api.x.ai/v1/chat/completions`, and upserts the user and assistant messages with the IDs shared with the client.
+- `chat` — requires a user JWT. Rejects a reused `userMessageId`, reserves the hourly quota before calling Grok, loads `profiles.language`, recent conversation messages, and any checklist for that conversation under existing RLS, calls `https://api.x.ai/v1/chat/completions`, and upserts the user and assistant messages with the IDs shared with the client. The system prompt says Elpis is not legal advice and points immigration questions to accredited representatives or lawyers.
+- `task-plan` — requires a user JWT. Asks Grok for a structured checklist (steps, documents, official https links, deadlines, locations) in the user's language and saves it to `task_plans`.
+- `phone-script` — requires a user JWT. Asks Grok for an English call script, translation, key phrases, likely questions, and practice turns. It does not place a call.
 - `google-oauth-start` — requires a user JWT. Stores a hash of the user id and a session nonce, then returns a Google consent URL with `calendar.readonly`, `openid`, and `email`.
 - `google-oauth-callback` — registered redirect URI `https://pkowdlmebkayaapdcrnn.supabase.co/functions/v1/google-oauth-callback`. `verify_jwt` is false because Google redirects the browser here with no Elpis JWT. The function validates a single-use stored state, encrypts tokens with AES-GCM, stores them as pending, and redirects to `https://helloelpis.com/app/?calendar=pending&ticket=...` or `calendar=error`. Tokens are not usable until `google-oauth-complete` succeeds.
 - `google-oauth-complete` — requires a user JWT. Accepts the pending ticket and the nonce saved by the initiating app session. It writes `google_connections` only when the signed-in user matches the user who started OAuth.
@@ -132,6 +134,7 @@ Do these only after this change is merged. They are not run by CI.
 
 ```bash
 # 1. Apply the new migration
+#    20261230200000_task_plans.sql
 supabase db push --project-ref pkowdlmebkayaapdcrnn
 
 # 2. Set secrets (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET should already exist)
@@ -143,6 +146,8 @@ supabase secrets set --project-ref pkowdlmebkayaapdcrnn \
 
 # 3. Deploy functions
 supabase functions deploy chat --project-ref pkowdlmebkayaapdcrnn
+supabase functions deploy task-plan --project-ref pkowdlmebkayaapdcrnn
+supabase functions deploy phone-script --project-ref pkowdlmebkayaapdcrnn
 supabase functions deploy google-oauth-start --project-ref pkowdlmebkayaapdcrnn
 supabase functions deploy google-oauth-callback --project-ref pkowdlmebkayaapdcrnn --no-verify-jwt
 supabase functions deploy google-oauth-complete --project-ref pkowdlmebkayaapdcrnn
@@ -165,8 +170,9 @@ lib/
   features/hub/   skills, services, and official accounts
   features/chat/  assistant-style chat UI and animations
   features/shell/ mobile tabs for chat, services, accounts, and profile
-  features/rmv/   Massachusetts RMV packet, official myRMV handoff, call practice
-  features/tasks/ MyChart, MassHealth, and other-state DMV flows
+  features/guide/ Grok-guided checklists, official-site handoff, and call rehearsal
+  features/rmv/   official link helpers
+  features/tasks/ checklist and call actions after a chat reply
 backend/          Express API with mock + OpenAI modes
 site/             static marketing site, privacy, terms, and contact pages
 scripts/          web build, Vercel build, and local static server
@@ -200,21 +206,22 @@ The privacy policy and terms are drafts for the current app. Have a lawyer revie
 
 ## Official sites and calls
 
-The same pattern applies to MyChart, MassHealth, and other state DMVs: prepare a short packet, open the official site, and keep login and submission with the user.
+The same pattern applies to MyChart, MassHealth, USCIS, SSA, and other state DMVs: build a checklist, open the official site, and keep login and submission with the user.
 
 - MyChart: [Find your MyChart](https://www.mychart.org/l/en-us/login/). Each hospital has its own portal and phone number.
 - MassHealth: [official apply page](https://www.mass.gov/how-to/apply-for-masshealth-the-health-safety-net-or-the-childrens-medical-security-plan) and customer service at 800-841-2900.
 - Other states: pick the state and open that state's official motor-vehicle site. The USAGov directory is [usa.gov/state-motor-vehicle-services](https://www.usa.gov/state-motor-vehicle-services).
 
-## RMV forms and calls
+## Checklists and call rehearsal
 
-After an RMV reply, Elpis can:
+After a paperwork reply, Elpis can:
 
-- Collect a short prep packet (name, city, expiry, documents). It does not ask for a password, full license number, or SSN.
-- Open the official site at [mass.gov/myRMV](https://www.mass.gov/myrmv) so the user logs in and submits.
-- Practice the English call, then open the phone dialer to the RMV Contact Center at 857-368-8000.
+- Build a checklist with steps, documents, official links, deadlines, and where to go.
+- Save checked-off steps to the signed-in account in `task_plans`.
+- Open official sites such as [mass.gov/myRMV](https://www.mass.gov/myrmv). The user logs in and submits.
+- Rehearse an English call with text-to-speech. Elpis does not place the call.
 
-On a desktop browser, **Ligar agora** may not place a call. Copy the number or use a phone.
+Elpis is not legal advice. Immigration and USCIS questions should go to an accredited representative or immigration lawyer.
 
 ## Later: voice
 

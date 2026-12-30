@@ -6,6 +6,7 @@ import {
   validateChatInput,
 } from "../_shared/language.ts";
 import { formatEventsForPrompt } from "../_shared/google.ts";
+import { formatTaskPlanForPrompt } from "../_shared/guide.ts";
 import { buildSystemPrompt } from "../_shared/prompt.ts";
 import { AuthError, adminClient, requireUser } from "../_shared/supabase.ts";
 import { loadCalendarEventsForUser } from "../_shared/tokens.ts";
@@ -106,6 +107,22 @@ Deno.serve(async (req) => {
       calendarContext = null;
     }
 
+    let taskContext: string | null = null;
+    try {
+      const { data: plan } = await supabase
+        .from("task_plans")
+        .select(
+          "title, goal, summary, topic, checklist, documents, official_links, deadlines, locations, checked_step_ids",
+        )
+        .eq("conversation_id", conversationId)
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (plan) taskContext = formatTaskPlanForPrompt(plan);
+    } catch {
+      taskContext = null;
+    }
+
     const history = [...(historyRows ?? [])].reverse();
     const messages: ChatTurn[] = [
       {
@@ -116,6 +133,7 @@ Deno.serve(async (req) => {
           stateCode: profile?.state_code,
           countryCode: profile?.country_code,
           calendarContext,
+          taskContext,
         }),
       },
       ...history.map((row) => ({

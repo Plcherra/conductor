@@ -12,6 +12,7 @@ export async function completeChat(options: {
   apiKey: string;
   messages: ChatTurn[];
   model?: string;
+  json?: boolean;
 }): Promise<string> {
   const response = await fetch(XAI_CHAT_COMPLETIONS_URL, {
     method: "POST",
@@ -24,6 +25,7 @@ export async function completeChat(options: {
       messages: options.messages,
       temperature: 0.4,
       reasoning_effort: "low",
+      ...(options.json ? { response_format: { type: "json_object" } } : {}),
     }),
   });
   const json = await response.json() as {
