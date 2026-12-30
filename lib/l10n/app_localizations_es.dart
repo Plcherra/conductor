@@ -1189,6 +1189,36 @@ class AppLocalizationsEs extends AppLocalizations {
       'El chat no está disponible ahora. Inténtalo más tarde.';
 
   @override
+  String get showPassword => 'Mostrar contraseña';
+
+  @override
+  String get hidePassword => 'Ocultar contraseña';
+
+  @override
+  String get newPassword => 'Nueva contraseña';
+
+  @override
+  String get emailConfirmedWelcome => 'Correo confirmado, bienvenido a Elpis';
+
+  @override
+  String get emailConfirmedBody =>
+      'Tu cuenta está lista. Continúa para terminar de configurar Elpis.';
+
+  @override
+  String get authLinkExpiredTitle => 'Este enlace venció o no es válido';
+
+  @override
+  String get authLinkExpiredBody =>
+      'Pide un nuevo correo de confirmación, o entra si ya confirmaste tu cuenta.';
+
+  @override
+  String get resendConfirmation => 'Reenviar correo de confirmación';
+
+  @override
+  String get confirmationEmailResent =>
+      'Si esa cuenta todavía necesita confirmación, enviamos un nuevo correo.';
+
+  @override
   String get appearance => 'Apariencia';
 
   @override

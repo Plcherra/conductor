@@ -8,6 +8,7 @@ class ElpisSupabase {
 
   static bool _started = false;
   static bool _initialized = false;
+  static bool passwordRecoveryRedirect = false;
 
   static bool get initialized => _initialized;
 
@@ -28,6 +29,10 @@ class ElpisSupabase {
     if (_started || !AppConfig.hasSupabase) return;
     _started = true;
     try {
+      final prefs = await SharedPreferences.getInstance();
+      final verifier = prefs.getString("supabase.auth.token-code-verifier");
+      passwordRecoveryRedirect =
+          verifier != null && verifier.endsWith("/PASSWORD_RECOVERY");
       await Supabase.initialize(
         url: AppConfig.supabaseUrl,
         publishableKey: AppConfig.supabasePublishableKey,

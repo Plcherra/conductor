@@ -9,6 +9,7 @@ class LocalKeys {
   static const formPrep = "conductor.rmv.formprep.v1";
   static const language = "conductor.language.v1";
   static const theme = "conductor.theme.v1";
+  static const pendingConfirmEmail = "conductor.pending_confirm_email.v1";
 
   static const userScoped = [
     profile,

@@ -1,7 +1,42 @@
-# Local/project config for Elpis Edge Functions.
-# The live project is not changed by this file until the owner deploys.
+# Local Supabase config for Elpis auth emails and Edge Functions.
+# This file does not change the live project. Paste templates and SMTP
+# settings in the dashboard using docs/auth-email-setup.md.
 
 project_id = "pkowdlmebkayaapdcrnn"
+
+[auth]
+enabled = true
+site_url = "https://helloelpis.com/app/"
+additional_redirect_urls = [
+  "https://helloelpis.com/app/**",
+  "https://www.helloelpis.com/app/**",
+  "http://localhost:*/**",
+  "http://127.0.0.1:*/**",
+]
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+
+[auth.email.template.confirmation]
+subject = "{{ if eq .Data.language \"pt\" }}Confirme seu e-mail no Elpis{{ else if eq .Data.language \"es\" }}Confirma tu correo en Elpis{{ else }}Confirm your Elpis email{{ end }}"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.magic_link]
+subject = "{{ if eq .Data.language \"pt\" }}Seu link para entrar no Elpis{{ else if eq .Data.language \"es\" }}Tu enlace para entrar a Elpis{{ else }}Your Elpis sign-in link{{ end }}"
+content_path = "./supabase/templates/magic_link.html"
+
+[auth.email.template.recovery]
+subject = "{{ if eq .Data.language \"pt\" }}Crie uma nova senha no Elpis{{ else if eq .Data.language \"es\" }}Crea una nueva contraseña en Elpis{{ else }}Create a new Elpis password{{ end }}"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.email_change]
+subject = "{{ if eq .Data.language \"pt\" }}Confirme o novo e-mail no Elpis{{ else if eq .Data.language \"es\" }}Confirma el nuevo correo en Elpis{{ else }}Confirm your new Elpis email{{ end }}"
+content_path = "./supabase/templates/email_change.html"
+
+[auth.email.template.invite]
+subject = "{{ if eq .Data.language \"pt\" }}Você foi convidado ao Elpis{{ else if eq .Data.language \"es\" }}Te invitaron a Elpis{{ else }}You are invited to Elpis{{ end }}"
+content_path = "./supabase/templates/invite.html"
 
 [functions.chat]
 verify_jwt = true

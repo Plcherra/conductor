@@ -7,6 +7,8 @@ import "elpis_supabase.dart";
 import "local_keys.dart";
 
 class ProfileStore {
+  Future<UserProfile> loadLocal() => _loadLocal();
+
   Future<UserProfile> load() async {
     await ElpisSupabase.claimLocalKeys(LocalKeys.userScoped);
     final local = await _loadLocal();

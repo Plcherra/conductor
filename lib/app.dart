@@ -3,7 +3,9 @@ import "package:material_ui/material_ui.dart";
 
 import "core/locale_config.dart";
 import "core/theme.dart";
+import "features/account/auth_link_error_screen.dart";
 import "features/account/auth_screen.dart";
+import "features/account/auth_welcome_screen.dart";
 import "features/account/onboarding_screen.dart";
 import "features/shell/app_shell.dart";
 import "features/splash/splash_screen.dart";
@@ -91,9 +93,7 @@ class _RootGate extends ConsumerWidget {
     final auth = ref.watch(authControllerProvider);
     final profileState = ref.watch(profileControllerProvider);
     final profile = profileState.profile;
-    final waitingForProfile =
-        !profileState.ready && (!auth.requiresAccount || auth.signedIn);
-    final ready = auth.ready && !waitingForProfile;
+    final ready = auth.ready && profileState.ready;
 
     final inTest = WidgetsBinding.instance.runtimeType.toString().contains(
       "TestWidgetsFlutterBinding",
@@ -113,11 +113,19 @@ class _RootGate extends ConsumerWidget {
         ),
       );
     }
+    if (auth.authLinkError) {
+      return const AuthLinkErrorScreen();
+    }
+    if (auth.showEmailConfirmedWelcome &&
+        auth.signedIn &&
+        !auth.recoveringPassword) {
+      return const AuthWelcomeScreen();
+    }
     if (!profile.completed && !profile.languageChosen) {
       return const OnboardingScreen();
     }
     if (auth.requiresAccount && (!auth.signedIn || auth.recoveringPassword)) {
-      return const AuthScreen();
+      return AuthScreen(initialMode: auth.preferSignIn ? "signin" : "create");
     }
     if (!profile.completed) {
       return const OnboardingScreen();

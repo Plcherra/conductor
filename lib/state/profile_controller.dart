@@ -1,6 +1,7 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../models/user_profile.dart";
+import "../services/account_auth.dart";
 import "../services/profile_store.dart";
 import "auth_controller.dart";
 
@@ -33,7 +34,8 @@ class ProfileController extends Notifier<ProfileState> {
     state = const ProfileState(ready: false, profile: UserProfile.empty);
     final auth = ref.read(authControllerProvider);
     if (auth.requiresAccount && !auth.signedIn) {
-      state = const ProfileState(ready: true, profile: UserProfile.empty);
+      final local = await ref.read(profileStoreProvider).loadLocal();
+      state = ProfileState(ready: true, profile: local);
       return;
     }
     final profile = await ref.read(profileStoreProvider).load();
@@ -63,5 +65,6 @@ class ProfileController extends Notifier<ProfileState> {
         languageChosen: true,
       ),
     );
+    await AccountAuth.updateLanguageMetadata(next);
   }
 }
