@@ -3,6 +3,9 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../core/copy.dart";
 import "../../../core/theme.dart";
+import "../../../features/guide/legal_disclaimer.dart";
+import "../../../features/letter/letter_scan_screen.dart";
+import "../../../l10n/strings.dart";
 import "../../../state/chat_controller.dart";
 import "assistant_orb.dart";
 import "message_bubble.dart";
@@ -34,13 +37,13 @@ class ConversationBody extends ConsumerWidget {
     }
 
     if (state.messages.isEmpty && !state.isSending) {
-      final narrow = MediaQuery.sizeOf(context).width < 380;
+      final narrow = MediaQuery.sizeOf(context).width < 430;
       return ListView(
-        padding: EdgeInsets.fromLTRB(24, narrow ? 8 : 24, 24, 12),
+        padding: EdgeInsets.fromLTRB(24, narrow ? 8 : 24, 24, 36),
         children: [
           SizedBox(height: narrow ? 4 : 24),
-          Center(child: AssistantOrb(size: narrow ? 64 : 80)),
-          SizedBox(height: narrow ? 14 : 22),
+          Center(child: AssistantOrb(size: narrow ? 56 : 80)),
+          SizedBox(height: narrow ? 10 : 22),
           Text(
             copy.emptyTitle,
             textAlign: TextAlign.center,
@@ -62,7 +65,15 @@ class ConversationBody extends ConsumerWidget {
               fontSize: 16,
             ),
           ),
-          SizedBox(height: narrow ? 18 : 28),
+          SizedBox(height: narrow ? 12 : 28),
+          LegalDisclaimer(language: language, compact: true),
+          SizedBox(height: narrow ? 12 : 20),
+          OutlinedButton.icon(
+            onPressed: () => openLetterScan(context, inShell: true),
+            icon: const Icon(Icons.document_scanner_outlined),
+            label: Text(l10nFor(language).letterTitle),
+          ),
+          SizedBox(height: narrow ? 12 : 20),
           Text(
             copy.tryExample,
             textAlign: TextAlign.center,

@@ -2,8 +2,16 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 import { decryptSecret, encryptSecret } from "./crypto.ts";
 import {
+  detailGmailMessage,
+  fetchGmailMessage,
+  listGmailMessages,
+  type GmailMessageDetail,
+  type GmailMessageSummary,
+} from "./gmail.ts";
+import {
   CALENDAR_READONLY_SCOPE,
   fetchUpcomingEvents,
+  GMAIL_READONLY_SCOPE,
   hasScope,
   refreshGoogleAccessToken,
   type CalendarEvent,
@@ -114,4 +122,38 @@ export async function loadCalendarEventsForUser(
   }
   const accessToken = await getValidAccessToken(admin, connection);
   return fetchUpcomingEvents(accessToken);
+}
+
+export async function loadGmailConnection(
+  admin: SupabaseClient,
+  userId: string,
+): Promise<GoogleConnectionRow | null> {
+  const connection = await loadGoogleConnection(admin, userId);
+  if (!connection || !hasScope(connection.scopes, GMAIL_READONLY_SCOPE)) {
+    return null;
+  }
+  return connection;
+}
+
+export async function loadGmailMessagesForUser(
+  admin: SupabaseClient,
+  userId: string,
+  query = "",
+): Promise<GmailMessageSummary[] | null> {
+  const connection = await loadGmailConnection(admin, userId);
+  if (!connection) return null;
+  const accessToken = await getValidAccessToken(admin, connection);
+  return listGmailMessages(accessToken, query);
+}
+
+export async function loadGmailMessageForUser(
+  admin: SupabaseClient,
+  userId: string,
+  messageId: string,
+): Promise<GmailMessageDetail | null> {
+  const connection = await loadGmailConnection(admin, userId);
+  if (!connection) return null;
+  const accessToken = await getValidAccessToken(admin, connection);
+  const message = await fetchGmailMessage(accessToken, messageId, "full");
+  return detailGmailMessage(message);
 }

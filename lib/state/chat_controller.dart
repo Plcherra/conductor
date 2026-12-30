@@ -174,7 +174,11 @@ class ChatController extends Notifier<ChatState> {
     );
   }
 
-  Future<void> send(String raw) async {
+  Future<void> send(
+    String raw, {
+    String? gmailMessageId,
+    String? taskPlanId,
+  }) async {
     final text = raw.trim();
     if (text.isEmpty || state.isSending) return;
     if (text.length > 4000) {
@@ -236,6 +240,8 @@ class ChatController extends Notifier<ChatState> {
             profileState: profile.stateCode,
             dialect: profile.dialect,
             countryCode: profile.countryCode,
+            gmailMessageId: gmailMessageId,
+            taskPlanId: taskPlanId,
           );
 
       final assistantMessage = ChatMessage(

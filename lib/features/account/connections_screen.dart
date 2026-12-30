@@ -1,3 +1,6 @@
+import "dart:async";
+
+import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../core/theme.dart";
@@ -6,38 +9,50 @@ import "../../features/rmv/link_opener.dart";
 import "../../features/tasks/state_dmvs.dart";
 import "../../l10n/strings.dart";
 import "../../plugins/connectable_catalog.dart";
+import "../../services/app_deep_links.dart";
 import "../../services/calendar_service.dart";
+import "../../services/gmail_service.dart";
 import "../../services/service_session_store.dart";
+import "../../state/chat_controller.dart";
+import "../../state/shell_controller.dart";
 import "widgets/calendar_connection_card.dart";
+import "widgets/gmail_connection_card.dart";
 import "widgets/official_service_card.dart";
 import "widgets/unavailable_connection_card.dart";
 
-class ConnectionsScreen extends StatefulWidget {
+class ConnectionsScreen extends ConsumerStatefulWidget {
   const ConnectionsScreen({
     super.key,
     required this.language,
     required this.stateCode,
     this.inShell = false,
     this.calendarService = const CalendarService(),
+    this.gmailService = const GmailService(),
   });
 
   final String language;
   final String stateCode;
   final bool inShell;
   final CalendarService calendarService;
+  final GmailService gmailService;
 
   @override
-  State<ConnectionsScreen> createState() => _ConnectionsScreenState();
+  ConsumerState<ConnectionsScreen> createState() => _ConnectionsScreenState();
 }
 
-class _ConnectionsScreenState extends State<ConnectionsScreen> {
+class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
   final _store = ServiceSessionStore();
+  final _gmailQuery = TextEditingController();
   Map<String, ServiceSession> _sessions = {};
   CalendarSnapshot _calendar = const CalendarSnapshot(connected: false);
+  GmailSnapshot _gmail = const GmailSnapshot(connected: false, granted: false);
   bool _ready = false;
   bool _calendarBusy = false;
+  bool _gmailBusy = false;
   String? _calendarError;
   String? _calendarNotice;
+  String? _gmailError;
+  StreamSubscription<void>? _calendarReturns;
 
   AppLocalizations get _l10n => l10nFor(widget.language);
 
@@ -45,6 +60,16 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   void initState() {
     super.initState();
     _restore();
+    _calendarReturns = AppDeepLinks.instance.calendarReturns.listen((_) {
+      _restore();
+    });
+  }
+
+  @override
+  void dispose() {
+    _calendarReturns?.cancel();
+    _gmailQuery.dispose();
+    super.dispose();
   }
 
   @override
@@ -57,13 +82,21 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
 
   Future<void> _restore() async {
     final sessions = await _store.load();
-    final flag = Uri.base.queryParameters["calendar"];
+    final flag = Uri.base.queryParameters["calendar"] ??
+        AppDeepLinks.instance.query["calendar"];
     final calendar = await widget.calendarService.load();
+    final gmail = await widget.gmailService.load(query: _gmailQuery.text);
     if (!mounted) return;
     setState(() {
       _sessions = sessions;
       _calendar = calendar;
+      _gmail = gmail;
       _ready = true;
+      if (gmail.failed) {
+        _gmailError = _l10n.gmailLoadFailed;
+      } else {
+        _gmailError = null;
+      }
       if (flag == "connected" || (flag == "pending" && calendar.connected)) {
         _calendarNotice = _l10n.calendarConnected;
         _calendarError = null;
@@ -107,7 +140,9 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
       if (!mounted) return;
       setState(() {
         _calendar = const CalendarSnapshot(connected: false);
+        _gmail = const GmailSnapshot(connected: false, granted: false);
         _calendarNotice = _l10n.calendarDisconnected;
+        _gmailError = null;
       });
     } catch (_) {
       if (mounted) {
@@ -115,6 +150,47 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
       }
     } finally {
       if (mounted) setState(() => _calendarBusy = false);
+    }
+  }
+
+  Future<void> _connectGoogle() => _connectCalendar();
+
+  Future<void> _searchGmail() async {
+    setState(() {
+      _gmailBusy = true;
+      _gmailError = null;
+    });
+    try {
+      final gmail = await widget.gmailService.load(query: _gmailQuery.text);
+      if (!mounted) return;
+      setState(() {
+        _gmail = gmail;
+        _gmailError = gmail.failed ? _l10n.gmailLoadFailed : null;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _gmailError = _l10n.gmailLoadFailed);
+    } finally {
+      if (mounted) setState(() => _gmailBusy = false);
+    }
+  }
+
+  Future<void> _explainEmail(GmailMessage message) async {
+    final prompt = _l10n.gmailExplainPrompt(message.subject);
+    try {
+      final chat = ref.read(chatControllerProvider.notifier);
+      await chat.startNewChat();
+      if (!mounted) return;
+      if (widget.inShell) {
+        ref.read(shellTabProvider.notifier).open(ShellTabController.chat);
+      } else if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
+      await chat.send(prompt, gmailMessageId: message.id);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_l10n.errorRetry)),
+      );
     }
   }
 
@@ -218,9 +294,19 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
       );
     }
     if (account.id == "gmail") {
-      return ComingSoonConnectionCard(
-        account: account,
+      return GmailConnectionCard(
         language: widget.language,
+        gmail: _gmail,
+        calendarConnected: _calendar.connected,
+        gmailGranted: _gmail.granted || _calendar.gmailGranted,
+        busy: _calendarBusy || _gmailBusy,
+        error: _gmailError,
+        queryController: _gmailQuery,
+        onRetry: _restore,
+        onSearch: _searchGmail,
+        onExplain: _explainEmail,
+        onConnect: _connectGoogle,
+        onDisconnect: _disconnectCalendar,
       );
     }
     return UnavailableConnectionCard(

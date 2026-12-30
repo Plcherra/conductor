@@ -314,6 +314,20 @@ for (const name of [
 ]) {
   copyFileSync(join(siteRoot, "assets", name), join(outRoot, name));
 }
+mkdirSync(join(outRoot, ".well-known"), { recursive: true });
+copyFileSync(
+  join(siteRoot, "well-known", "apple-app-site-association"),
+  join(outRoot, ".well-known", "apple-app-site-association"),
+);
+copyFileSync(
+  join(siteRoot, "well-known", "assetlinks.json"),
+  join(outRoot, ".well-known", "assetlinks.json"),
+);
+mkdirSync(join(outRoot, "auth", "callback"), { recursive: true });
+copyFileSync(
+  join(siteRoot, "auth", "callback", "index.html"),
+  join(outRoot, "auth", "callback", "index.html"),
+);
 mkdirSync(join(outRoot, "fonts"), { recursive: true });
 for (const name of [
   "Inter-Regular.ttf",

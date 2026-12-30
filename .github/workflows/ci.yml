@@ -34,7 +34,14 @@ jobs:
           deno-version: v2.x
 
       - name: Run Edge Function helper tests
-        run: deno test --allow-env supabase/functions/_shared/helpers_test.ts
+        run: deno test --allow-env supabase/functions/_shared/helpers_test.ts supabase/functions/_shared/letter_test.ts
+
+      - name: Type-check Edge Functions
+        working-directory: supabase/functions
+        run: |
+          deno check chat/index.ts
+          deno check explain-letter/index.ts
+          deno check cleanup-letter-scans/index.ts
 
       - name: Install Node.js
         uses: actions/setup-node@v4

@@ -742,7 +742,7 @@ abstract class AppLocalizations {
   /// No description provided for @gmailBody.
   ///
   /// In en, this message translates to:
-  /// **'Gmail connection is coming soon. Elpis will only read mail after you approve Google access. It never asks for your Gmail password.'**
+  /// **'Connect Gmail so Elpis can read recent mail and explain a message in your language. You sign in with Google. Elpis never asks for your Gmail password and cannot send or delete mail.'**
   String get gmailBody;
 
   /// No description provided for @outlookBody.
@@ -2244,6 +2244,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Elpis'**
   String get themeElpis;
+
+  /// No description provided for @gmailConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Gmail'**
+  String get gmailConnect;
+
+  /// No description provided for @gmailAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Gmail access'**
+  String get gmailAllow;
+
+  /// No description provided for @gmailConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Gmail is connected. Elpis can read mail and explain a message.'**
+  String get gmailConnected;
+
+  /// No description provided for @gmailNeedsScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Google is connected for Calendar. Allow Gmail so Elpis can read recent mail.'**
+  String get gmailNeedsScope;
+
+  /// No description provided for @gmailDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect Google'**
+  String get gmailDisconnect;
+
+  /// No description provided for @gmailSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search mail'**
+  String get gmailSearchHint;
+
+  /// No description provided for @gmailSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get gmailSearch;
+
+  /// No description provided for @gmailEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching messages.'**
+  String get gmailEmpty;
+
+  /// No description provided for @gmailLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load Gmail. Try again.'**
+  String get gmailLoadFailed;
+
+  /// No description provided for @gmailRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent mail'**
+  String get gmailRecent;
+
+  /// No description provided for @gmailExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain this email'**
+  String get gmailExplain;
+
+  /// No description provided for @gmailExplainPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain this email: {subject}'**
+  String gmailExplainPrompt(String subject);
+
+  /// No description provided for @voiceListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening… Speak in your language.'**
+  String get voiceListening;
+
+  /// No description provided for @voicePermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access was denied. You can still type in your language.'**
+  String get voicePermissionDenied;
+
+  /// No description provided for @voiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input is not available on this device. Please type instead.'**
+  String get voiceUnavailable;
+
+  /// No description provided for @voiceStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get voiceStop;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your Elpis account, conversations, profile, and connected Google Calendar.'**
+  String get deleteAccountHelp;
+
+  /// No description provided for @deleteAccountConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this account?'**
+  String get deleteAccountConfirmTitle;
+
+  /// No description provided for @deleteAccountConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone. Your conversations, profile, and connections will be removed.'**
+  String get deleteAccountConfirmBody;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep account'**
+  String get deleteAccountCancel;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete the account. Try again.'**
+  String get deleteAccountFailed;
+
+  /// No description provided for @deleteAccountBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting account...'**
+  String get deleteAccountBusy;
+
+  /// No description provided for @letterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read a letter'**
+  String get letterTitle;
+
+  /// No description provided for @letterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph or upload an English letter, bill, school form, court date, MassHealth notice, or USCIS notice. Elpis explains it in your language.'**
+  String get letterBody;
+
+  /// No description provided for @letterTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get letterTakePhoto;
+
+  /// No description provided for @letterChoosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo'**
+  String get letterChoosePhoto;
+
+  /// No description provided for @letterUploadPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a PDF'**
+  String get letterUploadPdf;
+
+  /// No description provided for @letterWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Elpis is reading the letter'**
+  String get letterWorking;
+
+  /// No description provided for @letterWhatItIs.
+  ///
+  /// In en, this message translates to:
+  /// **'What it is'**
+  String get letterWhatItIs;
+
+  /// No description provided for @letterWhoSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Who sent it'**
+  String get letterWhoSent;
+
+  /// No description provided for @letterWhatItAsks.
+  ///
+  /// In en, this message translates to:
+  /// **'What it asks'**
+  String get letterWhatItAsks;
+
+  /// No description provided for @letterDeadlines.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadlines'**
+  String get letterDeadlines;
+
+  /// No description provided for @letterAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts'**
+  String get letterAmounts;
+
+  /// No description provided for @letterNextSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Next steps'**
+  String get letterNextSteps;
+
+  /// No description provided for @letterCaution.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not legal advice. Verify every deadline on the original letter.'**
+  String get letterCaution;
+
+  /// No description provided for @letterAskWhatToDo.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I do first?'**
+  String get letterAskWhatToDo;
+
+  /// No description provided for @letterAskDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain the deadline'**
+  String get letterAskDeadline;
+
+  /// No description provided for @letterScanAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Read another letter'**
+  String get letterScanAnother;
+
+  /// No description provided for @letterNeedSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to read a letter with Elpis.'**
+  String get letterNeedSignIn;
+
+  /// No description provided for @letterFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Elpis could not read that letter. Try a clearer photo or PDF.'**
+  String get letterFailed;
+
+  /// No description provided for @letterTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That file is too large. Use a photo or PDF under 10 MB.'**
+  String get letterTooLarge;
+
+  /// No description provided for @letterUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a JPEG, PNG, WebP photo, or a PDF.'**
+  String get letterUnsupported;
+
+  /// No description provided for @letterRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'There were too many letters this hour. Wait and try again.'**
+  String get letterRateLimited;
+
+  /// No description provided for @letterUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter reading is not available right now. Try again later.'**
+  String get letterUnavailable;
+
+  /// No description provided for @letterNoDeadlines.
+  ///
+  /// In en, this message translates to:
+  /// **'No deadline was found on this letter.'**
+  String get letterNoDeadlines;
+
+  /// No description provided for @letterNoAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'No amount was found on this letter.'**
+  String get letterNoAmounts;
+
+  /// No description provided for @letterFollowUpLead.
+  ///
+  /// In en, this message translates to:
+  /// **'I photographed a letter. Elpis explained it like this:'**
+  String get letterFollowUpLead;
 }
 
 class _AppLocalizationsDelegate

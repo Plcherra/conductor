@@ -2,13 +2,13 @@
 
 Elpis is a trilingual (Portuguese, Spanish, and English) AI assistant for immigrants in the United States. The app asks for a language, then an Elpis account, then a name, country, and US state. After that, the home screen is the chat. The chosen language applies to the whole app and can be changed in Settings. On a phone, the bottom bar opens Chat, Services, Accounts, and Account. On a wide screen, skills, services, and accounts sit beside the conversation.
 
-Signed-in chat goes through the `chat` Edge Function. Grok (xAI) is the brain. Google Calendar can be connected with read-only Google authorization. Gmail is marked coming soon. myRMV, MyMassGov, DMV, USCIS, and Social Security accounts cannot be handed to Elpis. For a plate renewal or an RMV appointment, Elpis prepares the official steps, and you finish on myRMV.
+Signed-in chat goes through the `chat` Edge Function. Grok (xAI) is the brain. Google Calendar and Gmail can be connected with read-only Google authorization. myRMV, MyMassGov, DMV, USCIS, and Social Security accounts cannot be handed to Elpis. For paperwork goals, Elpis builds a Grok-guided checklist. You check off steps, and you finish on the official site.
 
-The public site is `https://helloelpis.com`. The Flutter web app is at `https://helloelpis.com/app/`. Hosting is Vercel. DNS is on Cloudflare. Auth email uses Resend as the custom SMTP sender.
+The public site is `https://helloelpis.com`. The Flutter web app is at `https://helloelpis.com/app/`. Hosting is Vercel. DNS is on Cloudflare. Auth email uses Resend as the custom SMTP sender. Native iOS and Android store builds are documented in `docs/release-ios.md` and `docs/release-android.md`.
 
 Unsigned local runs and widget tests still use the in-app mock assistant, because they have no Supabase session. After sign-in, chat uses Grok through the `chat` Edge Function.
 
-Elpis can prepare a packet, open the official site, and help with a call for Massachusetts RMV, other state DMVs, MyChart, and MassHealth. The user logs in and submits themselves. Elpis does not take over the phone or browser, and it never asks for a password.
+Elpis can build a checklist, open the official site, and rehearse an English call for Massachusetts RMV, other state DMVs, MyChart, MassHealth, USCIS, and SSA. The user logs in and submits themselves. Elpis does not take over the phone or browser, and it never asks for a password. Elpis is not a lawyer and does not give legal advice.
 
 ## Run the Flutter app
 
@@ -38,16 +38,16 @@ The marketing site is at `http://127.0.0.1:43191/`. The Flutter app is at `http:
 1. Choose **Português**, **Español**, or **English**, create an Elpis account with email and password, then enter a name, country, and US state.
 2. The chat opens. Tap **Quero renovar a placa do carro.** or **Quero renovar minha carteira de motorista no RMV.**
 3. Elpis replies in Portuguese with next steps and an English call script.
-4. For a plate, use **Preparar a placa**, confirm insurance and the plate number, then open myRMV and pay yourself.
-5. For an RMV visit, use **Preparar o horário**, enter the city, then open myRMV. The personal booking link arrives by email and expires in 24 hours.
-6. For a license, use **Preparar renovação** to build a packet, then open the official myRMV site and submit it yourself.
-7. Use **Ligar para o RMV** to practice the call and dial the official Contact Center from your phone.
-8. Open **Contas e conexões** to connect Google Calendar, see Gmail marked coming soon, or start an official myRMV, MassHealth, MyChart, USCIS, or Social Security session.
+4. Use **Abrir checklist** to get a Grok-guided list of steps, documents, official links, deadlines, and where to go. Check off steps as you go. Progress stays with your Elpis account.
+5. Open the official myRMV, Mass.gov, USCIS, or SSA link yourself. Elpis never logs in for you.
+6. Use **Ensaio de ligação** to describe a call, get an English script with translation, and practice with spoken playback. Elpis does not place the call.
+7. For USCIS or other immigration topics, Elpis points you to accredited representatives or immigration lawyers.
+8. Open **Contas e conexões** to connect Google Calendar and Gmail, search recent mail, ask Elpis to explain a message, or start an official myRMV, MassHealth, MyChart, USCIS, or Social Security session. The microphone button in chat turns speech into text in the chosen language. **Ler uma carta** photographs or uploads a letter and explains it in your language.
 9. Try **Preciso entrar no MyChart.**, **Preciso de ajuda com o MassHealth.**, **Quero ver o status do meu caso no USCIS.**, or **Quero renovar a carteira na Califórnia.**
 
 You can also type freely, for example `Preciso marcar horário no RMV.`
 
-Each person creates an Elpis account with email and password. Conversation history, the profile, and official session notes belong to that account. Row-level security keeps one person from reading another person's rows. Elpis does not store Social Security numbers, full license numbers, or passwords for RMV, MyChart, MassHealth, or email.
+Each person creates an Elpis account with email and password. Conversation history, the profile, official session notes, and checklist progress belong to that account. Row-level security keeps one person from reading another person's rows. Elpis does not store Social Security numbers, full license numbers, or passwords for RMV, MyChart, MassHealth, or email.
 
 The Flutter app uses the public Supabase URL and publishable key. You can override them with `--dart-define=SUPABASE_URL=...` and `--dart-define=SUPABASE_PUBLISHABLE_KEY=...`. Never put a secret, service-role key, or xAI key in the app.
 
@@ -55,18 +55,24 @@ If the Elpis project still requires email confirmation, a new account has to con
 
 ## Supabase Edge Functions
 
-Signed-in chat and Google Calendar live in `supabase/functions`. This repository does not deploy functions, apply migrations, or change the live project `pkowdlmebkayaapdcrnn`. After merge, the owner applies the migration and deploys.
+Signed-in chat, Google Calendar, Gmail, guided tasks, call rehearsal, and letter reading live in `supabase/functions`. This repository does not deploy functions, apply migrations, or change the live project `pkowdlmebkayaapdcrnn`. After merge, the owner applies the migration and deploys.
 
 Functions:
 
-- `chat` — requires a user JWT. Rejects a reused `userMessageId`, reserves the hourly quota before calling Grok, loads `profiles.language` and recent conversation messages under existing RLS, calls `https://api.x.ai/v1/chat/completions`, and upserts the user and assistant messages with the IDs shared with the client.
-- `google-oauth-start` — requires a user JWT. Stores a hash of the user id and a session nonce, then returns a Google consent URL with `calendar.readonly`, `openid`, and `email`.
+- `chat` — requires a user JWT. Rejects a reused `userMessageId`, reserves the hourly quota with the service role before calling Grok, loads `profiles.language`, recent conversation messages, and any checklist for that conversation under existing RLS, adds Calendar and Gmail context when those scopes are granted, and can load one Gmail message when the app sends `gmailMessageId`. It calls `https://api.x.ai/v1/chat/completions`, and upserts the user and assistant messages with the IDs shared with the client. The system prompt says Elpis is not legal advice and points immigration questions to accredited representatives or lawyers.
+- `task-plan` — requires a user JWT. Asks Grok for a structured checklist (steps, documents, official https links, deadlines, locations) in the user's language and saves it to `task_plans`.
+- `phone-script` — requires a user JWT. Asks Grok for an English call script, translation, key phrases, likely questions, and practice turns. It does not place a call.
+- `google-oauth-start` — requires a user JWT. Stores a hash of the user id and a session nonce, then returns a Google consent URL with `calendar.readonly`, `gmail.readonly`, `openid`, and `email`. `include_granted_scopes` is true so an existing Calendar user can add Gmail without dropping the earlier grant.
 - `google-oauth-callback` — registered redirect URI `https://pkowdlmebkayaapdcrnn.supabase.co/functions/v1/google-oauth-callback`. `verify_jwt` is false because Google redirects the browser here with no Elpis JWT. The function validates a single-use stored state, encrypts tokens with AES-GCM, stores them as pending, and redirects to `https://helloelpis.com/app/?calendar=pending&ticket=...` or `calendar=error`. Tokens are not usable until `google-oauth-complete` succeeds.
 - `google-oauth-complete` — requires a user JWT. Accepts the pending ticket and the nonce saved by the initiating app session. It writes `google_connections` only when the signed-in user matches the user who started OAuth.
 - `calendar-events` — returns the next 14 days of events and refreshes the access token when needed. A fetch error keeps `connected: true` so the app can still offer Disconnect.
+- `gmail-messages` — lists or searches recent Gmail messages, or returns one message body, using the same encrypted tokens as Calendar. Requires `gmail.readonly`. A fetch error keeps `connected: true` so the app can still offer Disconnect.
 - `google-disconnect` — revokes the Google token and deletes the stored connection.
+- `explain-letter` — requires a user JWT. Reads a private `letter-scans` upload that belongs to the caller, sends the image as a base64 data URL or the PDF through the xAI Files API, and returns a structured explanation in the user's language. It never creates a public Storage URL.
+- `cleanup-letter-scans` — deletes letter uploads older than 7 days through the Storage API. `verify_jwt` is false. Call it with `LETTER_SCAN_CRON_SECRET` or the service role key.
+- `delete-account` — requires a user JWT and deletes the signed-in account.
 
-### Google Calendar OAuth threat model
+### Google Calendar and Gmail OAuth threat model
 
 The callback cannot see the Elpis session cookie or JWT. An attacker who starts OAuth on their own account could send the Google consent URL to someone else. If the callback wrote tokens immediately, the victim's Google Calendar would attach to the attacker's Elpis account.
 
@@ -79,7 +85,9 @@ Mitigation:
 
 A stolen ticket without the initiating nonce and matching Elpis session cannot finish the link.
 
-Gmail is not connected yet. The token table stores a `scopes` array so `gmail.readonly` can be added later without a new table.
+Gmail uses the same encrypted token table and the same complete-after-nonce flow. Existing Calendar users who do not yet have `gmail.readonly` see **Allow Gmail access**, which starts incremental consent. Elpis never stores mailbox contents. Message text is fetched when the user lists mail or asks Grok to explain a message, and that text is sent to xAI only to answer that request.
+
+The Google Cloud OAuth app is in **Testing** mode, which allows up to 100 test users. A CASA / restricted-scope security assessment is not required while the app stays in Testing. Before a public launch, add `gmail.readonly` on the consent screen, enable the Gmail API, keep the existing Calendar scope, and complete Google verification.
 
 ### Secrets
 
@@ -93,6 +101,7 @@ Set these as Edge Function secrets. Never commit the values.
 | `GOOGLE_CLIENT_SECRET` | yes | Already set on the project |
 | `GOOGLE_TOKEN_ENC_KEY` | yes | 32-byte key, base64. Generate with `openssl rand -base64 32` |
 | `APP_REDIRECT_URL` | no | Defaults to `https://helloelpis.com/app/` |
+| `LETTER_SCAN_CRON_SECRET` | yes, for cleanup | Shared secret for `cleanup-letter-scans`. Generate with `openssl rand -base64 32` |
 
 Supabase injects `SUPABASE_URL` and the project API keys. Local serve can read `supabase/functions/.env` (gitignored). See `supabase/functions/.env.example`.
 
@@ -101,33 +110,55 @@ Supabase injects `SUPABASE_URL` and the project API keys. Local serve can read `
 Do these only after this change is merged. They are not run by CI.
 
 ```bash
-# 1. Apply the new migration
+# 1. Apply the new migrations
+#    20261230190000_google_oauth_return_to.sql
+#    20261230200000_letter_scans.sql
+#    20261230210000_gmail_and_fixed_chat_rate.sql
+#    20261230220000_task_plans.sql
 supabase db push --project-ref pkowdlmebkayaapdcrnn
 
 # 2. Set secrets (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET should already exist)
 supabase secrets set --project-ref pkowdlmebkayaapdcrnn \
   XAI_API_KEY=... \
-  GOOGLE_TOKEN_ENC_KEY=...
+  GOOGLE_TOKEN_ENC_KEY=... \
+  LETTER_SCAN_CRON_SECRET=...
 # optional:
 # supabase secrets set --project-ref pkowdlmebkayaapdcrnn XAI_MODEL=grok-4.7
 
 # 3. Deploy functions
 supabase functions deploy chat --project-ref pkowdlmebkayaapdcrnn
+supabase functions deploy task-plan --project-ref pkowdlmebkayaapdcrnn
+supabase functions deploy phone-script --project-ref pkowdlmebkayaapdcrnn
 supabase functions deploy google-oauth-start --project-ref pkowdlmebkayaapdcrnn
 supabase functions deploy google-oauth-callback --project-ref pkowdlmebkayaapdcrnn --no-verify-jwt
 supabase functions deploy google-oauth-complete --project-ref pkowdlmebkayaapdcrnn
 supabase functions deploy calendar-events --project-ref pkowdlmebkayaapdcrnn
+supabase functions deploy gmail-messages --project-ref pkowdlmebkayaapdcrnn
 supabase functions deploy google-disconnect --project-ref pkowdlmebkayaapdcrnn
+supabase functions deploy delete-account --project-ref pkowdlmebkayaapdcrnn
+supabase functions deploy explain-letter --project-ref pkowdlmebkayaapdcrnn
+supabase functions deploy cleanup-letter-scans --project-ref pkowdlmebkayaapdcrnn --no-verify-jwt
 ```
 
-Keep `https://helloelpis.com/app/` in the Auth redirect list. The Google OAuth client must keep `https://pkowdlmebkayaapdcrnn.supabase.co/functions/v1/google-oauth-callback` as an authorized redirect URI.
+Keep `https://helloelpis.com/app/` in the Auth redirect list. Also add `com.helloelpis.app://login-callback/` for the iOS and Android apps. The Google OAuth client must keep `https://pkowdlmebkayaapdcrnn.supabase.co/functions/v1/google-oauth-callback` as an authorized redirect URI.
+
+Native store builds are described in `docs/release-ios.md` and `docs/release-android.md`.
+
+Pedro also needs these Google Cloud console changes before Gmail works for test users:
+
+1. Enable the **Gmail API** on the same project as Calendar.
+2. On the OAuth consent screen, add the scope `https://www.googleapis.com/auth/gmail.readonly`.
+3. Keep the app in Testing and add each tester's Google account (limit 100).
+4. Existing Elpis users who already connected Calendar must tap **Allow Gmail access** so Google can grant the new scope.
+
+The letter-scan migration creates the private `letter-scans` bucket, per-user Storage policies, `letter_scans`, and `reserve_letter_scan_rate`. After deploy, schedule `cleanup-letter-scans` once a day. Enable `pg_cron` if the migration asks for it. The cleanup request must send `x-cron-secret: $LETTER_SCAN_CRON_SECRET`.
 
 ## Project layout
 
 ```
 lib/
   core/           theme, copy, compile-time config
-  models/         messages, replies, conversations, profile
+  models/         messages, replies, conversations, profile, letters, checklists
   services/       Grok chat client, mock engine for tests, local stores, Supabase sync
   plugins/        skills and service plugins
   state/          Riverpod chat and profile controllers
@@ -135,8 +166,10 @@ lib/
   features/hub/   skills, services, and official accounts
   features/chat/  assistant-style chat UI and animations
   features/shell/ mobile tabs for chat, services, accounts, and profile
-  features/rmv/   Massachusetts RMV packet, official myRMV handoff, call practice
-  features/tasks/ MyChart, MassHealth, and other-state DMV flows
+  features/guide/ Grok-guided checklists, official-site handoff, and call rehearsal
+  features/letter/ photograph or upload a letter and explain it
+  features/rmv/   official link helpers
+  features/tasks/ checklist and call actions after a chat reply
 site/             static marketing site, privacy, terms, and contact pages
 scripts/          web build, Vercel build, and local static server
 supabase/         Elpis tables, row-level security, and Edge Functions
@@ -169,30 +202,32 @@ The privacy policy and terms are drafts for the current app. Have a lawyer revie
 
 ## Official sites and calls
 
-The same pattern applies to MyChart, MassHealth, and other state DMVs: prepare a short packet, open the official site, and keep login and submission with the user.
+The same pattern applies to MyChart, MassHealth, USCIS, SSA, and other state DMVs: build a checklist, open the official site, and keep login and submission with the user.
 
 - MyChart: [Find your MyChart](https://www.mychart.org/l/en-us/login/). Each hospital has its own portal and phone number.
 - MassHealth: [official apply page](https://www.mass.gov/how-to/apply-for-masshealth-the-health-safety-net-or-the-childrens-medical-security-plan) and customer service at 800-841-2900.
 - Other states: pick the state and open that state's official motor-vehicle site. The USAGov directory is [usa.gov/state-motor-vehicle-services](https://www.usa.gov/state-motor-vehicle-services).
 
-## RMV forms and calls
+## Checklists and call rehearsal
 
-After an RMV reply, Elpis can:
+After a paperwork reply, Elpis can:
 
-- Collect a short prep packet (name, city, expiry, documents). It does not ask for a password, full license number, or SSN.
-- Open the official site at [mass.gov/myRMV](https://www.mass.gov/myrmv) so the user logs in and submits.
-- Practice the English call, then open the phone dialer to the RMV Contact Center at 857-368-8000.
+- Build a checklist with steps, documents, official links, deadlines, and where to go.
+- Save checked-off steps to the signed-in account in `task_plans`.
+- Open official sites such as [mass.gov/myRMV](https://www.mass.gov/myrmv). The user logs in and submits.
+- Rehearse an English call with text-to-speech. Elpis does not place the call.
 
-On a desktop browser, **Ligar agora** may not place a call. Copy the number or use a phone.
+Elpis is not legal advice. Immigration and USCIS questions should go to an accredited representative or immigration lawyer.
 
-## Voice
+## Voice input
 
-The microphone button is already in the composer and currently explains that voice is coming soon.
+The microphone button in chat uses on-device or browser speech recognition in Portuguese (Brazil), Spanish, or English, following the language chosen in Elpis. If the user denies the microphone or speech permission, the chat stays usable and asks them to type. Call rehearsal can play the English script aloud.
 
 ## Tests
 
 ```bash
 flutter analyze
 flutter test
-deno test --allow-env supabase/functions/_shared/helpers_test.ts
+deno test --allow-env supabase/functions/_shared/helpers_test.ts supabase/functions/_shared/letter_test.ts
+deno check supabase/functions/chat/index.ts supabase/functions/task-plan/index.ts supabase/functions/phone-script/index.ts supabase/functions/gmail-messages/index.ts supabase/functions/google-oauth-start/index.ts supabase/functions/explain-letter/index.ts supabase/functions/cleanup-letter-scans/index.ts
 ```

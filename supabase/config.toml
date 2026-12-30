@@ -12,6 +12,10 @@ additional_redirect_urls = [
   "https://www.helloelpis.com/app/**",
   "http://localhost:*/**",
   "http://127.0.0.1:*/**",
+  "com.helloelpis.app://login-callback/",
+  "com.helloelpis.app://login-callback/**",
+  "https://helloelpis.com/auth/callback",
+  "https://www.helloelpis.com/auth/callback",
 ]
 
 [auth.email]
@@ -41,6 +45,12 @@ content_path = "./supabase/templates/invite.html"
 [functions.chat]
 verify_jwt = true
 
+[functions.task-plan]
+verify_jwt = true
+
+[functions.phone-script]
+verify_jwt = true
+
 [functions.google-oauth-start]
 verify_jwt = true
 
@@ -53,5 +63,17 @@ verify_jwt = true
 [functions.calendar-events]
 verify_jwt = true
 
+[functions.gmail-messages]
+verify_jwt = true
+
 [functions.google-disconnect]
 verify_jwt = true
+
+[functions.delete-account]
+verify_jwt = true
+
+[functions.explain-letter]
+verify_jwt = true
+
+[functions.cleanup-letter-scans]
+verify_jwt = false

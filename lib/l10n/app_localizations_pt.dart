@@ -365,7 +365,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get gmailBody =>
-      'A conexão do Gmail chega em breve. O Elpis só lê o e-mail depois que você autorizar o Google. Ele nunca pede a senha do Gmail.';
+      'Conecte o Gmail para o Elpis ler e-mails recentes e explicar uma mensagem no seu idioma. Você entra com o Google. O Elpis nunca pede a senha do Gmail e não pode enviar nem apagar e-mails.';
 
   @override
   String get outlookBody =>
@@ -1240,4 +1240,168 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get themeElpis => 'Elpis';
+
+  @override
+  String get gmailConnect => 'Conectar Gmail';
+
+  @override
+  String get gmailAllow => 'Permitir acesso ao Gmail';
+
+  @override
+  String get gmailConnected =>
+      'O Gmail está conectado. O Elpis pode ler o e-mail e explicar uma mensagem.';
+
+  @override
+  String get gmailNeedsScope =>
+      'O Google está conectado para a Agenda. Permita o Gmail para o Elpis ler e-mails recentes.';
+
+  @override
+  String get gmailDisconnect => 'Desconectar Google';
+
+  @override
+  String get gmailSearchHint => 'Buscar e-mail';
+
+  @override
+  String get gmailSearch => 'Buscar';
+
+  @override
+  String get gmailEmpty => 'Nenhuma mensagem encontrada.';
+
+  @override
+  String get gmailLoadFailed =>
+      'Não foi possível carregar o Gmail. Tente de novo.';
+
+  @override
+  String get gmailRecent => 'E-mails recentes';
+
+  @override
+  String get gmailExplain => 'Explicar este e-mail';
+
+  @override
+  String gmailExplainPrompt(String subject) {
+    return 'Explique este e-mail: $subject';
+  }
+
+  @override
+  String get voiceListening => 'Ouvindo… Fale no seu idioma.';
+
+  @override
+  String get voicePermissionDenied =>
+      'O acesso ao microfone foi negado. Você ainda pode escrever no seu idioma.';
+
+  @override
+  String get voiceUnavailable =>
+      'A entrada de voz não está disponível neste aparelho. Escreva, por favor.';
+
+  @override
+  String get voiceStop => 'Parar de ouvir';
+
+  @override
+  String get deleteAccount => 'Apagar conta';
+
+  @override
+  String get deleteAccountHelp =>
+      'Isto apaga para sempre a sua conta Elpis, as conversas, o perfil e o Google Calendar conectado.';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Apagar esta conta?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Isto não pode ser desfeito. As conversas, o perfil e as conexões serão removidos.';
+
+  @override
+  String get deleteAccountConfirm => 'Apagar conta';
+
+  @override
+  String get deleteAccountCancel => 'Manter conta';
+
+  @override
+  String get deleteAccountFailed =>
+      'Não foi possível apagar a conta. Tente de novo.';
+
+  @override
+  String get deleteAccountBusy => 'Apagando a conta...';
+
+  @override
+  String get letterTitle => 'Ler uma carta';
+
+  @override
+  String get letterBody =>
+      'Fotografe ou envie uma carta em inglês, conta, formulário da escola, data no tribunal, aviso do MassHealth ou do USCIS. A Elpis explica no seu idioma.';
+
+  @override
+  String get letterTakePhoto => 'Tirar foto';
+
+  @override
+  String get letterChoosePhoto => 'Escolher foto';
+
+  @override
+  String get letterUploadPdf => 'Enviar PDF';
+
+  @override
+  String get letterWorking => 'A Elpis está lendo a carta';
+
+  @override
+  String get letterWhatItIs => 'O que é';
+
+  @override
+  String get letterWhoSent => 'Quem enviou';
+
+  @override
+  String get letterWhatItAsks => 'O que pede';
+
+  @override
+  String get letterDeadlines => 'Prazos';
+
+  @override
+  String get letterAmounts => 'Valores';
+
+  @override
+  String get letterNextSteps => 'Próximos passos';
+
+  @override
+  String get letterCaution =>
+      'Isto não é orientação jurídica. Confira cada prazo na carta original.';
+
+  @override
+  String get letterAskWhatToDo => 'O que eu faço primeiro?';
+
+  @override
+  String get letterAskDeadline => 'Explique o prazo';
+
+  @override
+  String get letterScanAnother => 'Ler outra carta';
+
+  @override
+  String get letterNeedSignIn => 'Entre na conta para a Elpis ler uma carta.';
+
+  @override
+  String get letterFailed =>
+      'A Elpis não conseguiu ler essa carta. Tente uma foto ou um PDF mais nítido.';
+
+  @override
+  String get letterTooLarge =>
+      'Esse arquivo é grande demais. Use uma foto ou um PDF com menos de 10 MB.';
+
+  @override
+  String get letterUnsupported => 'Use uma foto JPEG, PNG ou WebP, ou um PDF.';
+
+  @override
+  String get letterRateLimited =>
+      'Houve cartas demais nesta hora. Espere e tente de novo.';
+
+  @override
+  String get letterUnavailable =>
+      'A leitura de cartas não está disponível agora. Tente mais tarde.';
+
+  @override
+  String get letterNoDeadlines => 'Nenhum prazo foi encontrado nesta carta.';
+
+  @override
+  String get letterNoAmounts => 'Nenhum valor foi encontrado nesta carta.';
+
+  @override
+  String get letterFollowUpLead =>
+      'Fotografei uma carta. A Elpis explicou assim:';
 }

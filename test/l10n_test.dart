@@ -89,6 +89,8 @@ void main() {
       );
       expect(l10n.emptyTitle, isNotEmpty);
       expect(l10n.navAccounts, isNotEmpty);
+      expect(l10n.letterTitle, isNotEmpty);
+      expect(l10n.letterCaution, isNotEmpty);
     }
 
     expect(l10nFor("pt").emptyTitle, isNot(l10nFor("en").emptyTitle));

@@ -79,7 +79,7 @@ export const copy = {
       },
       {
         q: "Can I connect Gmail or Google Calendar?",
-        a: "Google Calendar can be connected with read-only Google authorization. Gmail is coming soon and needs a Google security assessment before public use. Elpis will not ask for your Google password.",
+        a: "Yes. You can connect Google Calendar and Gmail with Google’s official sign-in. Elpis asks only for read-only access, never asks for your Google password, and cannot send or delete mail. The Google app is currently limited to test users.",
       },
       {
         q: "Where is my data stored?",
@@ -185,7 +185,7 @@ export const copy = {
       },
       {
         q: "Posso conectar o Gmail ou o Google Agenda?",
-        a: "O Google Agenda pode ser conectado com autorização só de leitura do Google. O Gmail vem depois e precisa de uma avaliação de segurança do Google antes do uso público. O Elpis não pede a senha do Google.",
+        a: "Sim. Você pode conectar o Google Agenda e o Gmail com o login oficial do Google. O Elpis pede só leitura, nunca pede a senha do Google e não pode enviar nem apagar e-mails. O app Google está limitado a usuários de teste.",
       },
       {
         q: "Onde ficam os meus dados?",
@@ -291,7 +291,7 @@ export const copy = {
       },
       {
         q: "¿Puedo conectar Gmail o Google Calendar?",
-        a: "Google Calendar se puede conectar con autorización de solo lectura de Google. Gmail llega después y necesita una evaluación de seguridad de Google antes del uso público. Elpis no pide tu contraseña de Google.",
+        a: "Sí. Puedes conectar Google Calendar y Gmail con el inicio de sesión oficial de Google. Elpis pide solo lectura, nunca pide tu contraseña de Google y no puede enviar ni borrar correos. La app de Google está limitada a usuarios de prueba.",
       },
       {
         q: "¿Dónde se guardan mis datos?",
@@ -349,7 +349,7 @@ export function legalHtml(lang, config) {
       <ul>
         <li>Senhas de myRMV, MyMassGov, DMV, USCIS, Social Security, MassHealth, MyChart, Gmail, bancos ou outros sites.</li>
         <li>Pagamentos. O Elpis não processa cartão nem taxa do governo.</li>
-        <li>O conteúdo da sua caixa do Gmail. O Gmail ainda não está conectado. Se você conectar o Google Agenda, o Elpis lê os próximos eventos só para ajudar na conversa.</li>
+        <li>Uma cópia da sua caixa do Gmail ou da sua agenda. Se você conectar o Google, o Elpis lê eventos ou mensagens só na hora de mostrar ou explicar, e não guarda esse conteúdo.</li>
       </ul>
       <h2>Para que usamos os dados</h2>
       <ul>
@@ -365,11 +365,11 @@ export function legalHtml(lang, config) {
         <li><strong>Supabase:</strong> autenticação, banco de dados e regras de acesso por usuário. O projeto atual usa a região configurada no painel do Supabase.</li>
         <li><strong>Vercel:</strong> hospedagem do site e do app. A Vercel pode registrar dados técnicos de acesso, como endereço IP, data e página pedida, para entregar e proteger o serviço.</li>
         <li><strong>xAI Grok:</strong> depois do login, o texto que você envia e o contexto recente da conversa vão à xAI, pelas funções no Supabase, para gerar a resposta.</li>
-        <li><strong>APIs do Google:</strong> só se você conectar o Google Agenda. O Gmail ainda não está ligado e depende de uma avaliação de segurança do Google antes do uso público.</li>
+        <li><strong>APIs do Google:</strong> só se você conectar o Gmail ou o Google Agenda. O Elpis lê eventos dos próximos 14 dias e mensagens recentes do Gmail, com tokens criptografados. Se você pedir para explicar um e-mail, o texto necessário vai à xAI só para gerar a resposta.</li>
       </ul>
       <h2>Dados das APIs do Google e uso limitado</h2>
       <p>Se você conectar uma conta Google, o Elpis pedirá só as permissões necessárias para a função visível no app, como ver eventos da agenda ou ler mensagens ligadas a avisos oficiais. O uso e a transferência de informações recebidas das APIs do Google seguirão a <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de Dados do Usuário dos Serviços de API do Google</a>, inclusive os requisitos de Uso Limitado.</p>
-      <p>Em especial, o Elpis usará dados do Google só para oferecer ou melhorar funções visíveis no app; não venderá esses dados; não os usará para anúncios; e não permitirá que pessoas leiam o conteúdo, salvo com o seu acordo para um item específico, por segurança, ou quando a lei exigir. O Elpis não pedirá a senha da sua conta Google. Você pode desconectar a conta no app e também nas permissões da sua conta Google.</p>
+      <p>Em especial, o Elpis usa dados do Google só para oferecer ou melhorar funções visíveis no app; não vende esses dados; não os usa para anúncios; e não permite que pessoas leiam o conteúdo, salvo com o seu acordo para um item específico, por segurança, ou quando a lei exigir. O Elpis não pede a senha da sua conta Google. Você pode desconectar a conta no app e também nas permissões da sua conta Google.</p>
       <p>A frase exigida, em inglês: Elpis’s use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. The use of information received from Google Workspace scopes will adhere to the Google User Data Policy, including the Limited Use requirements.</p>
       <h2>Onde os dados ficam e por quanto tempo</h2>
       <p>Os dados da conta ficam no Supabase enquanto a conta existir. Cópias locais ficam no aparelho até você limpar o armazenamento do navegador ou do app. Guardamos o necessário para operar o serviço e cumprir a lei. Não definimos hoje um prazo automático de apagamento além da exclusão da conta.</p>
@@ -408,7 +408,7 @@ export function legalHtml(lang, config) {
       <ul>
         <li>Contraseñas de myRMV, MyMassGov, DMV, USCIS, Social Security, MassHealth, MyChart, Gmail, bancos u otros sitios.</li>
         <li>Pagos. Elpis no procesa tarjeta ni tarifa del gobierno.</li>
-        <li>El contenido de tu bandeja de Gmail. Gmail todavía no está conectado. Si conectas Google Calendar, Elpis lee los próximos eventos solo para ayudar en la conversación.</li>
+        <li>Una copia de tu bandeja de Gmail o de tu calendario. Si conectas Google, Elpis lee eventos o mensajes solo para mostrarlos o explicarlos, y no guarda ese contenido.</li>
       </ul>
       <h2>Para qué usamos los datos</h2>
       <ul>
@@ -424,11 +424,11 @@ export function legalHtml(lang, config) {
         <li><strong>Supabase:</strong> autenticación, base de datos y reglas de acceso por usuario.</li>
         <li><strong>Vercel:</strong> hospedaje del sitio y de la app. Vercel puede registrar datos técnicos de acceso, como dirección IP, fecha y página pedida, para entregar y proteger el servicio.</li>
         <li><strong>xAI Grok:</strong> después del inicio de sesión, el texto que envías y el contexto reciente de la conversación van a xAI, por las funciones de Supabase, para generar la respuesta.</li>
-        <li><strong>APIs de Google:</strong> solo si conectas Google Calendar. Gmail todavía no está conectado y depende de una evaluación de seguridad de Google antes del uso público.</li>
+        <li><strong>APIs de Google:</strong> solo si conectas Gmail o Google Calendar. Elpis lee eventos de los próximos 14 días y mensajes recientes de Gmail, con tokens cifrados. Si pides explicar un correo, el texto necesario va a xAI solo para generar la respuesta.</li>
       </ul>
       <h2>Datos de las APIs de Google y uso limitado</h2>
       <p>Si conectas una cuenta de Google, Elpis pedirá solo los permisos necesarios para la función visible en la app, como ver eventos del calendario o leer mensajes ligados a avisos oficiales. El uso y la transferencia de información recibida de las APIs de Google seguirán la <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de Datos de Usuario de los Servicios de API de Google</a>, incluidos los requisitos de Uso Limitado.</p>
-      <p>En especial, Elpis usará datos de Google solo para ofrecer o mejorar funciones visibles en la app; no venderá esos datos; no los usará para anuncios; y no permitirá que personas lean el contenido, salvo con tu acuerdo para un elemento concreto, por seguridad, o cuando la ley lo exija. Elpis no pedirá la contraseña de tu cuenta de Google. Puedes desconectar la cuenta en la app y también en los permisos de tu cuenta de Google.</p>
+      <p>En especial, Elpis usa datos de Google solo para ofrecer o mejorar funciones visibles en la app; no vende esos datos; no los usa para anuncios; y no permite que personas lean el contenido, salvo con tu acuerdo para un elemento concreto, por seguridad, o cuando la ley lo exija. Elpis no pide la contraseña de tu cuenta de Google. Puedes desconectar la cuenta en la app y también en los permisos de tu cuenta de Google.</p>
       <p>La frase exigida, en inglés: Elpis’s use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. The use of information received from Google Workspace scopes will adhere to the Google User Data Policy, including the Limited Use requirements.</p>
       <h2>Dónde están los datos y por cuánto tiempo</h2>
       <p>Los datos de la cuenta permanecen en Supabase mientras la cuenta exista. Las copias locales permanecen en el dispositivo hasta que borres el almacenamiento del navegador o de la app. Conservamos lo necesario para operar el servicio y cumplir la ley. Hoy no hay un plazo automático de borrado aparte de la eliminación de la cuenta.</p>
@@ -466,7 +466,7 @@ export function legalHtml(lang, config) {
     <ul>
       <li>Passwords for myRMV, MyMassGov, DMV, USCIS, Social Security, MassHealth, MyChart, Gmail, banks, or other sites.</li>
       <li>Payments. Elpis does not process a card or a government fee.</li>
-      <li>Gmail mailbox content. Gmail is not connected yet. If you connect Google Calendar, Elpis reads upcoming events only to help in the conversation.</li>
+      <li>A stored copy of Gmail mailbox content or Google Calendar content. If you connect Google, Elpis reads events or messages only to show or explain them, and does not keep that content.</li>
     </ul>
     <h2>Why we use the data</h2>
     <ul>
@@ -482,11 +482,11 @@ export function legalHtml(lang, config) {
       <li><strong>Supabase:</strong> authentication, database, and per-user access rules.</li>
       <li><strong>Vercel:</strong> hosting for the site and the app. Vercel may log technical access data such as IP address, time, and requested page in order to deliver and protect the service.</li>
       <li><strong>xAI Grok API:</strong> after sign-in, the text you send and recent conversation context are sent to xAI through Supabase functions to generate a reply.</li>
-      <li><strong>Google APIs:</strong> only if you connect Google Calendar. Gmail is not connected yet and needs a Google security assessment before the public can use it.</li>
+      <li><strong>Google APIs:</strong> only if you connect Gmail or Google Calendar. Elpis reads events for the next 14 days and recent Gmail messages, using encrypted tokens. If you ask Elpis to explain an email, the needed text is sent to xAI only to generate the reply.</li>
     </ul>
     <h2>Google API Services User Data Policy and Limited Use</h2>
     <p>If you connect a Google account, Elpis will request only the permissions needed for the feature shown in the app, such as reading calendar events or reading messages tied to official notices. Elpis’s use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. The use of information received from Google Workspace scopes will adhere to the Google User Data Policy, including the Limited Use requirements.</p>
-    <p>In particular, Elpis will use Google user data only to provide or improve user-facing features in the app; will not sell that data; will not use it for ads; and will not allow humans to read the content unless you agree to a specific item, it is needed for security, or the law requires it. Elpis will not ask for your Google password. You can disconnect the account in the app and also in your Google Account permissions.</p>
+    <p>In particular, Elpis uses Google user data only to provide or improve user-facing features in the app; does not sell that data; does not use it for ads; and does not allow humans to read the content unless you agree to a specific item, it is needed for security, or the law requires it. Elpis does not ask for your Google password. You can disconnect the account in the app and also in your Google Account permissions.</p>
     <h2>Where data lives and for how long</h2>
     <p>Account data stays in Supabase while the account exists. Local copies stay on the device until you clear browser or app storage. We keep what we need to run the service and follow the law. There is no automatic deletion schedule today other than account deletion.</p>
     <h2>How to delete your data</h2>
@@ -524,7 +524,7 @@ export function termsHtml(lang, config) {
       <h2>Uso aceitável</h2>
       <p>Não use o Elpis para fraude, para se passar por outra pessoa, para atacar o serviço ou para pedir que o app faça algo ilegal. Não envie senhas de outros sites no chat.</p>
       <h2>Conexões futuras</h2>
-      <p>O Google Agenda pode ser conectado com autorização oficial só de leitura. O Gmail vem depois. O Gmail para o público depende da avaliação de segurança do Google.</p>
+      <p>Google Agenda e Gmail podem ser conectados com autorização oficial de leitura. O app Google está em modo de teste.</p>
       <h2>Propriedade</h2>
       <p>O nome Elpis, o site e o app pertencem a ${entity}. Você mantém os direitos sobre o texto que escreve. Você nos dá permissão para processar esse texto só para operar o serviço, como descrito na política de privacidade.</p>
       <h2>Disponibilidade</h2>
@@ -550,7 +550,7 @@ export function termsHtml(lang, config) {
       <h2>Uso aceptable</h2>
       <p>No uses Elpis para fraude, para hacerte pasar por otra persona, para atacar el servicio o para pedir que la app haga algo ilegal. No envíes contraseñas de otros sitios en el chat.</p>
       <h2>Conexiones futuras</h2>
-      <p>Google Calendar se puede conectar con autorización oficial de solo lectura. Gmail llega después. Gmail para el público depende de la evaluación de seguridad de Google.</p>
+      <p>Google Calendar y Gmail pueden conectarse con autorización oficial de lectura. La app de Google está en modo de prueba.</p>
       <h2>Propiedad</h2>
       <p>El nombre Elpis, el sitio y la app pertenecen a ${entity}. Tú conservas los derechos sobre el texto que escribes. Nos das permiso para tratar ese texto solo para operar el servicio, como describe la política de privacidad.</p>
       <h2>Disponibilidad</h2>
@@ -575,7 +575,7 @@ export function termsHtml(lang, config) {
     <h2>Acceptable use</h2>
     <p>Do not use Elpis for fraud, to impersonate someone, to attack the service, or to ask the app to do something illegal. Do not paste other sites’ passwords into the chat.</p>
     <h2>Future connections</h2>
-    <p>Google Calendar can be connected with official read-only authorization. Gmail comes later. Public Gmail use depends on Google’s security assessment.</p>
+    <p>Google Calendar and Gmail may be connected with official read-only authorization. The Google app is in Testing mode.</p>
     <h2>Ownership</h2>
     <p>The Elpis name, site, and app belong to ${entity}. You keep rights in the text you write. You allow us to process that text only to operate the service, as described in the privacy policy.</p>
     <h2>Availability</h2>

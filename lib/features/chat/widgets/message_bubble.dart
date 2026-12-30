@@ -142,6 +142,7 @@ class MessageBubble extends StatelessWidget {
                       intent: message.intent!,
                       englishScript: message.englishScript,
                       stateCode: message.state,
+                      goal: message.text,
                     ),
                 ],
               ),

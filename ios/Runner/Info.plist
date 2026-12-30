@@ -14,6 +14,12 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>pt</string>
+		<string>es</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>Elpis</string>
 	<key>CFBundlePackageType</key>
@@ -22,8 +28,25 @@
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.helloelpis.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.helloelpis.app</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>LSApplicationQueriesSchemes</key>
@@ -31,6 +54,14 @@
 		<string>https</string>
 		<string>tel</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Elpis uses the camera so you can photograph a letter or notice and get help understanding it.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Elpis uses the microphone so you can speak in Portuguese, Spanish, or English instead of typing.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Elpis uses your photo library so you can choose a picture of a letter or notice.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Elpis uses speech recognition to turn what you say into text in the chat.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

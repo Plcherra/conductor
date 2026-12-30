@@ -4,6 +4,9 @@ import "package:material_ui/material_ui.dart";
 import "../../../core/copy.dart";
 import "../../../core/theme.dart";
 import "../../../features/account/connections_screen.dart";
+import "../../../features/guide/guide_nav.dart";
+import "../../../features/guide/phone_helper_screen.dart";
+import "../../../features/guide/task_guide_screen.dart";
 import "../../../features/tasks/state_dmvs.dart";
 import "../../../l10n/strings.dart";
 import "../../../plugins/plugin_catalog.dart";
@@ -99,11 +102,39 @@ class ChatHistoryRail extends ConsumerWidget {
                   ...SkillCatalog.all.map(
                     (skill) => ListTile(
                       title: Text(skill.title(profile.language)),
-                      onTap: () => _startPrompt(
-                        context,
-                        ref,
-                        skill.prompt(profile.language),
-                      ),
+                      onTap: () {
+                        if (skillOpensPhoneHelper(skill.id)) {
+                          if (inSheet) Navigator.of(context).pop();
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => PhoneHelperScreen(
+                                language: profile.language,
+                                initialDescription: skill.prompt(
+                                  profile.language,
+                                ),
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        if (skillOpensTaskGuide(skill.id)) {
+                          if (inSheet) Navigator.of(context).pop();
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => TaskGuideScreen(
+                                language: profile.language,
+                                goal: skill.prompt(profile.language),
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        _startPrompt(
+                          context,
+                          ref,
+                          skill.prompt(profile.language),
+                        );
+                      },
                     ),
                   ),
                   _railLabel(l10n.services),

@@ -8,6 +8,8 @@ import "package:elpis/models/assistant_reply.dart";
 import "package:elpis/models/chat_message.dart";
 import "package:elpis/services/assistant_service.dart";
 import "package:elpis/services/calendar_service.dart";
+import "package:elpis/services/gmail_service.dart";
+import "package:elpis/services/voice_input.dart";
 import "package:elpis/state/chat_controller.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -36,9 +38,10 @@ void main() {
       expect(l10n.chatRateLimited, isNotEmpty);
       expect(l10n.chatTooLong, isNotEmpty);
       expect(l10n.calendarConnect, isNotEmpty);
-      expect(l10n.comingSoon, isNotEmpty);
+      expect(l10n.gmailConnect, isNotEmpty);
+      expect(l10n.voicePermissionDenied, isNotEmpty);
     }
-    expect(l10nFor("en").comingSoon, isNot(l10nFor("pt").comingSoon));
+    expect(l10nFor("en").gmailConnect, isNot(l10nFor("pt").gmailConnect));
   });
 
   test("chat error codes map to localized retry text", () {
@@ -117,7 +120,7 @@ void main() {
     );
   });
 
-  testWidgets("Gmail stays coming soon and Calendar uses the real flow", (
+  testWidgets("Gmail and Calendar use the real Google connection flow", (
     tester,
   ) async {
     tester.view.physicalSize = const Size(430, 900);
@@ -126,12 +129,16 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final calendar = _FakeCalendarService();
+    final gmail = _FakeGmailService();
     await tester.pumpWidget(
-      MaterialApp(
-        home: ConnectionsScreen(
-          language: "pt",
-          stateCode: "MA",
-          calendarService: calendar,
+      ProviderScope(
+        child: MaterialApp(
+          home: ConnectionsScreen(
+            language: "pt",
+            stateCode: "MA",
+            calendarService: calendar,
+            gmailService: gmail,
+          ),
         ),
       ),
     );
@@ -141,11 +148,12 @@ void main() {
     expect(find.text("Gmail"), findsOneWidget);
     expect(find.text("Outlook"), findsNothing);
     expect(find.text("Yahoo Mail"), findsNothing);
-    expect(find.text("Em breve."), findsWidgets);
+    expect(find.text("Conectar Gmail"), findsOneWidget);
+    expect(find.text("Em breve."), findsNothing);
     await tester.scrollUntilVisible(
       find.text("Conectar Google Calendar"),
       240,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.ensureVisible(find.text("Conectar Google Calendar"));
     await tester.pump();
@@ -165,13 +173,26 @@ void main() {
         start: DateTime.utc(2026, 12, 31, 15),
       ),
     ];
+    gmail.connected = true;
+    gmail.granted = true;
+    gmail.messages = [
+      const GmailMessage(
+        id: "msg-1",
+        from: "RMV <rmv@example.com>",
+        subject: "Appointment link",
+        snippet: "Choose a date",
+      ),
+    ];
     await tester.pumpWidget(
-      MaterialApp(
-        home: ConnectionsScreen(
-          key: const Key("calendar-connected"),
-          language: "pt",
-          stateCode: "MA",
-          calendarService: calendar,
+      ProviderScope(
+        child: MaterialApp(
+          home: ConnectionsScreen(
+            key: const Key("calendar-connected"),
+            language: "pt",
+            stateCode: "MA",
+            calendarService: calendar,
+            gmailService: gmail,
+          ),
         ),
       ),
     );
@@ -180,19 +201,98 @@ void main() {
     await tester.scrollUntilVisible(
       find.text("Desconectar Calendar"),
       240,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.ensureVisible(find.text("Desconectar Calendar"));
     await tester.pump();
     expect(find.text("O Google Calendar está conectado."), findsOneWidget);
     expect(find.textContaining("RMV"), findsWidgets);
     expect(find.text("Desconectar Calendar"), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text("Appointment link"),
+      -240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text("Appointment link"), findsOneWidget);
+    expect(find.text("Explicar este e-mail"), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.text("Desconectar Calendar"),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text("Desconectar Calendar"));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
     expect(calendar.disconnected, isTrue);
     expect(find.text("O Google Calendar foi desconectado."), findsOneWidget);
+  });
+
+  testWidgets("mic button reports a denied permission instead of failing", (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: ChatScreen(voiceInput: _DeniedVoiceInput()),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+
+    await tester.tap(find.byIcon(Icons.mic_none_rounded));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(
+      find.text(
+        "O acesso ao microfone foi negado. Você ainda pode escrever no seu idioma.",
+      ),
+      findsOneWidget,
+    );
+  });
+
+  test("speech locales follow the chosen app language", () {
+    expect(speechLocaleFor("pt"), "pt_BR");
+    expect(speechLocaleFor("es"), "es_US");
+    expect(speechLocaleFor("en"), "en_US");
+  });
+
+  testWidgets("sending a voice draft stops recognition first", (tester) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final voice = _ListeningVoiceInput();
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: ChatScreen(voiceInput: voice),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+
+    await tester.tap(find.byIcon(Icons.mic_none_rounded));
+    await tester.pump();
+    voice.emit("Preciso de ajuda.");
+    await tester.pump();
+    expect(find.text("Preciso de ajuda."), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.arrow_upward_rounded));
+    await tester.pump();
+    expect(voice.stopped, isTrue);
+    voice.emit("texto atrasado");
+    await tester.pump();
+    expect(find.text("texto atrasado"), findsNothing);
+    await tester.pump(const Duration(milliseconds: 900));
   });
 
   testWidgets("chat maps backend chat_failed to localized retry text", (
@@ -232,13 +332,16 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: ConnectionsScreen(
-          language: "es",
-          stateCode: "MA",
-          calendarService: _FakeCalendarService()
-            ..connected = true
-            ..failLoad = true,
+      ProviderScope(
+        child: MaterialApp(
+          home: ConnectionsScreen(
+            language: "es",
+            stateCode: "MA",
+            calendarService: _FakeCalendarService()
+              ..connected = true
+              ..failLoad = true,
+            gmailService: _FakeGmailService(),
+          ),
         ),
       ),
     );
@@ -274,6 +377,8 @@ class _DelayedAssistant extends AssistantService {
     String? profileState,
     String? dialect,
     String? countryCode,
+    String? gmailMessageId,
+    String? taskPlanId,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 300));
     return const AssistantReply(
@@ -303,6 +408,8 @@ class _FailingAssistant extends AssistantService {
     String? profileState,
     String? dialect,
     String? countryCode,
+    String? gmailMessageId,
+    String? taskPlanId,
   }) async {
     throw ChatFailure(code);
   }
@@ -341,5 +448,72 @@ class _FakeCalendarService extends CalendarService {
     disconnected = true;
     connected = false;
     events = const [];
+  }
+}
+
+class _ListeningVoiceInput implements VoiceInput {
+  var listening = false;
+  var stopped = false;
+  void Function(String text, bool isFinal)? _onText;
+
+  @override
+  bool get isListening => listening;
+
+  void emit(String text) => _onText?.call(text, false);
+
+  @override
+  Future<VoiceInputResult> start({
+    required String language,
+    required void Function(String text, bool isFinal) onText,
+    void Function()? onDone,
+  }) async {
+    listening = true;
+    _onText = onText;
+    return const VoiceInputResult(started: true);
+  }
+
+  @override
+  Future<void> stop() async {
+    listening = false;
+    stopped = true;
+  }
+}
+
+class _DeniedVoiceInput implements VoiceInput {
+  @override
+  bool get isListening => false;
+
+  @override
+  Future<VoiceInputResult> start({
+    required String language,
+    required void Function(String text, bool isFinal) onText,
+    void Function()? onDone,
+  }) async {
+    return const VoiceInputResult(
+      started: false,
+      failure: VoiceInputFailure.denied,
+    );
+  }
+
+  @override
+  Future<void> stop() async {}
+}
+
+class _FakeGmailService extends GmailService {
+  bool connected = false;
+  bool granted = false;
+  List<GmailMessage> messages = const [];
+
+  @override
+  bool get available => true;
+
+  @override
+  Future<GmailSnapshot> load({String query = ""}) async {
+    return GmailSnapshot(
+      connected: connected,
+      granted: granted,
+      email: connected ? "ana@example.com" : null,
+      messages: granted ? messages : const [],
+    );
   }
 }
