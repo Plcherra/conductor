@@ -26,6 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Elpis uses the microphone so you can speak in Portuguese, Spanish, or English instead of typing.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Elpis uses speech recognition to turn what you say into text in the chat.</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>https</string>

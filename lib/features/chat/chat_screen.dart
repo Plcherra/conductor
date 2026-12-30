@@ -10,6 +10,7 @@ import "../../features/tasks/state_dmvs.dart";
 import "../../l10n/strings.dart";
 import "../../plugins/plugin_catalog.dart";
 import "../../plugins/skill_catalog.dart";
+import "../../services/voice_input.dart";
 import "../../state/chat_controller.dart";
 import "../../state/profile_controller.dart";
 import "widgets/ambient_background.dart";
@@ -19,9 +20,10 @@ import "widgets/message_bubble.dart";
 import "widgets/typing_indicator.dart";
 
 class ChatScreen extends ConsumerStatefulWidget {
-  const ChatScreen({super.key, this.inShell = false});
+  const ChatScreen({super.key, this.inShell = false, this.voiceInput});
 
   final bool inShell;
+  final VoiceInput? voiceInput;
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
@@ -30,6 +32,8 @@ class ChatScreen extends ConsumerStatefulWidget {
 class _ChatScreenState extends ConsumerState<ChatScreen> {
   final _composer = TextEditingController();
   final _scroll = ScrollController();
+  late final VoiceInput _voice = widget.voiceInput ?? SpeechVoiceInput();
+  var _listening = false;
 
   @override
   void initState() {
@@ -44,9 +48,55 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   void dispose() {
+    _voice.stop();
     _composer.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  Future<void> _toggleVoice() async {
+    final language = ref.read(profileControllerProvider).profile.language;
+    final copy = UiCopy.of(language);
+    if (_listening) {
+      await _voice.stop();
+      if (mounted) setState(() => _listening = false);
+      return;
+    }
+    final result = await _voice.start(
+      language: language,
+      onText: (text, _) {
+        if (!mounted) return;
+        _composer.value = TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: text.length),
+        );
+      },
+      onDone: () {
+        if (mounted) setState(() => _listening = false);
+      },
+    );
+    if (!mounted) return;
+    if (!result.started) {
+      final message = result.failure == VoiceInputFailure.denied
+          ? copy.voicePermissionDenied
+          : copy.voiceUnavailable;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 108),
+        ),
+      );
+      return;
+    }
+    setState(() => _listening = true);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(copy.voiceListening),
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 108),
+      ),
+    );
   }
 
   Future<void> _send([String? preset]) async {
@@ -197,23 +247,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                       controller: _composer,
                                       copy: copy,
                                       enabled: !state.isSending,
+                                      listening: _listening,
                                       onSend: _send,
-                                      onVoice: () {
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          SnackBar(
-                                            content: Text(copy.voiceSoon),
-                                            behavior: SnackBarBehavior.floating,
-                                            margin: const EdgeInsets.fromLTRB(
-                                              16,
-                                              0,
-                                              16,
-                                              108,
-                                            ),
-                                          ),
-                                        );
-                                      },
+                                      onVoice: state.isSending ? () {} : _toggleVoice,
                                     ),
                                   ),
                                 ],

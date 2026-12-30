@@ -3,6 +3,15 @@ import { assertEquals, assertRejects } from "jsr:@std/assert@1";
 import { isAllowedOrigin } from "./cors.ts";
 import { decryptSecret, encryptSecret, randomState, sha256Hex } from "./crypto.ts";
 import {
+  decodeBase64Url,
+  detailGmailMessage,
+  extractGmailBody,
+  formatGmailForPrompt,
+  isGmailMessageId,
+  sanitizeGmailQuery,
+  summarizeGmailMessage,
+} from "./gmail.ts";
+import {
   CALENDAR_READONLY_SCOPE,
   DEFAULT_GOOGLE_SCOPES,
   GMAIL_READONLY_SCOPE,
@@ -48,7 +57,7 @@ Deno.test("AES-GCM encrypts and decrypts Google tokens", async () => {
   await assertRejects(() => decryptSecret(encrypted, btoa("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")));
 });
 
-Deno.test("OAuth state hashing is stable and consent URL is calendar-only", async () => {
+Deno.test("OAuth state hashing is stable and consent URL includes Calendar and Gmail", async () => {
   const state = randomState();
   assertEquals((await sha256Hex(state)).length, 64);
   assertEquals(await sha256Hex("abc"), await sha256Hex("abc"));
@@ -57,17 +66,50 @@ Deno.test("OAuth state hashing is stable and consent URL is calendar-only", asyn
   assertEquals(parsed.searchParams.get("redirect_uri"), GOOGLE_REDIRECT_URI);
   assertEquals(parsed.searchParams.get("access_type"), "offline");
   assertEquals(parsed.searchParams.get("prompt"), "consent");
+  assertEquals(parsed.searchParams.get("include_granted_scopes"), "true");
   assertEquals(parsed.searchParams.get("scope")?.includes(CALENDAR_READONLY_SCOPE), true);
-  assertEquals(parsed.searchParams.get("scope")?.includes(GMAIL_READONLY_SCOPE), false);
-  assertEquals(DEFAULT_GOOGLE_SCOPES.includes(GMAIL_READONLY_SCOPE), false);
+  assertEquals(parsed.searchParams.get("scope")?.includes(GMAIL_READONLY_SCOPE), true);
+  assertEquals(DEFAULT_GOOGLE_SCOPES.includes(GMAIL_READONLY_SCOPE), true);
 });
 
-Deno.test("scope helpers make Gmail a later added scope", () => {
+Deno.test("scope helpers merge incremental Gmail consent", () => {
   const current = mergeScopes(["openid", "email"], [CALENDAR_READONLY_SCOPE]);
   assertEquals(hasScope(current, CALENDAR_READONLY_SCOPE), true);
   assertEquals(hasScope(current, GMAIL_READONLY_SCOPE), false);
   const later = mergeScopes(current, [GMAIL_READONLY_SCOPE]);
   assertEquals(hasScope(later, GMAIL_READONLY_SCOPE), true);
+});
+
+Deno.test("Gmail helpers decode bodies and reject unsafe ids", () => {
+  const encoded = btoa("Hello RMV").replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+  assertEquals(decodeBase64Url(encoded), "Hello RMV");
+  assertEquals(isGmailMessageId("abc_12-3"), true);
+  assertEquals(isGmailMessageId("../etc"), false);
+  assertEquals(sanitizeGmailQuery("  from:uscis.gov  "), "from:uscis.gov");
+  const payload = {
+    mimeType: "multipart/alternative",
+    headers: [
+      { name: "From", value: "RMV <rmv@example.com>" },
+      { name: "Subject", value: "Appointment link" },
+      { name: "Date", value: "Tue, 30 Dec 2026 12:00:00 -0500" },
+    ],
+    parts: [
+      {
+        mimeType: "text/plain",
+        body: { data: encoded },
+      },
+    ],
+  };
+  assertEquals(extractGmailBody(payload), "Hello RMV");
+  const summary = summarizeGmailMessage({
+    id: "m1",
+    threadId: "t1",
+    snippet: "Hello RMV",
+    payload,
+  });
+  assertEquals(summary.subject, "Appointment link");
+  assertEquals(detailGmailMessage({ id: "m1", snippet: "Hello RMV", payload }).body, "Hello RMV");
+  assertEquals(formatGmailForPrompt([summary]).includes("Appointment link"), true);
 });
 
 Deno.test("system prompt stays in the user language and forbids secrets", () => {
@@ -81,6 +123,14 @@ Deno.test("system prompt stays in the user language and forbids secrets", () => 
   assertEquals(prompt.includes("Never ask for passwords"), true);
   assertEquals(prompt.includes("Ana"), true);
   assertEquals(prompt.includes("RMV"), true);
+  const withMail = buildSystemPrompt({
+    language: "pt",
+    gmailContext: "- RMV appointment",
+    gmailMessageContext: "Subject: USCIS notice",
+  });
+  assertEquals(withMail.includes("Always answer in Portuguese."), true);
+  assertEquals(withMail.includes("RMV appointment"), true);
+  assertEquals(withMail.includes("USCIS notice"), true);
 });
 
 Deno.test("xAI defaults use the documented chat completions endpoint", () => {

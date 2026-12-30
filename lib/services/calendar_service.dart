@@ -27,18 +27,24 @@ class CalendarEvent {
   }
 }
 
+const gmailReadonlyScope = "https://www.googleapis.com/auth/gmail.readonly";
+
 class CalendarSnapshot {
   const CalendarSnapshot({
     required this.connected,
     this.email,
     this.events = const [],
     this.failed = false,
+    this.scopes = const [],
   });
 
   final bool connected;
   final String? email;
   final List<CalendarEvent> events;
   final bool failed;
+  final List<String> scopes;
+
+  bool get gmailGranted => scopes.contains(gmailReadonlyScope);
 }
 
 class CalendarService {
@@ -56,12 +62,16 @@ class CalendarService {
 
     var connected = false;
     String? email;
+    var scopes = const <String>[];
     try {
       final status = await client.rpc("google_connection_status");
       if (status is List && status.isNotEmpty) {
         final row = Map<String, dynamic>.from(status.first as Map);
         connected = true;
         email = row["google_email"] as String?;
+        scopes = (row["scopes"] as List? ?? const [])
+            .map((item) => item.toString())
+            .toList();
       }
     } catch (_) {
       // Fall through to the events function for connection state.
@@ -81,12 +91,14 @@ class CalendarService {
         email: (data["email"] as String?) ?? email,
         events: events,
         failed: failed,
+        scopes: scopes,
       );
     } catch (_) {
       return CalendarSnapshot(
         connected: connected,
         email: email,
         failed: true,
+        scopes: scopes,
       );
     }
   }

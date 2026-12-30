@@ -10,6 +10,7 @@ export const DEFAULT_GOOGLE_SCOPES = [
   "openid",
   "email",
   CALENDAR_READONLY_SCOPE,
+  GMAIL_READONLY_SCOPE,
 ];
 
 export function hasScope(scopes: string[] | null | undefined, scope: string): boolean {
