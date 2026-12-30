@@ -7,6 +7,8 @@ import {
   DEFAULT_GOOGLE_SCOPES,
   GMAIL_READONLY_SCOPE,
   GOOGLE_REDIRECT_URI,
+  allowedReturnTo,
+  appRedirectUrl,
   googleConsentUrl,
   hasScope,
   mergeScopes,
@@ -60,6 +62,19 @@ Deno.test("OAuth state hashing is stable and consent URL is calendar-only", asyn
   assertEquals(parsed.searchParams.get("scope")?.includes(CALENDAR_READONLY_SCOPE), true);
   assertEquals(parsed.searchParams.get("scope")?.includes(GMAIL_READONLY_SCOPE), false);
   assertEquals(DEFAULT_GOOGLE_SCOPES.includes(GMAIL_READONLY_SCOPE), false);
+});
+
+Deno.test("calendar return URLs stay on the allow list", () => {
+  assertEquals(allowedReturnTo("https://helloelpis.com/app/"), "https://helloelpis.com/app/");
+  assertEquals(
+    allowedReturnTo("com.helloelpis.app://login-callback/"),
+    "com.helloelpis.app://login-callback/",
+  );
+  assertEquals(allowedReturnTo("https://evil.example/"), null);
+  const mobile = appRedirectUrl("pending", "ticket-1", "com.helloelpis.app://login-callback/");
+  assertEquals(mobile.startsWith("com.helloelpis.app://login-callback/"), true);
+  assertEquals(mobile.includes("calendar=pending"), true);
+  assertEquals(mobile.includes("ticket=ticket-1"), true);
 });
 
 Deno.test("scope helpers make Gmail a later added scope", () => {

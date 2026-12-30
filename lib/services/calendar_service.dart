@@ -1,3 +1,4 @@
+import "../core/config.dart";
 import "elpis_supabase.dart";
 import "oauth_nonce_store.dart";
 
@@ -96,7 +97,10 @@ class CalendarService {
     if (client == null) {
       throw StateError("calendar_unavailable");
     }
-    final response = await client.functions.invoke("google-oauth-start");
+    final response = await client.functions.invoke(
+      "google-oauth-start",
+      body: {"returnTo": AppConfig.calendarReturnTo()},
+    );
     final data = _asMap(response.data);
     final url = data["url"] as String?;
     final nonce = data["nonce"] as String?;

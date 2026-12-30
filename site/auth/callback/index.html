@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Opening Elpis</title>
+    <meta name="robots" content="noindex">
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: Inter, system-ui, sans-serif;
+        background: #ffffff;
+        color: #111111;
+      }
+      main { max-width: 28rem; padding: 2rem; text-align: center; }
+      a.btn {
+        display: inline-block;
+        margin-top: 1rem;
+        padding: 0.75rem 1.1rem;
+        border-radius: 12px;
+        background: #125e50;
+        color: #ffffff;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      p { line-height: 1.45; color: #444; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Elpis</h1>
+      <p>Opening the Elpis app. If nothing happens, use the button or continue on the web.</p>
+      <p><a class="btn" id="open-app" href="#">Open Elpis</a></p>
+      <p><a id="open-web" href="/app/">Continue on the web</a></p>
+    </main>
+    <script>
+      (function () {
+        var search = window.location.search || "";
+        var hash = window.location.hash || "";
+        var appUrl = "com.helloelpis.app://login-callback/" + search + hash;
+        var webUrl = "/app/" + search + hash;
+        document.getElementById("open-app").setAttribute("href", appUrl);
+        document.getElementById("open-web").setAttribute("href", webUrl);
+        var mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        if (!mobile) {
+          window.location.replace(webUrl);
+          return;
+        }
+        window.location.replace(appUrl);
+        window.setTimeout(function () {
+          window.location.replace(webUrl);
+        }, 1800);
+      })();
+    </script>
+  </body>
+</html>

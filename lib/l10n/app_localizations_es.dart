@@ -1242,4 +1242,31 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get themeElpis => 'Elpis';
+
+  @override
+  String get deleteAccount => 'Eliminar cuenta';
+
+  @override
+  String get deleteAccountHelp =>
+      'Esto elimina para siempre tu cuenta de Elpis, las conversaciones, el perfil y Google Calendar conectado.';
+
+  @override
+  String get deleteAccountConfirmTitle => '¿Eliminar esta cuenta?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Esto no se puede deshacer. Se eliminarán las conversaciones, el perfil y las conexiones.';
+
+  @override
+  String get deleteAccountConfirm => 'Eliminar cuenta';
+
+  @override
+  String get deleteAccountCancel => 'Conservar cuenta';
+
+  @override
+  String get deleteAccountFailed =>
+      'No se pudo eliminar la cuenta. Inténtalo de nuevo.';
+
+  @override
+  String get deleteAccountBusy => 'Eliminando la cuenta...';
 }
