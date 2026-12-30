@@ -151,6 +151,8 @@ void main() {
     expect(find.text("Sua conta"), findsOneWidget);
     expect(find.text("Editar perfil"), findsOneWidget);
     expect(find.text("Ana"), findsOneWidget);
+    expect(find.text("Privacidade"), findsOneWidget);
+    expect(find.text("Termos"), findsOneWidget);
   });
 
   testWidgets("account screen can create an account or sign in", (
@@ -177,10 +179,14 @@ void main() {
       findsOneWidget,
     );
     expect(find.text("Esqueci minha senha"), findsOneWidget);
+    expect(find.text("Privacidade"), findsOneWidget);
+    expect(find.text("Termos"), findsOneWidget);
     await tester.tap(find.text("Español"));
     await tester.pump();
     expect(find.text("Crear cuenta"), findsWidgets);
     expect(find.text("Olvidé mi contraseña"), findsOneWidget);
+    expect(find.text("Privacidad"), findsOneWidget);
+    expect(find.text("Términos"), findsOneWidget);
   });
 
   testWidgets("onboarding starts with language, then country and state", (

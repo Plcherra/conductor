@@ -1,0 +1,14 @@
+{
+  "_comment": "Public site and legal settings. Change values here only. Rebuild the site after edits.",
+  "legalEntity": "Lightning",
+  "legalEntityTodo": "TODO: confirm the public legal name. Lightning is Pedro Martins' sole proprietorship in Massachusetts.",
+  "operatorName": "Pedro Martins",
+  "operatorKind": "sole proprietorship",
+  "jurisdiction": "Massachusetts, United States",
+  "supportEmail": "support@helloelpis.com",
+  "supportEmailTodo": "TODO: support@helloelpis.com is a placeholder until the mailbox is set up.",
+  "domain": "helloelpis.com",
+  "siteUrl": "https://helloelpis.com",
+  "lastUpdated": "2026-12-29",
+  "appPath": "/app/"
+}

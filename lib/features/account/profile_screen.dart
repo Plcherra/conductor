@@ -1,6 +1,7 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../core/legal_links.dart";
 import "../../core/theme.dart";
 import "../../features/tasks/state_dmvs.dart";
 import "../../models/user_profile.dart";
@@ -79,6 +80,8 @@ class ProfileScreen extends ConsumerWidget {
                 : "O Elpis guarda este perfil na sua conta. Ele nunca pede a senha de outros sites.",
             style: const TextStyle(color: ElpisColors.muted, height: 1.4),
           ),
+          const SizedBox(height: 8),
+          LegalLinks(language: profile.language),
         ],
       ),
     );
