@@ -365,7 +365,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get gmailBody =>
-      'A conexão real usa a autorização do Google. Sem essa chave, o Elpis mostra um exemplo de avisos do RMV, USCIS e consultas.';
+      'A conexão do Gmail chega em breve. O Elpis só lê o e-mail depois que você autorizar o Google. Ele nunca pede a senha do Gmail.';
 
   @override
   String get outlookBody =>
@@ -377,7 +377,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get calendarBody =>
-      'Serve para guardar horários do RMV, da clínica e de imigração. Sem a chave do Google, o Elpis mostra um exemplo de agenda.';
+      'Conecte o Google Calendar para o Elpis ver horários do RMV, da clínica e de imigração nos próximos 14 dias. Você entra com o Google. O Elpis nunca pede a senha do Google.';
 
   @override
   String get mychartRecordsBody =>
@@ -1144,6 +1144,47 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dialectCentralAmerica => 'América Central';
+
+  @override
+  String get comingSoon => 'Em breve.';
+
+  @override
+  String get calendarConnect => 'Conectar Google Calendar';
+
+  @override
+  String get calendarDisconnect => 'Desconectar Calendar';
+
+  @override
+  String get calendarConnected => 'O Google Calendar está conectado.';
+
+  @override
+  String get calendarDisconnected => 'O Google Calendar foi desconectado.';
+
+  @override
+  String get calendarConnectFailed =>
+      'Não foi possível conectar o Google Calendar. Tente de novo.';
+
+  @override
+  String get calendarLoadFailed =>
+      'Não foi possível carregar os eventos da agenda. Tente de novo.';
+
+  @override
+  String get calendarEmpty => 'Nenhum evento nos próximos 14 dias.';
+
+  @override
+  String get calendarUpcoming => 'Próximos 14 dias';
+
+  @override
+  String get chatRateLimited =>
+      'Houve mensagens demais nesta hora. Espere e tente de novo.';
+
+  @override
+  String get chatTooLong =>
+      'Essa mensagem é longa demais. Encurte e tente de novo.';
+
+  @override
+  String get chatUnavailable =>
+      'O chat não está disponível agora. Tente mais tarde.';
 
   @override
   String get showPassword => 'Mostrar senha';

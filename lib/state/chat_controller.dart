@@ -5,6 +5,7 @@ import "../l10n/strings.dart";
 import "../models/chat_message.dart";
 import "../models/conversation.dart";
 import "../services/assistant_service.dart";
+import "../services/detect.dart";
 import "../services/history_store.dart";
 import "../services/sync_failure.dart";
 import "auth_controller.dart";
@@ -176,6 +177,10 @@ class ChatController extends Notifier<ChatState> {
   Future<void> send(String raw) async {
     final text = raw.trim();
     if (text.isEmpty || state.isSending) return;
+    if (text.length > 4000) {
+      state = state.copyWith(error: "too_long");
+      return;
+    }
 
     final language = LocaleConfig.normalize(
       ref.read(profileControllerProvider).profile.language,
@@ -224,6 +229,8 @@ class ChatController extends Notifier<ChatState> {
             message: text,
             language: language,
             history: conversation.messages,
+            conversationId: conversation.id,
+            userMessageId: userMessage.id,
             profileState: profile.stateCode,
             dialect: profile.dialect,
             countryCode: profile.countryCode,
@@ -237,9 +244,11 @@ class ChatController extends Notifier<ChatState> {
         nextSteps: reply.nextSteps,
         englishScript: reply.englishScript,
         suggestions: reply.suggestions,
-        intent: reply.intent,
+        intent: reply.intent == "general_help"
+            ? detectIntent(text)
+            : reply.intent,
         language: language,
-        state: reply.state,
+        state: reply.state ?? profile.stateCode,
       );
 
       conversation = conversation.copyWith(
@@ -260,6 +269,8 @@ class ChatController extends Notifier<ChatState> {
       } on SyncFailure {
         state = state.copyWith(saveError: "save");
       }
+    } on ChatFailure catch (failure) {
+      state = state.copyWith(isSending: false, error: failure.code);
     } catch (_) {
       state = state.copyWith(isSending: false, error: "failed");
     }

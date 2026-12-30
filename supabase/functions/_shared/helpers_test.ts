@@ -1,0 +1,89 @@
+import { assertEquals, assertRejects } from "jsr:@std/assert@1";
+
+import { isAllowedOrigin } from "./cors.ts";
+import { decryptSecret, encryptSecret, randomState, sha256Hex } from "./crypto.ts";
+import {
+  CALENDAR_READONLY_SCOPE,
+  DEFAULT_GOOGLE_SCOPES,
+  GMAIL_READONLY_SCOPE,
+  GOOGLE_REDIRECT_URI,
+  googleConsentUrl,
+  hasScope,
+  mergeScopes,
+} from "./google.ts";
+import {
+  MAX_CHAT_INPUT_LENGTH,
+  normalizeLanguage,
+  validateChatInput,
+} from "./language.ts";
+import { buildSystemPrompt } from "./prompt.ts";
+import { DEFAULT_XAI_MODEL, XAI_CHAT_COMPLETIONS_URL } from "./xai.ts";
+
+Deno.test("CORS allows production and localhost origins", () => {
+  assertEquals(isAllowedOrigin("https://helloelpis.com"), true);
+  assertEquals(isAllowedOrigin("https://www.helloelpis.com"), true);
+  assertEquals(isAllowedOrigin("http://localhost:43191"), true);
+  assertEquals(isAllowedOrigin("http://127.0.0.1:8080"), true);
+  assertEquals(isAllowedOrigin("https://evil.example"), false);
+  assertEquals(isAllowedOrigin(null), false);
+});
+
+Deno.test("language helpers normalize and cap chat input", () => {
+  assertEquals(normalizeLanguage("es-MX"), "es");
+  assertEquals(normalizeLanguage("en"), "en");
+  assertEquals(normalizeLanguage("pt-BR"), "pt");
+  assertEquals(validateChatInput("  Olá  "), { ok: true, text: "Olá" });
+  assertEquals(validateChatInput(""), { ok: false, error: "empty_message" });
+  assertEquals(validateChatInput("x".repeat(MAX_CHAT_INPUT_LENGTH + 1)), {
+    ok: false,
+    error: "message_too_long",
+  });
+});
+
+Deno.test("AES-GCM encrypts and decrypts Google tokens", async () => {
+  const key = btoa("0123456789abcdef0123456789abcdef");
+  const encrypted = await encryptSecret("refresh-token-value", key);
+  assertEquals(encrypted === "refresh-token-value", false);
+  assertEquals(await decryptSecret(encrypted, key), "refresh-token-value");
+  await assertRejects(() => decryptSecret(encrypted, btoa("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")));
+});
+
+Deno.test("OAuth state hashing is stable and consent URL is calendar-only", async () => {
+  const state = randomState();
+  assertEquals((await sha256Hex(state)).length, 64);
+  assertEquals(await sha256Hex("abc"), await sha256Hex("abc"));
+  const url = googleConsentUrl({ clientId: "client-id", state: "state-1" });
+  const parsed = new URL(url);
+  assertEquals(parsed.searchParams.get("redirect_uri"), GOOGLE_REDIRECT_URI);
+  assertEquals(parsed.searchParams.get("access_type"), "offline");
+  assertEquals(parsed.searchParams.get("prompt"), "consent");
+  assertEquals(parsed.searchParams.get("scope")?.includes(CALENDAR_READONLY_SCOPE), true);
+  assertEquals(parsed.searchParams.get("scope")?.includes(GMAIL_READONLY_SCOPE), false);
+  assertEquals(DEFAULT_GOOGLE_SCOPES.includes(GMAIL_READONLY_SCOPE), false);
+});
+
+Deno.test("scope helpers make Gmail a later added scope", () => {
+  const current = mergeScopes(["openid", "email"], [CALENDAR_READONLY_SCOPE]);
+  assertEquals(hasScope(current, CALENDAR_READONLY_SCOPE), true);
+  assertEquals(hasScope(current, GMAIL_READONLY_SCOPE), false);
+  const later = mergeScopes(current, [GMAIL_READONLY_SCOPE]);
+  assertEquals(hasScope(later, GMAIL_READONLY_SCOPE), true);
+});
+
+Deno.test("system prompt stays in the user language and forbids secrets", () => {
+  const prompt = buildSystemPrompt({
+    language: "es",
+    displayName: "Ana",
+    stateCode: "MA",
+    calendarContext: "- 2026-12-31: RMV",
+  });
+  assertEquals(prompt.includes("Always answer in Spanish."), true);
+  assertEquals(prompt.includes("Never ask for passwords"), true);
+  assertEquals(prompt.includes("Ana"), true);
+  assertEquals(prompt.includes("RMV"), true);
+});
+
+Deno.test("xAI defaults use the documented chat completions endpoint", () => {
+  assertEquals(XAI_CHAT_COMPLETIONS_URL, "https://api.x.ai/v1/chat/completions");
+  assertEquals(DEFAULT_XAI_MODEL, "grok-4.7");
+});

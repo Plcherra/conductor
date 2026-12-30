@@ -742,7 +742,7 @@ abstract class AppLocalizations {
   /// No description provided for @gmailBody.
   ///
   /// In en, this message translates to:
-  /// **'The real connection uses Google authorization. Without that key, Elpis shows a sample of RMV, USCIS, and appointment notices.'**
+  /// **'Gmail connection is coming soon. Elpis will only read mail after you approve Google access. It never asks for your Gmail password.'**
   String get gmailBody;
 
   /// No description provided for @outlookBody.
@@ -760,7 +760,7 @@ abstract class AppLocalizations {
   /// No description provided for @calendarBody.
   ///
   /// In en, this message translates to:
-  /// **'Use it to keep RMV, clinic, and immigration times. Without the Google key, Elpis shows a sample calendar.'**
+  /// **'Connect Google Calendar so Elpis can see RMV, clinic, and immigration times for the next 14 days. You sign in with Google. Elpis never asks for your Google password.'**
   String get calendarBody;
 
   /// No description provided for @mychartRecordsBody.
@@ -2070,6 +2070,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Central America'**
   String get dialectCentralAmerica;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon.'**
+  String get comingSoon;
+
+  /// No description provided for @calendarConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Google Calendar'**
+  String get calendarConnect;
+
+  /// No description provided for @calendarDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect Calendar'**
+  String get calendarDisconnect;
+
+  /// No description provided for @calendarConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Calendar is connected.'**
+  String get calendarConnected;
+
+  /// No description provided for @calendarDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Calendar was disconnected.'**
+  String get calendarDisconnected;
+
+  /// No description provided for @calendarConnectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect Google Calendar. Try again.'**
+  String get calendarConnectFailed;
+
+  /// No description provided for @calendarLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load calendar events. Try again.'**
+  String get calendarLoadFailed;
+
+  /// No description provided for @calendarEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No events in the next 14 days.'**
+  String get calendarEmpty;
+
+  /// No description provided for @calendarUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 14 days'**
+  String get calendarUpcoming;
+
+  /// No description provided for @chatRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'There were too many messages this hour. Wait and try again.'**
+  String get chatRateLimited;
+
+  /// No description provided for @chatTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'That message is too long. Shorten it and try again.'**
+  String get chatTooLong;
+
+  /// No description provided for @chatUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat is not available right now. Try again later.'**
+  String get chatUnavailable;
 
   /// No description provided for @showPassword.
   ///

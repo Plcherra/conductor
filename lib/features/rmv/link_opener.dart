@@ -7,13 +7,18 @@ import "link_opener_stub.dart"
 class LinkOpener {
   const LinkOpener();
 
-  Future<bool> open(String url) async {
+  Future<bool> open(String url, {bool sameTab = false}) async {
     if (kIsWeb) {
-      return openOnWeb(url);
+      return openOnWeb(url, sameTab: sameTab);
     }
     final uri = Uri.parse(url);
     try {
-      return await launchUrl(uri, mode: LaunchMode.externalApplication);
+      return await launchUrl(
+        uri,
+        mode: sameTab
+            ? LaunchMode.platformDefault
+            : LaunchMode.externalApplication,
+      );
     } catch (_) {
       return false;
     }

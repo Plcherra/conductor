@@ -1,4 +1,4 @@
-# Local Supabase config for Elpis auth emails.
+# Local Supabase config for Elpis auth emails and Edge Functions.
 # This file does not change the live project. Paste templates and SMTP
 # settings in the dashboard using docs/auth-email-setup.md.
 
@@ -37,3 +37,18 @@ content_path = "./supabase/templates/email_change.html"
 [auth.email.template.invite]
 subject = "{{ if eq .Data.language \"pt\" }}Você foi convidado ao Elpis{{ else if eq .Data.language \"es\" }}Te invitaron a Elpis{{ else }}You are invited to Elpis{{ end }}"
 content_path = "./supabase/templates/invite.html"
+
+[functions.chat]
+verify_jwt = true
+
+[functions.google-oauth-start]
+verify_jwt = true
+
+[functions.google-oauth-callback]
+verify_jwt = false
+
+[functions.calendar-events]
+verify_jwt = true
+
+[functions.google-disconnect]
+verify_jwt = true

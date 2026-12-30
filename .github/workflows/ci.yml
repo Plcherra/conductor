@@ -28,6 +28,14 @@ jobs:
       - name: Run Flutter tests
         run: flutter test
 
+      - name: Install Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Run Edge Function helper tests
+        run: deno test --allow-env supabase/functions/_shared/helpers_test.ts
+
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:

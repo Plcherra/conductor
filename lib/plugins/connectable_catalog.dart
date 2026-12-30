@@ -24,7 +24,7 @@ class ConnectableCatalog {
       id: "gmail",
       title: "Gmail",
       bodyOf: (l10n) => l10n.gmailBody,
-      canSampleConnect: true,
+      canSampleConnect: false,
     ),
     ConnectableAccount(
       id: "outlook",
@@ -42,7 +42,7 @@ class ConnectableCatalog {
       id: "google-calendar",
       title: "Google Calendar",
       bodyOf: (l10n) => l10n.calendarBody,
-      canSampleConnect: true,
+      canSampleConnect: false,
     ),
     ConnectableAccount(
       id: "mychart-records",

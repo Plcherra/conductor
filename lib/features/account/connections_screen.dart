@@ -1,10 +1,13 @@
 import "package:material_ui/material_ui.dart";
 
+import "../../core/locale_formats.dart";
 import "../../core/theme.dart";
 import "../../features/account/service_session_screen.dart";
+import "../../features/rmv/link_opener.dart";
 import "../../features/tasks/state_dmvs.dart";
 import "../../l10n/strings.dart";
 import "../../plugins/connectable_catalog.dart";
+import "../../services/calendar_service.dart";
 import "../../services/linked_account_store.dart";
 import "../../services/service_session_store.dart";
 import "../../services/sync_failure.dart";
@@ -16,12 +19,14 @@ class ConnectionsScreen extends StatefulWidget {
     required this.stateCode,
     this.inShell = false,
     this.linkedAccountStore = const LinkedAccountStore(),
+    this.calendarService = const CalendarService(),
   });
 
   final String language;
   final String stateCode;
   final bool inShell;
   final LinkedAccountStore linkedAccountStore;
+  final CalendarService calendarService;
 
   @override
   State<ConnectionsScreen> createState() => _ConnectionsScreenState();
@@ -32,8 +37,12 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   LinkedAccountStore get _linkedStore => widget.linkedAccountStore;
   Map<String, ServiceSession> _sessions = {};
   Set<String> _linked = {};
+  CalendarSnapshot _calendar = const CalendarSnapshot(connected: false);
   bool _ready = false;
+  bool _calendarBusy = false;
   String? _syncError;
+  String? _calendarError;
+  String? _calendarNotice;
   Future<void> Function()? _retrySync;
   final _pendingLinked = <String, bool>{};
 
@@ -56,11 +65,22 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   Future<void> _restore() async {
     final sessions = await _store.load();
     final linked = await _linkedStore.load();
+    final calendar = await widget.calendarService.load();
     if (!mounted) return;
+    final flag = Uri.base.queryParameters["calendar"];
     setState(() {
       _sessions = sessions;
       _linked = linked.ids;
+      _calendar = calendar;
       _ready = true;
+      if (flag == "connected") {
+        _calendarNotice = _l10n.calendarConnected;
+        _calendarError = null;
+      } else if (flag == "error") {
+        _calendarError = _l10n.calendarConnectFailed;
+      } else if (calendar.failed) {
+        _calendarError = _l10n.calendarLoadFailed;
+      }
       if (linked.syncFailed) {
         _syncError = _l10n.accountsSyncFailed;
         _retrySync = _restore;
@@ -69,6 +89,47 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
         _retrySync = null;
       }
     });
+  }
+
+  Future<void> _connectCalendar() async {
+    setState(() {
+      _calendarBusy = true;
+      _calendarError = null;
+    });
+    try {
+      final url = await widget.calendarService.startConnect();
+      final opened = await const LinkOpener().open(url, sameTab: true);
+      if (!opened && mounted) {
+        setState(() => _calendarError = _l10n.calendarConnectFailed);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _calendarError = _l10n.calendarConnectFailed);
+      }
+    } finally {
+      if (mounted) setState(() => _calendarBusy = false);
+    }
+  }
+
+  Future<void> _disconnectCalendar() async {
+    setState(() {
+      _calendarBusy = true;
+      _calendarError = null;
+    });
+    try {
+      await widget.calendarService.disconnect();
+      if (!mounted) return;
+      setState(() {
+        _calendar = const CalendarSnapshot(connected: false);
+        _calendarNotice = _l10n.calendarDisconnected;
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() => _calendarError = _l10n.calendarConnectFailed);
+      }
+    } finally {
+      if (mounted) setState(() => _calendarBusy = false);
+    }
   }
 
   void _showLinkedSaveError() {
@@ -223,6 +284,8 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   }
 
   Widget _connectCard(ConnectableAccount account) {
+    if (account.id == "google-calendar") return _calendarCard();
+    if (account.id == "gmail") return _comingSoonCard(account);
     final l10n = _l10n;
     final linked = _linked.contains(account.id);
     return Padding(
@@ -267,6 +330,124 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                 l10n.noRealConnectionYet,
                 style: const TextStyle(color: ElpisColors.muted),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _comingSoonCard(ConnectableAccount account) {
+    final l10n = _l10n;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: ElpisColors.paper,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: ElpisColors.line),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              account.title,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              account.body(widget.language),
+              style: const TextStyle(color: ElpisColors.muted, height: 1.4),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              l10n.comingSoon,
+              style: const TextStyle(color: ElpisColors.muted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _calendarCard() {
+    final l10n = _l10n;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: ElpisColors.paper,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: ElpisColors.line),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              "Google Calendar",
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              _calendar.connected
+                  ? l10n.calendarConnected
+                  : l10n.calendarBody,
+              style: const TextStyle(color: ElpisColors.muted, height: 1.4),
+            ),
+            if (_calendarNotice != null) ...[
+              const SizedBox(height: 8),
+              Text(_calendarNotice!, style: const TextStyle(height: 1.4)),
+            ],
+            if (_calendarError != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                _calendarError!,
+                style: const TextStyle(color: ElpisColors.clay, height: 1.4),
+              ),
+            ],
+            if (_calendar.connected) ...[
+              const SizedBox(height: 8),
+              Text(
+                l10n.calendarUpcoming,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: ElpisColors.sage,
+                ),
+              ),
+              const SizedBox(height: 6),
+              if (_calendar.events.isEmpty)
+                Text(l10n.calendarEmpty, style: const TextStyle(height: 1.4))
+              else
+                ..._calendar.events.map((event) {
+                  final when = event.start == null
+                      ? ""
+                      : "${LocaleFormats.date(event.start!.toLocal(), widget.language)} ${LocaleFormats.time(event.start!.toLocal(), widget.language)}";
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(
+                      when.isEmpty ? event.summary : "$when · ${event.summary}",
+                      style: const TextStyle(height: 1.4),
+                    ),
+                  );
+                }),
+            ],
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: _calendarBusy
+                  ? null
+                  : (_calendar.connected
+                        ? _disconnectCalendar
+                        : _connectCalendar),
+              style: FilledButton.styleFrom(
+                backgroundColor: ElpisColors.sage,
+              ),
+              child: Text(
+                _calendar.connected
+                    ? l10n.calendarDisconnect
+                    : l10n.calendarConnect,
+              ),
+            ),
           ],
         ),
       ),
