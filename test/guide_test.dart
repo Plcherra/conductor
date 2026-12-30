@@ -42,6 +42,8 @@ void main() {
       language: "pt",
     );
     expect(script.englishScript, contains("Hello"));
+    expect(script.englishScript, contains("MassHealth"));
+    expect(script.englishScript, isNot(contains("ligar")));
     expect(script.translation, contains("MassHealth"));
     expect(script.practiceTurns, isNotEmpty);
   });

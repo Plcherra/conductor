@@ -42,7 +42,7 @@ class _PhoneHelperScreenState extends State<PhoneHelperScreen> {
     super.initState();
     _description = TextEditingController(text: widget.initialDescription);
     _speech = widget.speechPlayer ?? SpeechPlayer();
-    if (widget.initialDescription.trim().isNotEmpty) {
+    if (_shouldAutoBuild(widget.initialDescription)) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _build());
     }
   }
@@ -52,6 +52,14 @@ class _PhoneHelperScreenState extends State<PhoneHelperScreen> {
     _speech.stop();
     _description.dispose();
     super.dispose();
+  }
+
+  bool _shouldAutoBuild(String description) {
+    final text = description.trim().toLowerCase();
+    if (text.isEmpty) return false;
+    return text != "prepare the english call." &&
+        text != "prepare a ligação em inglês." &&
+        text != "prepara la llamada en inglés.";
   }
 
   Future<void> _build() async {

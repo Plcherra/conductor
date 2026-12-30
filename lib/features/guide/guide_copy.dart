@@ -71,9 +71,9 @@ class GuideCopy {
     "Official sites",
   );
   String get officialHandoff => _pick(
-    "Você entra, envia e paga no site oficial. O Elpis não faz login por você.",
-    "Tú entras, envías y pagas en el sitio oficial. Elpis no inicia sesión por ti.",
-    "You sign in, submit, and pay on the official site. Elpis never logs in for you.",
+    "Você termina no site oficial. O Elpis não faz login por você.",
+    "Tú terminas en el sitio oficial. Elpis no inicia sesión por ti.",
+    "You finish on the official site. Elpis never logs in for you.",
   );
   String get askFollowUp => _pick(
     "Perguntar ao Elpis",

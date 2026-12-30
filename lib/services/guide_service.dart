@@ -153,8 +153,9 @@ PhoneScript mockPhoneScript({
       : lang == "pt"
       ? "I would also like a Portuguese interpreter if one is available."
       : "";
+  final topic = _englishCallTopic(description);
   final opening =
-      "Hello, my name is [your name]. I am calling about $description. $interpreter Thank you."
+      "Hello, my name is [your name]. I am calling about $topic. $interpreter Thank you."
           .replaceAll(RegExp(r"\s+"), " ")
           .trim();
   final translation = switch (lang) {
@@ -216,6 +217,21 @@ PhoneScript mockPhoneScript({
     language: lang,
     source: "mock",
   );
+}
+
+String _englishCallTopic(String description) {
+  final text = description.toLowerCase();
+  if (text.contains("masshealth")) return "MassHealth coverage";
+  if (text.contains("mychart")) return "MyChart";
+  if (text.contains("uscis")) return "my USCIS case";
+  if (text.contains("rmv") || text.contains("dmv")) {
+    return "my RMV or DMV request";
+  }
+  if (RegExp(r"clinic|cl[ií]nica|doctor|m[eé]dico").hasMatch(text)) {
+    return "a clinic appointment";
+  }
+  if (RegExp(r"placa|plate").hasMatch(text)) return "my vehicle registration";
+  return "this request";
 }
 
 class _MockPack {
@@ -283,7 +299,7 @@ _MockPack _mockPack(
               ? "Si el aviso no está claro, busca un representante acreditado"
               : language == "en"
               ? "If the notice is unclear, find an accredited representative"
-              : "Se o recado não estiver claro, procure um representante acreditado",
+              : "Se o aviso não estiver claro, procure um representante acreditado",
         ),
       ],
       documents: [
@@ -293,13 +309,17 @@ _MockPack _mockPack(
             ? "USCIS letter with the receipt number"
             : "Carta do USCIS com o número do recibo",
       ],
-      links: const [
-        OfficialLink(
+      links: [
+        const OfficialLink(
           label: "USCIS Case Status",
           url: "https://egov.uscis.gov/casestatus/landing.do",
         ),
         OfficialLink(
-          label: "Find legal services",
+          label: language == "es"
+              ? "Ayuda legal oficial"
+              : language == "en"
+              ? "Find legal services"
+              : "Ajuda jurídica oficial",
           url: "https://www.uscis.gov/avoid-scams/find-legal-services",
         ),
       ],

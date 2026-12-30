@@ -468,13 +468,13 @@ class _ConversationBody extends ConsumerWidget {
     }
 
     if (state.messages.isEmpty && !state.isSending) {
-      final narrow = MediaQuery.sizeOf(context).width < 380;
+      final narrow = MediaQuery.sizeOf(context).width < 430;
       return ListView(
-        padding: EdgeInsets.fromLTRB(24, narrow ? 8 : 24, 24, 12),
+        padding: EdgeInsets.fromLTRB(24, narrow ? 8 : 24, 24, 36),
         children: [
           SizedBox(height: narrow ? 4 : 24),
-          Center(child: AssistantOrb(size: narrow ? 64 : 80)),
-          SizedBox(height: narrow ? 14 : 22),
+          Center(child: AssistantOrb(size: narrow ? 56 : 80)),
+          SizedBox(height: narrow ? 10 : 22),
           Text(
             copy.emptyTitle,
             textAlign: TextAlign.center,
@@ -496,9 +496,9 @@ class _ConversationBody extends ConsumerWidget {
               fontSize: 16,
             ),
           ),
-          SizedBox(height: narrow ? 18 : 28),
+          SizedBox(height: narrow ? 12 : 28),
           LegalDisclaimer(language: language, compact: true),
-          SizedBox(height: narrow ? 18 : 28),
+          SizedBox(height: narrow ? 12 : 28),
           Text(
             copy.tryExample,
             textAlign: TextAlign.center,
