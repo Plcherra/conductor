@@ -114,6 +114,8 @@ class CalendarService {
     }
     final nonce = await nonceStore.read();
     if (nonce == null) {
+      final current = await load();
+      if (current.connected) return;
       throw StateError("oauth_complete_failed");
     }
     final response = await client.functions.invoke(

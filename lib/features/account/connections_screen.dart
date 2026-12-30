@@ -66,15 +66,6 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
     final sessions = await _store.load();
     final linked = await _linkedStore.load();
     final flag = Uri.base.queryParameters["calendar"];
-    final ticket = Uri.base.queryParameters["ticket"];
-    var connectFailed = false;
-    if (flag == "pending" && ticket != null && ticket.isNotEmpty) {
-      try {
-        await widget.calendarService.completeConnect(ticket);
-      } catch (_) {
-        connectFailed = true;
-      }
-    }
     final calendar = await widget.calendarService.load();
     if (!mounted) return;
     setState(() {
@@ -85,10 +76,12 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
       if (flag == "connected" || (flag == "pending" && calendar.connected)) {
         _calendarNotice = _l10n.calendarConnected;
         _calendarError = null;
-      } else if (flag == "error" || connectFailed) {
+      } else if (flag == "error" || (flag == "pending" && !calendar.connected)) {
         _calendarError = _l10n.calendarConnectFailed;
       } else if (calendar.failed) {
         _calendarError = _l10n.calendarLoadFailed;
+      } else {
+        _calendarError = null;
       }
       if (linked.syncFailed) {
         _syncError = _l10n.accountsSyncFailed;
