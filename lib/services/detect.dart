@@ -119,8 +119,9 @@ String detectIntent(String input) {
   if (RegExp(r"rmv|registry of motor|dmv").hasMatch(text)) {
     return "rmv_appointment";
   }
-  if (RegExp(r"cl[ií]nica|m[eé]dico|doctor|consulta|hospital|sa[uú]de|salud")
-      .hasMatch(text)) {
+  if (RegExp(
+    r"cl[ií]nica|\bclinic\b|m[eé]dico|doctor|consulta|hospital|sa[uú]de|salud",
+  ).hasMatch(text)) {
     return "clinic_appointment";
   }
   if (RegExp(

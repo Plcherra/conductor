@@ -19,11 +19,13 @@ The compiled site is not stored in git. From a fresh clone, build it with one co
 npm run build
 ```
 
-That runs `scripts/build-web.mjs`, which calls `flutter build web --release --base-href / --output public`. Then serve the local build:
+That runs `scripts/build-web.mjs`, which builds the Flutter app to `public/app` with `--base-href /app/` and then builds the marketing site into `public`. Then serve the local build:
 
 ```bash
 npm start
 ```
+
+The marketing site is at `http://127.0.0.1:43191/`. The Flutter app is at `http://127.0.0.1:43191/app/`.
 
 The app starts in **local assistant** mode, so you can try it immediately with no API keys.
 
@@ -97,11 +99,35 @@ lib/
   features/rmv/   Massachusetts RMV packet, official myRMV handoff, call practice
   features/tasks/ MyChart, MassHealth, and other-state DMV flows
 backend/          Express API with mock + OpenAI modes
-scripts/          web build and local static server
+site/             static marketing site, privacy, terms, and contact pages
+scripts/          web build, Vercel build, and local static server
 supabase/         Elpis tables and row-level security
 ```
 
-GitHub Actions runs `flutter analyze`, `flutter test`, the backend tests, and `flutter build web` on pull requests and on pushes to `main`. The workflow uploads the web build as an artifact and does not deploy it.
+GitHub Actions runs `flutter analyze`, `flutter test`, the backend tests, the marketing-site build, and `flutter build web` on pull requests and on pushes to `main`. The workflow uploads the combined web build as an artifact and does not deploy it.
+
+## Marketing site
+
+The public pages live in `site/` and are plain HTML, CSS, and a little JavaScript. They are not part of the Flutter bundle. The generator writes Portuguese, Spanish, and English versions of the home page, privacy policy, terms, and contact page. The first visit follows the browser language and falls back to English. The canonical domain is `https://helloelpis.com`. Change the legal entity name and support email in `site/config.json` before a public launch. `support@helloelpis.com` is still a placeholder until that mailbox exists.
+
+To build only the marketing site:
+
+```bash
+npm run build:site
+```
+
+## Hosting on Vercel
+
+Do not create the Vercel project from this repository's CI. When you are ready:
+
+1. In Vercel, import the GitHub repository. Leave the framework preset as Other.
+2. Keep the build command and output directory from `vercel.json`. The build command is `node scripts/vercel-build.mjs`. That script installs Flutter 3.50.4 on the Vercel builder if needed, builds the Flutter web app into `public/app` with base href `/app/`, and builds the marketing site into `public`.
+3. After the first deploy, add the custom domain `helloelpis.com` and `www.helloelpis.com` if you want both. The site already uses `https://helloelpis.com` in canonical tags, hreflang tags, the sitemap, and the privacy and terms pages.
+4. In the Supabase Auth URL settings, add `https://helloelpis.com/app/` as a redirect URL.
+
+Vercel cannot run Flutter by itself, so the build command clones Flutter during the Vercel build. GitHub Actions already builds the same files for CI, but production deploys stay on Vercel's Git integration. This repository does not deploy and does not create a Vercel project.
+
+The privacy policy and terms are drafts for the current app. Have a lawyer review them before a public launch.
 
 ## Official sites and calls
 

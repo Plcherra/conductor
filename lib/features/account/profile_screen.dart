@@ -1,6 +1,7 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../core/legal_links.dart";
 import "../../core/locale_config.dart";
 import "../../core/theme.dart";
 import "../../features/tasks/state_dmvs.dart";
@@ -24,7 +25,7 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: ElpisColors.ivory,
       appBar: AppBar(
-        automaticallyImplyLeading: false,
+        automaticallyImplyLeading: Navigator.of(context).canPop(),
         title: Text(l10n.yourAccount),
         actions: [
           if (ref.watch(authControllerProvider).signedIn)
@@ -123,6 +124,8 @@ class ProfileScreen extends ConsumerWidget {
             l10n.profileSavedHelp,
             style: const TextStyle(color: ElpisColors.muted, height: 1.4),
           ),
+          const SizedBox(height: 8),
+          LegalLinks(language: profile.language),
         ],
       ),
     );

@@ -66,7 +66,7 @@ export async function completeWithOpenAI({ message, language, history, config, d
 
   const parsed = JSON.parse(content);
   return {
-    language: parsed.language === "es" ? "es" : "pt",
+    language: parsed.language === "es" || parsed.language === "en" ? parsed.language : "pt",
     intent: parsed.intent || "general_help",
     reply: String(parsed.reply || "").trim(),
     nextSteps: Array.isArray(parsed.nextSteps) ? parsed.nextSteps.map(String) : [],

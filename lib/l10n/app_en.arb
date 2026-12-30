@@ -54,6 +54,8 @@
   "editProfile": "Edit profile",
   "settings": "Settings",
   "settingsLanguageHelp": "This language is used everywhere in Elpis. You can change it here.",
+  "privacy": "Privacy",
+  "terms": "Terms",
   "profileSavedHelp": "Elpis keeps this profile in your account. It never asks for passwords from other sites.",
   "hello": "Hello",
   "helloName": "Hello, {name}",

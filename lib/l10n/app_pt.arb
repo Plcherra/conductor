@@ -54,6 +54,8 @@
   "editProfile": "Editar perfil",
   "settings": "Configurações",
   "settingsLanguageHelp": "Este idioma vale para o Elpis inteiro. Você pode mudar aqui.",
+  "privacy": "Privacidade",
+  "terms": "Termos",
   "profileSavedHelp": "O Elpis guarda este perfil na sua conta. Ele nunca pede a senha de outros sites.",
   "hello": "Olá",
   "helloName": "Olá, {name}",

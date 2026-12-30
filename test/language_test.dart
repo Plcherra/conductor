@@ -56,6 +56,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 80));
     expect(find.text("Configurações"), findsOneWidget);
     expect(find.text("Idioma"), findsOneWidget);
+    expect(find.text("Privacidade"), findsOneWidget);
+    expect(find.text("Termos"), findsOneWidget);
 
     await tester.tap(find.byKey(const Key("settings-language-en")));
     await tester.pump();
@@ -63,6 +65,9 @@ void main() {
 
     expect(find.text("Settings"), findsOneWidget);
     expect(find.text("Language"), findsOneWidget);
+    expect(find.text("Privacy"), findsOneWidget);
+    expect(find.text("Terms"), findsOneWidget);
+    expect(find.text("Privacidade"), findsNothing);
     expect(find.text("Configurações"), findsNothing);
     expect(find.text("Chat"), findsOneWidget);
     expect(find.text("Services"), findsOneWidget);
@@ -105,7 +110,12 @@ void main() {
     await tester.tap(find.byKey(const Key("settings-language-es")));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
-    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    final settingsBack = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.byIcon(Icons.arrow_back),
+    );
+    expect(settingsBack, findsOneWidget);
+    await tester.tap(settingsBack);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 

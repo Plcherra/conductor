@@ -21,7 +21,8 @@ run("flutter", [
   "web",
   "--release",
   "--base-href",
-  "/",
+  "/app/",
   "--output",
-  "public",
+  "public/app",
 ]);
+run("node", ["site/build.mjs", "--out", "public"]);

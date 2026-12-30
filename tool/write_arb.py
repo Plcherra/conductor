@@ -111,6 +111,8 @@ add(
     "Este idioma vale para o Elpis inteiro. Você pode mudar aqui.",
     "Este idioma se usa en todo Elpis. Puedes cambiarlo aquí.",
 )
+add("privacy", "Privacy", "Privacidade", "Privacidad")
+add("terms", "Terms", "Termos", "Términos")
 add(
     "profileSavedHelp",
     "Elpis keeps this profile in your account. It never asks for passwords from other sites.",

@@ -421,6 +421,18 @@ abstract class AppLocalizations {
   /// **'This language is used everywhere in Elpis. You can change it here.'**
   String get settingsLanguageHelp;
 
+  /// No description provided for @privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacy;
+
+  /// No description provided for @terms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms'**
+  String get terms;
+
   /// No description provided for @profileSavedHelp.
   ///
   /// In en, this message translates to:

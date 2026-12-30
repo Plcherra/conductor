@@ -42,6 +42,7 @@ void main() {
     "detects MyChart, MassHealth, plate renewal, and another state's DMV",
     () {
       expect(detectIntent("Preciso entrar no MyChart."), "mychart");
+      expect(detectIntent("I need to book a clinic appointment."), "clinic_appointment");
       expect(detectIntent("Preciso de ajuda com o MassHealth."), "masshealth");
       expect(detectIntent("Quero renovar a placa do carro."), "plate_renewal");
       expect(
@@ -151,6 +152,8 @@ void main() {
     expect(find.text("Sua conta"), findsOneWidget);
     expect(find.text("Editar perfil"), findsOneWidget);
     expect(find.text("Ana"), findsOneWidget);
+    expect(find.text("Privacidade"), findsOneWidget);
+    expect(find.text("Termos"), findsOneWidget);
   });
 
   testWidgets("account screen can create an account or sign in", (
@@ -177,6 +180,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.text("Esqueci minha senha"), findsOneWidget);
+    expect(find.text("Privacidade"), findsOneWidget);
+    expect(find.text("Termos"), findsOneWidget);
   });
 
   testWidgets("onboarding starts with language, then country and state", (

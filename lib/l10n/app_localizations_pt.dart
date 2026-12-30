@@ -181,6 +181,12 @@ class AppLocalizationsPt extends AppLocalizations {
       'Este idioma vale para o Elpis inteiro. Você pode mudar aqui.';
 
   @override
+  String get privacy => 'Privacidade';
+
+  @override
+  String get terms => 'Termos';
+
+  @override
   String get profileSavedHelp =>
       'O Elpis guarda este perfil na sua conta. Ele nunca pede a senha de outros sites.';
 

@@ -1,6 +1,7 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../core/legal_links.dart";
 import "../../core/theme.dart";
 import "../../l10n/strings.dart";
 import "../../state/auth_controller.dart";
@@ -220,6 +221,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             Text(
               l10n.authPrivacy,
               style: const TextStyle(color: ElpisColors.muted, height: 1.4),
+            ),
+            const SizedBox(height: 8),
+            LegalLinks(
+              language: ref.watch(profileControllerProvider).profile.language,
             ),
           ],
         ),
