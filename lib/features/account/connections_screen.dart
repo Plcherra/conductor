@@ -1,6 +1,5 @@
 import "package:material_ui/material_ui.dart";
 
-import "../../core/locale_formats.dart";
 import "../../core/theme.dart";
 import "../../features/account/service_session_screen.dart";
 import "../../features/rmv/link_opener.dart";
@@ -8,9 +7,10 @@ import "../../features/tasks/state_dmvs.dart";
 import "../../l10n/strings.dart";
 import "../../plugins/connectable_catalog.dart";
 import "../../services/calendar_service.dart";
-import "../../services/linked_account_store.dart";
 import "../../services/service_session_store.dart";
-import "../../services/sync_failure.dart";
+import "widgets/calendar_connection_card.dart";
+import "widgets/official_service_card.dart";
+import "widgets/unavailable_connection_card.dart";
 
 class ConnectionsScreen extends StatefulWidget {
   const ConnectionsScreen({
@@ -18,14 +18,12 @@ class ConnectionsScreen extends StatefulWidget {
     required this.language,
     required this.stateCode,
     this.inShell = false,
-    this.linkedAccountStore = const LinkedAccountStore(),
     this.calendarService = const CalendarService(),
   });
 
   final String language;
   final String stateCode;
   final bool inShell;
-  final LinkedAccountStore linkedAccountStore;
   final CalendarService calendarService;
 
   @override
@@ -34,17 +32,12 @@ class ConnectionsScreen extends StatefulWidget {
 
 class _ConnectionsScreenState extends State<ConnectionsScreen> {
   final _store = ServiceSessionStore();
-  LinkedAccountStore get _linkedStore => widget.linkedAccountStore;
   Map<String, ServiceSession> _sessions = {};
-  Set<String> _linked = {};
   CalendarSnapshot _calendar = const CalendarSnapshot(connected: false);
   bool _ready = false;
   bool _calendarBusy = false;
-  String? _syncError;
   String? _calendarError;
   String? _calendarNotice;
-  Future<void> Function()? _retrySync;
-  final _pendingLinked = <String, bool>{};
 
   AppLocalizations get _l10n => l10nFor(widget.language);
 
@@ -57,20 +50,18 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   @override
   void didUpdateWidget(covariant ConnectionsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.language != widget.language && _syncError != null) {
+    if (oldWidget.language != widget.language) {
       _restore();
     }
   }
 
   Future<void> _restore() async {
     final sessions = await _store.load();
-    final linked = await _linkedStore.load();
     final flag = Uri.base.queryParameters["calendar"];
     final calendar = await widget.calendarService.load();
     if (!mounted) return;
     setState(() {
       _sessions = sessions;
-      _linked = linked.ids;
       _calendar = calendar;
       _ready = true;
       if (flag == "connected" || (flag == "pending" && calendar.connected)) {
@@ -82,13 +73,6 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
         _calendarError = _l10n.calendarLoadFailed;
       } else {
         _calendarError = null;
-      }
-      if (linked.syncFailed) {
-        _syncError = _l10n.accountsSyncFailed;
-        _retrySync = _restore;
-      } else if (_pendingLinked.isEmpty) {
-        _syncError = null;
-        _retrySync = null;
       }
     });
   }
@@ -131,50 +115,6 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
       }
     } finally {
       if (mounted) setState(() => _calendarBusy = false);
-    }
-  }
-
-  void _showLinkedSaveError() {
-    setState(() {
-      _syncError = _l10n.linkedSaveFailed;
-      _retrySync = _retryPendingLinked;
-    });
-  }
-
-  Future<void> _retryPendingLinked() async {
-    final pending = Map<String, bool>.from(_pendingLinked);
-    for (final entry in pending.entries) {
-      await _setLinked(entry.key, entry.value);
-    }
-  }
-
-  Future<void> _setLinked(String id, bool linked) async {
-    try {
-      await _linkedStore.setLinked(id, linked);
-      if (!mounted) return;
-      setState(() {
-        if (linked) {
-          _linked.add(id);
-        } else {
-          _linked.remove(id);
-        }
-        _pendingLinked.remove(id);
-        if (_pendingLinked.isEmpty) {
-          _syncError = null;
-          _retrySync = null;
-        }
-      });
-    } on SyncFailure {
-      if (!mounted) return;
-      setState(() {
-        if (linked) {
-          _linked.add(id);
-        } else {
-          _linked.remove(id);
-        }
-        _pendingLinked[id] = linked;
-      });
-      _showLinkedSaveError();
     }
   }
 
@@ -235,28 +175,6 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
               children: [
-                if (_syncError != null) ...[
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _syncError!,
-                          style: TextStyle(
-                            color: ElpisColors.clay,
-                            height: 1.4,
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: _retrySync == null
-                            ? null
-                            : () => _retrySync!(),
-                        child: Text(l10n.retry),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                ],
                 Text(
                   l10n.connectionsIntro,
                   style: TextStyle(height: 1.45, fontSize: 16),
@@ -287,260 +205,48 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   }
 
   Widget _connectCard(ConnectableAccount account) {
-    if (account.id == "google-calendar") return _calendarCard();
-    if (account.id == "gmail") return _comingSoonCard(account);
-    final l10n = _l10n;
-    final linked = _linked.contains(account.id);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: ElpisColors.paper,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: ElpisColors.line),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              account.title,
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              linked ? l10n.sampleConnected : account.body(widget.language),
-              style: TextStyle(color: ElpisColors.muted, height: 1.4),
-            ),
-            if (linked) ...[
-              const SizedBox(height: 8),
-              Text(
-                _sampleLine(account.id),
-                style: const TextStyle(height: 1.4),
-              ),
-            ],
-            const SizedBox(height: 12),
-            if (account.canSampleConnect)
-              FilledButton(
-                onPressed: () => _setLinked(account.id, !linked),
-                style: FilledButton.styleFrom(
-                  backgroundColor: ElpisColors.sage,
-                ),
-                child: Text(linked ? l10n.removeSample : l10n.connectSample),
-              )
-            else
-              Text(
-                l10n.noRealConnectionYet,
-                style: TextStyle(color: ElpisColors.muted),
-              ),
-          ],
-        ),
-      ),
+    if (account.id == "google-calendar") {
+      return CalendarConnectionCard(
+        language: widget.language,
+        calendar: _calendar,
+        busy: _calendarBusy,
+        notice: _calendarNotice,
+        error: _calendarError,
+        onRetry: _restore,
+        onConnect: _connectCalendar,
+        onDisconnect: _disconnectCalendar,
+      );
+    }
+    if (account.id == "gmail") {
+      return ComingSoonConnectionCard(
+        account: account,
+        language: widget.language,
+      );
+    }
+    return UnavailableConnectionCard(
+      account: account,
+      language: widget.language,
+      statusLabel: _l10n.noRealConnectionYet,
     );
-  }
-
-  Widget _comingSoonCard(ConnectableAccount account) {
-    final l10n = _l10n;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: ElpisColors.paper,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: ElpisColors.line),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              account.title,
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              account.body(widget.language),
-              style: TextStyle(color: ElpisColors.muted, height: 1.4),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              l10n.comingSoon,
-              style: TextStyle(color: ElpisColors.muted),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _calendarCard() {
-    final l10n = _l10n;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: ElpisColors.paper,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: ElpisColors.line),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              "Google Calendar",
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              _calendar.connected
-                  ? l10n.calendarConnected
-                  : l10n.calendarBody,
-              style: TextStyle(color: ElpisColors.muted, height: 1.4),
-            ),
-            if (_calendarNotice != null) ...[
-              const SizedBox(height: 8),
-              Text(_calendarNotice!, style: TextStyle(height: 1.4)),
-            ],
-            if (_calendarError != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                _calendarError!,
-                style: TextStyle(color: ElpisColors.clay, height: 1.4),
-              ),
-              TextButton(
-                onPressed: _calendarBusy ? null : _restore,
-                child: Text(l10n.retry),
-              ),
-            ],
-            if (_calendar.connected) ...[
-              const SizedBox(height: 8),
-              Text(
-                l10n.calendarUpcoming,
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: ElpisColors.sage,
-                ),
-              ),
-              const SizedBox(height: 6),
-              if (_calendar.failed)
-                const SizedBox.shrink()
-              else if (_calendar.events.isEmpty)
-                Text(l10n.calendarEmpty, style: const TextStyle(height: 1.4))
-              else
-                ..._calendar.events.map((event) {
-                  final when = event.start == null
-                      ? ""
-                      : "${LocaleFormats.date(event.start!.toLocal(), widget.language)} ${LocaleFormats.time(event.start!.toLocal(), widget.language)}";
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Text(
-                      when.isEmpty ? event.summary : "$when · ${event.summary}",
-                      style: const TextStyle(height: 1.4),
-                    ),
-                  );
-                }),
-            ],
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: _calendarBusy
-                  ? null
-                  : (_calendar.connected
-                        ? _disconnectCalendar
-                        : _connectCalendar),
-              style: FilledButton.styleFrom(
-                backgroundColor: ElpisColors.sage,
-              ),
-              child: Text(
-                _calendar.connected
-                    ? l10n.calendarDisconnect
-                    : l10n.calendarConnect,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _sampleLine(String id) {
-    if (id == "google-calendar") return _l10n.sampleCalendar;
-    return _l10n.sampleMail;
   }
 
   Widget _card(OfficialService service) {
-    final l10n = _l10n;
     final status = _sessions[service.id]?.status ?? ServiceSession.idle;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: ElpisColors.paper,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: ElpisColors.line),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              service.title,
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
+    return OfficialServiceCard(
+      language: widget.language,
+      service: service,
+      status: status,
+      onStart: () async {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ServiceSessionScreen(
+              language: widget.language,
+              service: service,
             ),
-            const SizedBox(height: 4),
-            Text(
-              _statusLabel(status, service),
-              style: TextStyle(color: ElpisColors.muted, height: 1.4),
-            ),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: () async {
-                await Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => ServiceSessionScreen(
-                      language: widget.language,
-                      service: service,
-                    ),
-                  ),
-                );
-                await _restore();
-              },
-              style: FilledButton.styleFrom(
-                backgroundColor: ElpisColors.sage,
-              ),
-              child: Text(l10n.start),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+        await _restore();
+      },
     );
-  }
-
-  String _statusLabel(String status, OfficialService service) {
-    final l10n = _l10n;
-    if (service.kind == "uscis") {
-      switch (status) {
-        case ServiceSession.opened:
-          return l10n.uscisOpened;
-        case ServiceSession.signedIn:
-          return l10n.uscisChecked;
-        case ServiceSession.blocked:
-          return l10n.uscisBlocked;
-        default:
-          return l10n.uscisIdle;
-      }
-    }
-    switch (status) {
-      case ServiceSession.opened:
-        return l10n.loginOpened;
-      case ServiceSession.signedIn:
-        return l10n.loginSignedIn;
-      case ServiceSession.blocked:
-        return l10n.loginBlocked;
-      case ServiceSession.noAccount:
-        return l10n.loginNoAccount;
-      default:
-        return l10n.loginIdle;
-    }
   }
 }

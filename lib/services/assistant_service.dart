@@ -1,11 +1,7 @@
 import "dart:convert";
 
-import "package:http/http.dart" as http;
 import "package:supabase_flutter/supabase_flutter.dart";
 
-import "../core/config.dart";
-import "../core/locale_config.dart";
-import "../l10n/strings.dart";
 import "../models/assistant_reply.dart";
 import "../models/chat_message.dart";
 import "detect.dart";
@@ -23,19 +19,13 @@ class ChatFailure implements Exception {
 class AssistantService {
   AssistantService({
     MockAssistant? mock,
-    http.Client? client,
-    String? baseUrl,
     this.forceLiveChat = false,
-  }) : _mock = mock ?? const MockAssistant(),
-       _client = client ?? http.Client(),
-       _baseUrl = (baseUrl ?? AppConfig.apiBaseUrl).trim();
+  }) : _mock = mock ?? const MockAssistant();
 
   final MockAssistant _mock;
-  final http.Client _client;
-  final String _baseUrl;
   final bool forceLiveChat;
 
-  bool get usesRemote => usesLiveChat || _baseUrl.isNotEmpty;
+  bool get usesRemote => usesLiveChat;
 
   bool get usesLiveChat => forceLiveChat || ElpisSupabase.ready;
 
@@ -61,68 +51,13 @@ class AssistantService {
       );
     }
 
-    if (_baseUrl.isEmpty) {
-      return _mock.respond(
-        message: message,
-        language: language,
-        history: history,
-        profileState: profileState,
-        dialect: dialect,
-        countryCode: countryCode,
-      );
-    }
-
-    try {
-      final response = await _client
-          .post(
-            Uri.parse("$_baseUrl/api/chat"),
-            headers: {"Content-Type": "application/json"},
-            body: jsonEncode({
-              "message": message,
-              "language": language,
-              "profileState": profileState,
-              "dialect": dialect,
-              "countryCode": countryCode,
-              "history": history
-                  .map(
-                    (item) => {
-                      "role": item.role.name,
-                      "content": item.text,
-                      "reply": item.isUser ? null : item.text,
-                      "englishScript": item.englishScript,
-                    },
-                  )
-                  .toList(),
-            }),
-          )
-          .timeout(const Duration(seconds: 20));
-
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        return AssistantReply.fromJson(
-          jsonDecode(response.body) as Map<String, dynamic>,
-        );
-      }
-    } catch (_) {
-      // Fall through to the local assistant.
-    }
-
-    final fallback = await _mock.respond(
+    return _mock.respond(
       message: message,
       language: language,
       history: history,
       profileState: profileState,
       dialect: dialect,
       countryCode: countryCode,
-    );
-    return AssistantReply(
-      language: fallback.language,
-      intent: fallback.intent,
-      reply: fallback.reply,
-      nextSteps: fallback.nextSteps,
-      englishScript: fallback.englishScript,
-      suggestions: fallback.suggestions,
-      source: "mock-fallback",
-      warning: l10nFor(LocaleConfig.normalize(language)).serverFallback,
     );
   }
 

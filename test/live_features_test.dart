@@ -1,7 +1,9 @@
 import "package:elpis/core/locale_config.dart";
 import "package:elpis/features/account/connections_screen.dart";
+import "package:elpis/features/chat/chat_errors.dart";
 import "package:elpis/features/chat/chat_screen.dart";
 import "package:elpis/l10n/strings.dart";
+import "package:elpis/plugins/connectable_catalog.dart";
 import "package:elpis/models/assistant_reply.dart";
 import "package:elpis/models/chat_message.dart";
 import "package:elpis/services/assistant_service.dart";
@@ -37,6 +39,22 @@ void main() {
       expect(l10n.comingSoon, isNotEmpty);
     }
     expect(l10nFor("en").comingSoon, isNot(l10nFor("pt").comingSoon));
+  });
+
+  test("chat error codes map to localized retry text", () {
+    expect(chatErrorText("rate_limited", "pt"), l10nFor("pt").chatRateLimited);
+    expect(chatErrorText("too_long", "es"), l10nFor("es").chatTooLong);
+    expect(chatErrorText("unauthorized", "en"), l10nFor("en").chatUnauthorized);
+    expect(chatErrorText("chat_failed", "pt"), l10nFor("pt").errorRetry);
+    expect(chatErrorText("unknown_code", "en"), l10nFor("en").errorRetry);
+  });
+
+  test("connectable catalog keeps Gmail and Calendar without mail stubs", () {
+    final ids = ConnectableCatalog.all.map((account) => account.id).toList();
+    expect(ids, containsAll(["gmail", "google-calendar"]));
+    expect(ids, isNot(contains("outlook")));
+    expect(ids, isNot(contains("yahoo")));
+    expect(AssistantService().usesRemote, isFalse);
   });
 
   testWidgets("chat shows a localized loading state while a reply is pending", (
@@ -121,6 +139,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 80));
 
     expect(find.text("Gmail"), findsOneWidget);
+    expect(find.text("Outlook"), findsNothing);
+    expect(find.text("Yahoo Mail"), findsNothing);
     expect(find.text("Em breve."), findsWidgets);
     await tester.scrollUntilVisible(
       find.text("Conectar Google Calendar"),

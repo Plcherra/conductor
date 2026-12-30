@@ -1,18 +1,11 @@
 /// Compile-time configuration.
 ///
-/// Run against the local backend with:
-/// `flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8787`
-///
-/// Leave [apiBaseUrl] empty to use the in-app mock assistant.
-///
 /// Auth emails redirect to [authRedirectTo]. Override the production URL with
 /// `--dart-define=APP_URL=http://localhost:43191/app/`. When [appUrl] is empty
 /// and the page is on localhost, the current origin is used so local sign-up
 /// confirmation returns to the running app.
 class AppConfig {
   const AppConfig._();
-
-  static const apiBaseUrl = String.fromEnvironment("API_BASE_URL");
 
   static const supabaseUrl = String.fromEnvironment(
     "SUPABASE_URL",
@@ -30,8 +23,6 @@ class AppConfig {
     "APP_URL",
     defaultValue: "https://helloelpis.com/app/",
   );
-
-  static bool get hasRemoteBackend => apiBaseUrl.trim().isNotEmpty;
 
   static bool get hasSupabase =>
       supabaseUrl.trim().isNotEmpty && supabasePublishableKey.trim().isNotEmpty;

@@ -11,10 +11,6 @@ coverage/
 .idea/
 .vscode/
 
-# Backend
-backend/node_modules/
-backend/.env
-
 # Secrets
 .env
 *.pem

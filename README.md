@@ -1,8 +1,14 @@
 # Elpis
 
-Elpis is an assistant for Portuguese, Spanish, and English speakers in the United States. The app starts by asking for a language, then an Elpis account, then a name, country, and US state. After that, the home screen is the chat. The chosen language applies to the whole app and can be changed in Settings. On a phone, the bottom bar opens Chat, Services, Accounts, and Account. On a wide screen, skills, services, and accounts sit beside the conversation. Signed-in chat goes through the `chat` Edge Function and Grok. Google Calendar can be connected with read-only Google authorization. Gmail stays marked coming soon. Outlook and Yahoo Mail still show a labeled sample. myRMV, MyMassGov, DMV, USCIS, and Social Security accounts cannot be handed to Elpis. For a plate renewal or an RMV appointment, Elpis prepares the official steps, and you finish on myRMV.
+Elpis is a trilingual (Portuguese, Spanish, and English) AI assistant for immigrants in the United States. The app asks for a language, then an Elpis account, then a name, country, and US state. After that, the home screen is the chat. The chosen language applies to the whole app and can be changed in Settings. On a phone, the bottom bar opens Chat, Services, Accounts, and Account. On a wide screen, skills, services, and accounts sit beside the conversation.
 
-Unsigned local runs and widget tests still use the in-app mock assistant. An optional Node.js backend can sit in front of OpenAI (or a compatible API). Elpis can prepare a packet, open the official site, and help with a call for Massachusetts RMV, other state DMVs, MyChart, and MassHealth. The user logs in and submits themselves. Elpis does not take over the phone or browser, and it never asks for a password.
+Signed-in chat goes through the `chat` Edge Function. Grok (xAI) is the brain. Google Calendar can be connected with read-only Google authorization. Gmail is marked coming soon. myRMV, MyMassGov, DMV, USCIS, and Social Security accounts cannot be handed to Elpis. For a plate renewal or an RMV appointment, Elpis prepares the official steps, and you finish on myRMV.
+
+The public site is `https://helloelpis.com`. The Flutter web app is at `https://helloelpis.com/app/`. Hosting is Vercel. DNS is on Cloudflare. Auth email uses Resend as the custom SMTP sender.
+
+Unsigned local runs and widget tests still use the in-app mock assistant, because they have no Supabase session. After sign-in, chat uses Grok through the `chat` Edge Function.
+
+Elpis can prepare a packet, open the official site, and help with a call for Massachusetts RMV, other state DMVs, MyChart, and MassHealth. The user logs in and submits themselves. Elpis does not take over the phone or browser, and it never asks for a password.
 
 ## Run the Flutter app
 
@@ -27,8 +33,6 @@ npm start
 
 The marketing site is at `http://127.0.0.1:43191/`. The Flutter app is at `http://127.0.0.1:43191/app/`.
 
-Without a signed-in Supabase session, the app uses the **local assistant**, so widget tests and unsigned local runs still work. After sign-in, chat uses the `chat` Edge Function.
-
 ### Example conversation
 
 1. Choose **Português**, **Español**, or **English**, create an Elpis account with email and password, then enter a name, country, and US state.
@@ -38,50 +42,16 @@ Without a signed-in Supabase session, the app uses the **local assistant**, so w
 5. For an RMV visit, use **Preparar o horário**, enter the city, then open myRMV. The personal booking link arrives by email and expires in 24 hours.
 6. For a license, use **Preparar renovação** to build a packet, then open the official myRMV site and submit it yourself.
 7. Use **Ligar para o RMV** to practice the call and dial the official Contact Center from your phone.
-8. Open **Contas e conexões** to connect Google Calendar, see Gmail marked coming soon, connect a sample Outlook or Yahoo account, or start an official myRMV, MassHealth, MyChart, USCIS, or Social Security session.
+8. Open **Contas e conexões** to connect Google Calendar, see Gmail marked coming soon, or start an official myRMV, MassHealth, MyChart, USCIS, or Social Security session.
 9. Try **Preciso entrar no MyChart.**, **Preciso de ajuda com o MassHealth.**, **Quero ver o status do meu caso no USCIS.**, or **Quero renovar a carteira na Califórnia.**
 
 You can also type freely, for example `Preciso marcar horário no RMV.`
 
-Each person creates an Elpis account with email and password. Conversation history, the profile, official session notes, and sample account flags belong to that account. Row-level security keeps one person from reading another person's rows. Elpis does not store Social Security numbers, full license numbers, or passwords for RMV, MyChart, MassHealth, or email.
+Each person creates an Elpis account with email and password. Conversation history, the profile, and official session notes belong to that account. Row-level security keeps one person from reading another person's rows. Elpis does not store Social Security numbers, full license numbers, or passwords for RMV, MyChart, MassHealth, or email.
 
-The Flutter app uses the public Supabase URL and publishable key. You can override them with `--dart-define=SUPABASE_URL=...` and `--dart-define=SUPABASE_PUBLISHABLE_KEY=...`. Never put a secret or service-role key in the app.
+The Flutter app uses the public Supabase URL and publishable key. You can override them with `--dart-define=SUPABASE_URL=...` and `--dart-define=SUPABASE_PUBLISHABLE_KEY=...`. Never put a secret, service-role key, or xAI key in the app.
 
-If the Elpis project still requires email confirmation, a new account has to confirm the email before sign-in. Password reset emails need the app URL in the project's Auth redirect list.
-
-## Optional backend
-
-The backend detects language and intent, returns a reply in the user's language, and can generate an English call script.
-
-```bash
-cd backend
-cp .env.example .env
-npm install
-npm start
-```
-
-The API listens on `http://127.0.0.1:8787`.
-
-- `GET /health`
-- `POST /api/chat` with `{ "message": "...", "language": "pt" | "es" | "en", "history": [] }`
-
-If `OPENAI_API_KEY` is empty, the backend uses the same mock assistant as the app. To use a real model, put the key in `backend/.env`:
-
-```bash
-OPENAI_API_KEY=sk-...
-OPENAI_BASE_URL=https://api.openai.com/v1
-OPENAI_MODEL=gpt-4o-mini
-```
-
-Point Flutter at the backend:
-
-```bash
-flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8787
-```
-
-On a phone or emulator, use your machine's LAN address instead of `127.0.0.1`. If the backend is down, the app falls back to the local assistant.
-
-Never put the OpenAI key in the Flutter app. Keep it on the server.
+If the Elpis project still requires email confirmation, a new account has to confirm the email before sign-in. Password reset emails need the app URL in the project's Auth redirect list. Branded confirmation and reset mail is sent through Resend. Setup notes are in `docs/auth-email-setup.md`.
 
 ## Supabase Edge Functions
 
@@ -109,7 +79,7 @@ Mitigation:
 
 A stolen ticket without the initiating nonce and matching Elpis session cannot finish the link.
 
-Gmail is not part of this change. The token table stores a `scopes` array so `gmail.readonly` can be added later without a new table.
+Gmail is not connected yet. The token table stores a `scopes` array so `gmail.readonly` can be added later without a new table.
 
 ### Secrets
 
@@ -158,7 +128,7 @@ Keep `https://helloelpis.com/app/` in the Auth redirect list. The Google OAuth c
 lib/
   core/           theme, copy, compile-time config
   models/         messages, replies, conversations, profile
-  services/       assistant client, mock engine, local stores, Supabase sync, voice stubs
+  services/       Grok chat client, mock engine for tests, local stores, Supabase sync
   plugins/        skills and service plugins
   state/          Riverpod chat and profile controllers
   features/account/ language-first onboarding and official account sessions
@@ -167,13 +137,12 @@ lib/
   features/shell/ mobile tabs for chat, services, accounts, and profile
   features/rmv/   Massachusetts RMV packet, official myRMV handoff, call practice
   features/tasks/ MyChart, MassHealth, and other-state DMV flows
-backend/          Express API with mock + OpenAI modes
 site/             static marketing site, privacy, terms, and contact pages
 scripts/          web build, Vercel build, and local static server
 supabase/         Elpis tables, row-level security, and Edge Functions
 ```
 
-GitHub Actions runs `flutter analyze`, `flutter test`, the Deno helper tests, the backend tests, the marketing-site build, and `flutter build web` on pull requests and on pushes to `main`. The workflow uploads the combined web build as an artifact and does not deploy it.
+GitHub Actions runs `flutter analyze`, `flutter test`, the Deno helper tests, the marketing-site build, and `flutter build web` on pull requests and on pushes to `main`. The workflow uploads the combined web build as an artifact and does not deploy it.
 
 ## Marketing site
 
@@ -191,7 +160,7 @@ Do not create the Vercel project from this repository's CI. When you are ready:
 
 1. In Vercel, import the GitHub repository. Leave the framework preset as Other.
 2. Keep the build command and output directory from `vercel.json`. The build command is `node scripts/vercel-build.mjs`. That script installs Flutter 3.50.4 on the Vercel builder if needed, builds the Flutter web app into `public/app` with base href `/app/`, and builds the marketing site into `public`.
-3. After the first deploy, add the custom domain `helloelpis.com` and `www.helloelpis.com` if you want both. The site already uses `https://helloelpis.com` in canonical tags, hreflang tags, the sitemap, and the privacy and terms pages.
+3. After the first deploy, add the custom domain `helloelpis.com` and `www.helloelpis.com` if you want both. Point Cloudflare DNS at Vercel. The site already uses `https://helloelpis.com` in canonical tags, hreflang tags, the sitemap, and the privacy and terms pages.
 4. In the Supabase Auth URL settings, add `https://helloelpis.com/app/` as a redirect URL.
 
 Vercel cannot run Flutter by itself, so the build command clones Flutter during the Vercel build. GitHub Actions already builds the same files for CI, but production deploys stay on Vercel's Git integration. This repository does not deploy and does not create a Vercel project.
@@ -216,15 +185,14 @@ After an RMV reply, Elpis can:
 
 On a desktop browser, **Ligar agora** may not place a call. Copy the number or use a phone.
 
-## Later: voice
+## Voice
 
-`lib/services/voice_gateway.dart` is the seam for speech-to-text and text-to-speech. The microphone button is already in the composer and currently explains that voice is coming soon.
+The microphone button is already in the composer and currently explains that voice is coming soon.
 
 ## Tests
 
 ```bash
 flutter analyze
 flutter test
-cd backend && npm ci && npm test
 deno test --allow-env supabase/functions/_shared/helpers_test.ts
 ```
