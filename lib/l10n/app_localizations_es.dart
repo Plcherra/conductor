@@ -367,7 +367,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gmailBody =>
-      'La conexión de Gmail llega pronto. Elpis solo lee el correo después de que autorices a Google. Nunca pide tu contraseña de Gmail.';
+      'Conecta Gmail para que Elpis lea correos recientes y explique un mensaje en tu idioma. Tú entras con Google. Elpis nunca pide tu contraseña de Gmail y no puede enviar ni borrar correos.';
 
   @override
   String get outlookBody =>
@@ -1242,4 +1242,85 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get themeElpis => 'Elpis';
+
+  @override
+  String get gmailConnect => 'Conectar Gmail';
+
+  @override
+  String get gmailAllow => 'Permitir acceso a Gmail';
+
+  @override
+  String get gmailConnected =>
+      'Gmail está conectado. Elpis puede leer el correo y explicar un mensaje.';
+
+  @override
+  String get gmailNeedsScope =>
+      'Google está conectado para Calendar. Permite Gmail para que Elpis lea correos recientes.';
+
+  @override
+  String get gmailDisconnect => 'Desconectar Google';
+
+  @override
+  String get gmailSearchHint => 'Buscar correo';
+
+  @override
+  String get gmailSearch => 'Buscar';
+
+  @override
+  String get gmailEmpty => 'No hay mensajes coincidentes.';
+
+  @override
+  String get gmailLoadFailed => 'No se pudo cargar Gmail. Inténtalo de nuevo.';
+
+  @override
+  String get gmailRecent => 'Correo reciente';
+
+  @override
+  String get gmailExplain => 'Explicar este correo';
+
+  @override
+  String gmailExplainPrompt(String subject) {
+    return 'Explica este correo: $subject';
+  }
+
+  @override
+  String get voiceListening => 'Escuchando… Habla en tu idioma.';
+
+  @override
+  String get voicePermissionDenied =>
+      'Se denegó el acceso al micrófono. Todavía puedes escribir en tu idioma.';
+
+  @override
+  String get voiceUnavailable =>
+      'La entrada de voz no está disponible en este dispositivo. Escribe, por favor.';
+
+  @override
+  String get voiceStop => 'Dejar de escuchar';
+
+  @override
+  String get deleteAccount => 'Eliminar cuenta';
+
+  @override
+  String get deleteAccountHelp =>
+      'Esto elimina para siempre tu cuenta de Elpis, las conversaciones, el perfil y Google Calendar conectado.';
+
+  @override
+  String get deleteAccountConfirmTitle => '¿Eliminar esta cuenta?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Esto no se puede deshacer. Se eliminarán las conversaciones, el perfil y las conexiones.';
+
+  @override
+  String get deleteAccountConfirm => 'Eliminar cuenta';
+
+  @override
+  String get deleteAccountCancel => 'Conservar cuenta';
+
+  @override
+  String get deleteAccountFailed =>
+      'No se pudo eliminar la cuenta. Inténtalo de nuevo.';
+
+  @override
+  String get deleteAccountBusy => 'Eliminando la cuenta...';
 }

@@ -742,7 +742,7 @@ abstract class AppLocalizations {
   /// No description provided for @gmailBody.
   ///
   /// In en, this message translates to:
-  /// **'Gmail connection is coming soon. Elpis will only read mail after you approve Google access. It never asks for your Gmail password.'**
+  /// **'Connect Gmail so Elpis can read recent mail and explain a message in your language. You sign in with Google. Elpis never asks for your Gmail password and cannot send or delete mail.'**
   String get gmailBody;
 
   /// No description provided for @outlookBody.
@@ -2244,6 +2244,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Elpis'**
   String get themeElpis;
+
+  /// No description provided for @gmailConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Gmail'**
+  String get gmailConnect;
+
+  /// No description provided for @gmailAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Gmail access'**
+  String get gmailAllow;
+
+  /// No description provided for @gmailConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Gmail is connected. Elpis can read mail and explain a message.'**
+  String get gmailConnected;
+
+  /// No description provided for @gmailNeedsScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Google is connected for Calendar. Allow Gmail so Elpis can read recent mail.'**
+  String get gmailNeedsScope;
+
+  /// No description provided for @gmailDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect Google'**
+  String get gmailDisconnect;
+
+  /// No description provided for @gmailSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search mail'**
+  String get gmailSearchHint;
+
+  /// No description provided for @gmailSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get gmailSearch;
+
+  /// No description provided for @gmailEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching messages.'**
+  String get gmailEmpty;
+
+  /// No description provided for @gmailLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load Gmail. Try again.'**
+  String get gmailLoadFailed;
+
+  /// No description provided for @gmailRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent mail'**
+  String get gmailRecent;
+
+  /// No description provided for @gmailExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain this email'**
+  String get gmailExplain;
+
+  /// No description provided for @gmailExplainPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain this email: {subject}'**
+  String gmailExplainPrompt(String subject);
+
+  /// No description provided for @voiceListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening… Speak in your language.'**
+  String get voiceListening;
+
+  /// No description provided for @voicePermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access was denied. You can still type in your language.'**
+  String get voicePermissionDenied;
+
+  /// No description provided for @voiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input is not available on this device. Please type instead.'**
+  String get voiceUnavailable;
+
+  /// No description provided for @voiceStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get voiceStop;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your Elpis account, conversations, profile, and connected Google Calendar.'**
+  String get deleteAccountHelp;
+
+  /// No description provided for @deleteAccountConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this account?'**
+  String get deleteAccountConfirmTitle;
+
+  /// No description provided for @deleteAccountConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone. Your conversations, profile, and connections will be removed.'**
+  String get deleteAccountConfirmBody;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep account'**
+  String get deleteAccountCancel;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete the account. Try again.'**
+  String get deleteAccountFailed;
+
+  /// No description provided for @deleteAccountBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting account...'**
+  String get deleteAccountBusy;
 }
 
 class _AppLocalizationsDelegate

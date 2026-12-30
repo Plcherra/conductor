@@ -11,6 +11,7 @@ class Composer extends StatelessWidget {
     required this.enabled,
     required this.onSend,
     required this.onVoice,
+    this.listening = false,
   });
 
   final TextEditingController controller;
@@ -18,6 +19,7 @@ class Composer extends StatelessWidget {
   final bool enabled;
   final VoidCallback onSend;
   final VoidCallback onVoice;
+  final bool listening;
 
   @override
   Widget build(BuildContext context) {
@@ -33,12 +35,17 @@ class Composer extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            tooltip: MediaQuery.sizeOf(context).width < 980 ? null : copy.voice,
+            tooltip: MediaQuery.sizeOf(context).width < 980
+                ? null
+                : (listening ? copy.voiceStop : copy.voice),
             onPressed: onVoice,
             visualDensity: narrow
                 ? VisualDensity.compact
                 : VisualDensity.standard,
-            icon: Icon(Icons.mic_none_rounded, color: ElpisColors.muted),
+            icon: Icon(
+              listening ? Icons.mic_rounded : Icons.mic_none_rounded,
+              color: listening ? ElpisColors.sage : ElpisColors.muted,
+            ),
           ),
           Expanded(
             child: TextField(

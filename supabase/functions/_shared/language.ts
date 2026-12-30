@@ -1,5 +1,4 @@
 export const MAX_CHAT_INPUT_LENGTH = 4000;
-export const CHAT_RATE_LIMIT_PER_HOUR = 40;
 export const CHAT_HISTORY_LIMIT = 20;
 
 export function normalizeLanguage(value: string | null | undefined): "pt" | "es" | "en" {

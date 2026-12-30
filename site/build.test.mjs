@@ -56,6 +56,12 @@ test("builds every marketing page in English, Portuguese, and Spanish", () => {
   assert.match(home, /hreflang="pt"/);
   const sitemap = readFileSync(join(out, "sitemap.xml"), "utf8");
   assert.match(sitemap, /https:\/\/helloelpis.com\/privacy/);
+  const aasa = readFileSync(join(out, ".well-known/apple-app-site-association"), "utf8");
+  assert.match(aasa, /com.helloelpis.app/);
+  const assetlinks = readFileSync(join(out, ".well-known/assetlinks.json"), "utf8");
+  assert.match(assetlinks, /com.helloelpis.app/);
+  const callback = readFileSync(join(out, "auth/callback/index.html"), "utf8");
+  assert.match(callback, /com.helloelpis.app:\/\/login-callback/);
 
   rmSync(out, { recursive: true, force: true });
 });

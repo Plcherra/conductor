@@ -255,6 +255,11 @@ void main() {
 
       expect(find.text("Já tenho conta"), findsNothing);
       expect(find.text("Gmail"), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text("Yahoo Mail"),
+        240,
+        scrollable: find.byType(Scrollable).last,
+      );
       expect(find.text("Yahoo Mail"), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text("iCloud Mail"),
@@ -514,11 +519,13 @@ void main() {
 
     final store = _FailingLinkedAccountStore();
     await tester.pumpWidget(
-      MaterialApp(
-        home: ConnectionsScreen(
-          language: "pt",
-          stateCode: "MA",
-          linkedAccountStore: store,
+      ProviderScope(
+        child: MaterialApp(
+          home: ConnectionsScreen(
+            language: "pt",
+            stateCode: "MA",
+            linkedAccountStore: store,
+          ),
         ),
       ),
     );
@@ -535,7 +542,7 @@ void main() {
     );
     expect(find.text("Tentar de novo"), findsOneWidget);
     expect(find.text("Tirar exemplo"), findsOneWidget);
-    expect(find.text("Em breve."), findsWidgets);
+    expect(find.text("Conectar Gmail"), findsOneWidget);
 
     store.failSave = false;
     await tester.tap(find.text("Tentar de novo"));
@@ -559,11 +566,13 @@ void main() {
       ..failSave = false
       ..failIds.add("outlook");
     await tester.pumpWidget(
-      MaterialApp(
-        home: ConnectionsScreen(
-          language: "pt",
-          stateCode: "MA",
-          linkedAccountStore: store,
+      ProviderScope(
+        child: MaterialApp(
+          home: ConnectionsScreen(
+            language: "pt",
+            stateCode: "MA",
+            linkedAccountStore: store,
+          ),
         ),
       ),
     );

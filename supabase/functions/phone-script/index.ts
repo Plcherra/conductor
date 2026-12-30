@@ -5,11 +5,10 @@ import {
   parsePhoneScript,
 } from "../_shared/guide.ts";
 import {
-  CHAT_RATE_LIMIT_PER_HOUR,
   normalizeLanguage,
   validateChatInput,
 } from "../_shared/language.ts";
-import { AuthError, requireUser } from "../_shared/supabase.ts";
+import { AuthError, adminClient, requireUser } from "../_shared/supabase.ts";
 import { completeChat } from "../_shared/xai.ts";
 
 Deno.serve(async (req) => {
@@ -29,9 +28,9 @@ Deno.serve(async (req) => {
       return jsonResponse(req, { error: validated.error }, 400);
     }
 
-    const { data: reserved, error: rateError } = await supabase.rpc(
+    const { data: reserved, error: rateError } = await adminClient().rpc(
       "reserve_chat_rate",
-      { p_limit: CHAT_RATE_LIMIT_PER_HOUR },
+      { p_user_id: user.id },
     );
     if (rateError) throw rateError;
     if (reserved !== true) {

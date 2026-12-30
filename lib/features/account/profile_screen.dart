@@ -7,6 +7,7 @@ import "../../core/theme.dart";
 import "../../features/guide/legal_disclaimer.dart";
 import "../../features/tasks/state_dmvs.dart";
 import "../../l10n/strings.dart";
+import "../../services/account_deletion.dart";
 import "../../state/auth_controller.dart";
 import "../../state/profile_controller.dart";
 import "../../state/theme_controller.dart";
@@ -151,9 +152,80 @@ class ProfileScreen extends ConsumerWidget {
           LegalDisclaimer(language: profile.language, immigration: true),
           const SizedBox(height: 8),
           LegalLinks(language: profile.language),
+          if (ref.watch(authControllerProvider).signedIn) ...[
+            const SizedBox(height: 28),
+            Text(
+              l10n.deleteAccount,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: ElpisColors.sage,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.deleteAccountHelp,
+              style: TextStyle(color: ElpisColors.muted, height: 1.4),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              key: const Key("settings-delete-account"),
+              onPressed: () => _confirmDeleteAccount(context, l10n),
+              child: Text(l10n.deleteAccount),
+            ),
+          ],
         ],
       ),
     );
+  }
+
+  Future<void> _confirmDeleteAccount(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(l10n.deleteAccountConfirmTitle),
+          content: Text(l10n.deleteAccountConfirmBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.deleteAccountCancel),
+            ),
+            FilledButton(
+              key: const Key("settings-delete-account-confirm"),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.deleteAccountConfirm),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => AlertDialog(
+        content: Row(
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(width: 16),
+            Expanded(child: Text(l10n.deleteAccountBusy)),
+          ],
+        ),
+      ),
+    );
+
+    final result = await const AccountDeletion().deleteCurrentAccount();
+    if (!context.mounted) return;
+    Navigator.of(context, rootNavigator: true).pop();
+    if (!result.ok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.deleteAccountFailed)),
+      );
+    }
   }
 
   Widget _choice({

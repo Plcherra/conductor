@@ -6,6 +6,8 @@ export function buildSystemPrompt(options: {
   stateCode?: string | null;
   countryCode?: string | null;
   calendarContext?: string | null;
+  gmailContext?: string | null;
+  gmailMessageContext?: string | null;
   taskContext?: string | null;
 }): string {
   const language = normalizeLanguage(options.language);
@@ -29,6 +31,16 @@ export function buildSystemPrompt(options: {
     lines.push("Upcoming Google Calendar events for the next 14 days:");
     lines.push(options.calendarContext);
     lines.push("Use these events only as context. Do not invent events.");
+  }
+  if (options.gmailContext) {
+    lines.push("Recent Gmail messages the user allowed Elpis to read:");
+    lines.push(options.gmailContext);
+    lines.push("Use these messages only as context. Do not invent emails. Do not claim you can send, delete, or change mail.");
+  }
+  if (options.gmailMessageContext) {
+    lines.push("The user asked about this Gmail message. Summarize or explain it in the user's language:");
+    lines.push(options.gmailMessageContext);
+    lines.push("Do not invent missing details. If the message asks for a password, SSN, or payment, warn the user.");
   }
   if (options.taskContext) {
     lines.push(options.taskContext);

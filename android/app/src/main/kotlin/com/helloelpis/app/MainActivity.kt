@@ -1,4 +1,4 @@
-package app.elpis.elpis
+package com.helloelpis.app
 
 import io.flutter.embedding.android.FlutterActivity
 

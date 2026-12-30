@@ -1,3 +1,5 @@
+import "package:flutter/foundation.dart";
+
 /// Compile-time configuration.
 ///
 /// Run against the local backend with:
@@ -31,13 +33,29 @@ class AppConfig {
     defaultValue: "https://helloelpis.com/app/",
   );
 
+  static const mobileAuthScheme = "com.helloelpis.app";
+  static const mobileAuthHost = "login-callback";
+  static const mobileAuthRedirect = "com.helloelpis.app://login-callback/";
+  static const mobileAuthBounce = "https://helloelpis.com/auth/callback";
+
   static bool get hasRemoteBackend => apiBaseUrl.trim().isNotEmpty;
 
   static bool get hasSupabase =>
       supabaseUrl.trim().isNotEmpty && supabasePublishableKey.trim().isNotEmpty;
 
+  static bool get isMobileNative =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.android);
+
   /// Redirect target for sign-up confirmation, magic links, and password reset.
+  ///
+  /// Pass [current] in tests. On a phone, omit it so the app uses the custom
+  /// scheme. Web keeps `https://helloelpis.com/app/` and localhost origins.
   static String authRedirectTo([Uri? current]) {
+    if (current == null && isMobileNative) {
+      return mobileAuthRedirect;
+    }
     final uri = current ?? Uri.base;
     final host = uri.host.toLowerCase();
     final local =
@@ -55,5 +73,11 @@ class AppConfig {
     final configured = appUrl.trim();
     if (configured.isEmpty) return "https://helloelpis.com/app/";
     return configured.endsWith("/") ? configured : "$configured/";
+  }
+
+  /// Google Calendar OAuth returns here after the Edge Function callback.
+  static String calendarReturnTo() {
+    if (isMobileNative) return mobileAuthRedirect;
+    return authRedirectTo();
   }
 }
