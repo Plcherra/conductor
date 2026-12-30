@@ -129,9 +129,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                   8,
                                 ),
                                 child: Text(
-                                  state.error == "failed"
-                                      ? copy.errorRetry
-                                      : state.error!,
+                                  _chatErrorText(state.error!, language),
                                   style: const TextStyle(
                                     color: ElpisColors.clay,
                                   ),
@@ -232,6 +230,23 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         ),
       ),
     );
+  }
+}
+
+String _chatErrorText(String error, String language) {
+  final l10n = l10nFor(language);
+  switch (error) {
+    case "rate_limited":
+      return l10n.chatRateLimited;
+    case "message_too_long":
+    case "too_long":
+      return l10n.chatTooLong;
+    case "chat_unavailable":
+      return l10n.chatUnavailable;
+    case "failed":
+      return l10n.errorRetry;
+    default:
+      return error;
   }
 }
 

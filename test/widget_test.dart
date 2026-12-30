@@ -529,6 +529,7 @@ void main() {
     );
     expect(find.text("Tentar de novo"), findsOneWidget);
     expect(find.text("Tirar exemplo"), findsOneWidget);
+    expect(find.text("Em breve."), findsWidgets);
 
     store.failSave = false;
     await tester.tap(find.text("Tentar de novo"));
@@ -550,7 +551,7 @@ void main() {
 
     final store = _FailingLinkedAccountStore()
       ..failSave = false
-      ..failIds.add("gmail");
+      ..failIds.add("outlook");
     await tester.pumpWidget(
       MaterialApp(
         home: ConnectionsScreen(
@@ -572,23 +573,23 @@ void main() {
     );
 
     await tester.scrollUntilVisible(
-      find.text("Outlook"),
+      find.text("Yahoo Mail"),
       240,
       scrollable: find.byType(Scrollable).last,
     );
-    final outlookConnect = find.descendant(
+    final yahooConnect = find.descendant(
       of: find.ancestor(
-        of: find.text("Outlook"),
+        of: find.text("Yahoo Mail"),
         matching: find.byType(Container),
       ),
       matching: find.text("Conectar exemplo"),
     );
-    await tester.ensureVisible(outlookConnect);
+    await tester.ensureVisible(yahooConnect);
     await tester.pump();
-    await tester.tap(outlookConnect);
+    await tester.tap(yahooConnect);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
-    expect(store.ids, containsAll(["gmail", "outlook"]));
+    expect(store.ids, containsAll(["outlook", "yahoo"]));
     expect(find.text("Tirar exemplo", skipOffstage: false), findsNWidgets(2));
     await tester.scrollUntilVisible(
       find.text("Não foi possível salvar a conta conectada. Tente de novo."),

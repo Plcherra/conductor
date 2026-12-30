@@ -302,9 +302,9 @@ add(
 # Connectable catalog
 add(
     "gmailBody",
-    "The real connection uses Google authorization. Without that key, Elpis shows a sample of RMV, USCIS, and appointment notices.",
-    "A conexão real usa a autorização do Google. Sem essa chave, o Elpis mostra um exemplo de avisos do RMV, USCIS e consultas.",
-    "La conexión real usa la autorización de Google. Sin esa clave, Elpis muestra un ejemplo de avisos del RMV, USCIS y citas.",
+    "Gmail connection is coming soon. Elpis will only read mail after you approve Google access. It never asks for your Gmail password.",
+    "A conexão do Gmail chega em breve. O Elpis só lê o e-mail depois que você autorizar o Google. Ele nunca pede a senha do Gmail.",
+    "La conexión de Gmail llega pronto. Elpis solo lee el correo después de que autorices a Google. Nunca pide tu contraseña de Gmail.",
 )
 add(
     "outlookBody",
@@ -320,10 +320,22 @@ add(
 )
 add(
     "calendarBody",
-    "Use it to keep RMV, clinic, and immigration times. Without the Google key, Elpis shows a sample calendar.",
-    "Serve para guardar horários do RMV, da clínica e de imigração. Sem a chave do Google, o Elpis mostra um exemplo de agenda.",
-    "Sirve para guardar citas del RMV, de la clínica y de inmigración. Sin la clave de Google, Elpis muestra un ejemplo de agenda.",
+    "Connect Google Calendar so Elpis can see RMV, clinic, and immigration times for the next 14 days. You sign in with Google. Elpis never asks for your Google password.",
+    "Conecte o Google Calendar para o Elpis ver horários do RMV, da clínica e de imigração nos próximos 14 dias. Você entra com o Google. O Elpis nunca pede a senha do Google.",
+    "Conecta Google Calendar para que Elpis vea citas del RMV, de la clínica y de inmigración en los próximos 14 días. Tú entras con Google. Elpis nunca pide tu contraseña de Google.",
 )
+add("comingSoon", "Coming soon.", "Em breve.", "Pronto.")
+add("calendarConnect", "Connect Google Calendar", "Conectar Google Calendar", "Conectar Google Calendar")
+add("calendarDisconnect", "Disconnect Calendar", "Desconectar Calendar", "Desconectar Calendar")
+add("calendarConnected", "Google Calendar is connected.", "O Google Calendar está conectado.", "Google Calendar está conectado.")
+add("calendarDisconnected", "Google Calendar was disconnected.", "O Google Calendar foi desconectado.", "Google Calendar se desconectó.")
+add("calendarConnectFailed", "Could not connect Google Calendar. Try again.", "Não foi possível conectar o Google Calendar. Tente de novo.", "No se pudo conectar Google Calendar. Inténtalo de nuevo.")
+add("calendarLoadFailed", "Could not load calendar events. Try again.", "Não foi possível carregar os eventos da agenda. Tente de novo.", "No se pudieron cargar los eventos del calendario. Inténtalo de nuevo.")
+add("calendarEmpty", "No events in the next 14 days.", "Nenhum evento nos próximos 14 dias.", "No hay eventos en los próximos 14 días.")
+add("calendarUpcoming", "Next 14 days", "Próximos 14 dias", "Próximos 14 días")
+add("chatRateLimited", "There were too many messages this hour. Wait and try again.", "Houve mensagens demais nesta hora. Espere e tente de novo.", "Hubo demasiados mensajes en esta hora. Espera e inténtalo de nuevo.")
+add("chatTooLong", "That message is too long. Shorten it and try again.", "Essa mensagem é longa demais. Encurte e tente de novo.", "Ese mensaje es demasiado largo. Acórtalo e inténtalo de nuevo.")
+add("chatUnavailable", "Chat is not available right now. Try again later.", "O chat não está disponível agora. Tente mais tarde.", "El chat no está disponible ahora. Inténtalo más tarde.")
 add(
     "mychartRecordsBody",
     "The real records connection uses the hospital's official login and Epic registration. Until then, open the portal and come back so Elpis can continue.",

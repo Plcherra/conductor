@@ -1,1 +1,1 @@
-bool openOnWeb(String url) => false;
+bool openOnWeb(String url, {bool sameTab = false}) => false;

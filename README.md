@@ -1,8 +1,8 @@
 # Elpis
 
-Elpis is an assistant prototype for Portuguese, Spanish, and English speakers in the United States. The app starts by asking for a language, then an Elpis account, then a name, country, and US state. After that, the home screen is the chat, like a Grok-style assistant. The chosen language applies to the whole app and can be changed in Settings. On a phone, the bottom bar opens Chat, Services, Accounts, and Account. On a wide screen, skills, services, and accounts sit beside the conversation. Tomorrow's official-connection work is listed in `ROADMAP.md`. Gmail, Outlook, Yahoo Mail, and Google Calendar can be connected when official authorization exists; this prototype shows a labeled example until those keys are added. myRMV, MyMassGov, DMV, USCIS, and Social Security accounts cannot be handed to Elpis. For a plate renewal or an RMV appointment, Elpis prepares the official steps, and you finish on myRMV.
+Elpis is an assistant for Portuguese, Spanish, and English speakers in the United States. The app starts by asking for a language, then an Elpis account, then a name, country, and US state. After that, the home screen is the chat. The chosen language applies to the whole app and can be changed in Settings. On a phone, the bottom bar opens Chat, Services, Accounts, and Account. On a wide screen, skills, services, and accounts sit beside the conversation. Signed-in chat goes through the `chat` Edge Function and Grok. Google Calendar can be connected with read-only Google authorization. Gmail stays marked coming soon. Outlook and Yahoo Mail still show a labeled sample. myRMV, MyMassGov, DMV, USCIS, and Social Security accounts cannot be handed to Elpis. For a plate renewal or an RMV appointment, Elpis prepares the official steps, and you finish on myRMV.
 
-This version is a Flutter chat app with a local mock assistant. An optional Node.js backend can sit in front of OpenAI (or a compatible API). Elpis can prepare a packet, open the official site, and help with a call for Massachusetts RMV, other state DMVs, MyChart, and MassHealth. The user logs in and submits themselves. Elpis does not take over the phone or browser, and it never asks for a password.
+Unsigned local runs and widget tests still use the in-app mock assistant. An optional Node.js backend can sit in front of OpenAI (or a compatible API). Elpis can prepare a packet, open the official site, and help with a call for Massachusetts RMV, other state DMVs, MyChart, and MassHealth. The user logs in and submits themselves. Elpis does not take over the phone or browser, and it never asks for a password.
 
 ## Run the Flutter app
 
@@ -27,7 +27,7 @@ npm start
 
 The marketing site is at `http://127.0.0.1:43191/`. The Flutter app is at `http://127.0.0.1:43191/app/`.
 
-The app starts in **local assistant** mode, so you can try it immediately with no API keys.
+Without a signed-in Supabase session, the app uses the **local assistant**, so widget tests and unsigned local runs still work. After sign-in, chat uses the `chat` Edge Function.
 
 ### Example conversation
 
@@ -38,7 +38,7 @@ The app starts in **local assistant** mode, so you can try it immediately with n
 5. For an RMV visit, use **Preparar o horário**, enter the city, then open myRMV. The personal booking link arrives by email and expires in 24 hours.
 6. For a license, use **Preparar renovação** to build a packet, then open the official myRMV site and submit it yourself.
 7. Use **Ligar para o RMV** to practice the call and dial the official Contact Center from your phone.
-8. Open **Contas e conexões** to connect a sample Gmail, Outlook, Yahoo, or Calendar, or to start an official myRMV, MassHealth, MyChart, USCIS, or Social Security session.
+8. Open **Contas e conexões** to connect Google Calendar, see Gmail marked coming soon, connect a sample Outlook or Yahoo account, or start an official myRMV, MassHealth, MyChart, USCIS, or Social Security session.
 9. Try **Preciso entrar no MyChart.**, **Preciso de ajuda com o MassHealth.**, **Quero ver o status do meu caso no USCIS.**, or **Quero renovar a carteira na Califórnia.**
 
 You can also type freely, for example `Preciso marcar horário no RMV.`
@@ -83,6 +83,60 @@ On a phone or emulator, use your machine's LAN address instead of `127.0.0.1`. I
 
 Never put the OpenAI key in the Flutter app. Keep it on the server.
 
+## Supabase Edge Functions
+
+Signed-in chat and Google Calendar live in `supabase/functions`. This repository does not deploy functions, apply migrations, or change the live project `pkowdlmebkayaapdcrnn`. After merge, the owner applies the migration and deploys.
+
+Functions:
+
+- `chat` — requires a user JWT. Loads `profiles.language` and recent conversation messages under existing RLS, calls `https://api.x.ai/v1/chat/completions`, saves the user and assistant messages, and applies a per-user hourly rate limit plus a 4000-character input cap.
+- `google-oauth-start` — requires a user JWT. Returns a Google consent URL with `calendar.readonly`, `openid`, and `email`.
+- `google-oauth-callback` — registered redirect URI `https://pkowdlmebkayaapdcrnn.supabase.co/functions/v1/google-oauth-callback`. `verify_jwt` is false; the function validates a single-use stored state instead. It encrypts tokens with AES-GCM and redirects to `https://helloelpis.com/app/?calendar=connected` or `calendar=error`.
+- `calendar-events` — returns the next 14 days of events and refreshes the access token when needed.
+- `google-disconnect` — revokes the Google token and deletes the stored connection.
+
+Gmail is not part of this change. The token table stores a `scopes` array so `gmail.readonly` can be added later without a new table.
+
+### Secrets
+
+Set these as Edge Function secrets. Never commit the values.
+
+| Secret | Required | Notes |
+| --- | --- | --- |
+| `XAI_API_KEY` | yes | xAI API key for Grok |
+| `XAI_MODEL` | no | Defaults to `grok-4.7` |
+| `GOOGLE_CLIENT_ID` | yes | Already set on the project |
+| `GOOGLE_CLIENT_SECRET` | yes | Already set on the project |
+| `GOOGLE_TOKEN_ENC_KEY` | yes | 32-byte key, base64. Generate with `openssl rand -base64 32` |
+| `APP_REDIRECT_URL` | no | Defaults to `https://helloelpis.com/app/` |
+
+Supabase injects `SUPABASE_URL` and the project API keys. Local serve can read `supabase/functions/.env` (gitignored). See `supabase/functions/.env.example`.
+
+### Deploy after merge
+
+Do these only after this change is merged. They are not run by CI.
+
+```bash
+# 1. Apply the new migration
+supabase db push --project-ref pkowdlmebkayaapdcrnn
+
+# 2. Set secrets (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET should already exist)
+supabase secrets set --project-ref pkowdlmebkayaapdcrnn \
+  XAI_API_KEY=... \
+  GOOGLE_TOKEN_ENC_KEY=...
+# optional:
+# supabase secrets set --project-ref pkowdlmebkayaapdcrnn XAI_MODEL=grok-4.7
+
+# 3. Deploy functions
+supabase functions deploy chat --project-ref pkowdlmebkayaapdcrnn
+supabase functions deploy google-oauth-start --project-ref pkowdlmebkayaapdcrnn
+supabase functions deploy google-oauth-callback --project-ref pkowdlmebkayaapdcrnn --no-verify-jwt
+supabase functions deploy calendar-events --project-ref pkowdlmebkayaapdcrnn
+supabase functions deploy google-disconnect --project-ref pkowdlmebkayaapdcrnn
+```
+
+Keep `https://helloelpis.com/app/` in the Auth redirect list. The Google OAuth client must keep `https://pkowdlmebkayaapdcrnn.supabase.co/functions/v1/google-oauth-callback` as an authorized redirect URI.
+
 ## Project layout
 
 ```
@@ -101,10 +155,10 @@ lib/
 backend/          Express API with mock + OpenAI modes
 site/             static marketing site, privacy, terms, and contact pages
 scripts/          web build, Vercel build, and local static server
-supabase/         Elpis tables and row-level security
+supabase/         Elpis tables, row-level security, and Edge Functions
 ```
 
-GitHub Actions runs `flutter analyze`, `flutter test`, the backend tests, the marketing-site build, and `flutter build web` on pull requests and on pushes to `main`. The workflow uploads the combined web build as an artifact and does not deploy it.
+GitHub Actions runs `flutter analyze`, `flutter test`, the Deno helper tests, the backend tests, the marketing-site build, and `flutter build web` on pull requests and on pushes to `main`. The workflow uploads the combined web build as an artifact and does not deploy it.
 
 ## Marketing site
 
@@ -157,4 +211,5 @@ On a desktop browser, **Ligar agora** may not place a call. Copy the number or u
 flutter analyze
 flutter test
 cd backend && npm ci && npm test
+deno test --allow-env supabase/functions/_shared/helpers_test.ts
 ```
