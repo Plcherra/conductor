@@ -243,6 +243,38 @@ void main() {
     expect(speechLocaleFor("en"), "en_US");
   });
 
+  testWidgets("sending a voice draft stops recognition first", (tester) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final voice = _ListeningVoiceInput();
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: ChatScreen(voiceInput: voice),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+
+    await tester.tap(find.byIcon(Icons.mic_none_rounded));
+    await tester.pump();
+    voice.emit("Preciso de ajuda.");
+    await tester.pump();
+    expect(find.text("Preciso de ajuda."), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.arrow_upward_rounded));
+    await tester.pump();
+    expect(voice.stopped, isTrue);
+    voice.emit("texto atrasado");
+    await tester.pump();
+    expect(find.text("texto atrasado"), findsNothing);
+    await tester.pump(const Duration(milliseconds: 900));
+  });
+
   testWidgets("chat maps backend chat_failed to localized retry text", (
     tester,
   ) async {
@@ -394,6 +426,34 @@ class _FakeCalendarService extends CalendarService {
     disconnected = true;
     connected = false;
     events = const [];
+  }
+}
+
+class _ListeningVoiceInput implements VoiceInput {
+  var listening = false;
+  var stopped = false;
+  void Function(String text, bool isFinal)? _onText;
+
+  @override
+  bool get isListening => listening;
+
+  void emit(String text) => _onText?.call(text, false);
+
+  @override
+  Future<VoiceInputResult> start({
+    required String language,
+    required void Function(String text, bool isFinal) onText,
+    void Function()? onDone,
+  }) async {
+    listening = true;
+    _onText = onText;
+    return const VoiceInputResult(started: true);
+  }
+
+  @override
+  Future<void> stop() async {
+    listening = false;
+    stopped = true;
   }
 }
 

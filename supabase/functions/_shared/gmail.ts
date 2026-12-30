@@ -74,8 +74,14 @@ function stripHtml(html: string): string {
     .trim();
 }
 
+function isAttachmentPart(part: GmailPart): boolean {
+  if ((part.filename ?? "").trim()) return true;
+  const disposition = headerValue(part.headers, "Content-Disposition").toLowerCase();
+  return disposition.startsWith("attachment");
+}
+
 function collectParts(part: GmailPart | undefined, mime: string, out: string[]): void {
-  if (!part) return;
+  if (!part || isAttachmentPart(part)) return;
   const type = (part.mimeType ?? "").toLowerCase();
   if (type === mime && part.body?.data) {
     out.push(decodeBase64Url(part.body.data));
@@ -91,7 +97,7 @@ export function extractGmailBody(payload: GmailPart | undefined): string {
       const html: string[] = [];
       collectParts(payload, "text/html", html);
       if (html.length) return stripHtml(html.join("\n"));
-      if (payload?.body?.data) {
+      if (payload?.body?.data && !isAttachmentPart(payload)) {
         const raw = decodeBase64Url(payload.body.data);
         return (payload.mimeType ?? "").toLowerCase().includes("html")
           ? stripHtml(raw)

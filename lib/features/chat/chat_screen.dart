@@ -62,10 +62,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       if (mounted) setState(() => _listening = false);
       return;
     }
+    setState(() => _listening = true);
     final result = await _voice.start(
       language: language,
       onText: (text, _) {
-        if (!mounted) return;
+        if (!mounted || !_listening) return;
         _composer.value = TextEditingValue(
           text: text,
           selection: TextSelection.collapsed(offset: text.length),
@@ -77,6 +78,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
     if (!mounted) return;
     if (!result.started) {
+      setState(() => _listening = false);
       final message = result.failure == VoiceInputFailure.denied
           ? copy.voicePermissionDenied
           : copy.voiceUnavailable;
@@ -89,7 +91,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       );
       return;
     }
-    setState(() => _listening = true);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(copy.voiceListening),
@@ -100,6 +101,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Future<void> _send([String? preset]) async {
+    if (_listening) {
+      await _voice.stop();
+      if (mounted) setState(() => _listening = false);
+    }
     final text = preset ?? _composer.text;
     if (preset == null) _composer.clear();
     await ref.read(chatControllerProvider.notifier).send(text);
@@ -249,7 +254,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                       enabled: !state.isSending,
                                       listening: _listening,
                                       onSend: _send,
-                                      onVoice: state.isSending ? () {} : _toggleVoice,
+                                      onVoice: (state.isSending && !_listening)
+                                          ? () {}
+                                          : _toggleVoice,
                                     ),
                                   ),
                                 ],

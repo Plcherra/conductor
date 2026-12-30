@@ -125,6 +125,23 @@ Deno.test("Gmail helpers decode bodies and reject unsafe ids", () => {
   assertEquals(summary.subject, "Appointment link");
   assertEquals(detailGmailMessage({ id: "m1", snippet: "Hello RMV", payload }).body, "Hello RMV");
   assertEquals(formatGmailForPrompt([summary]).includes("Appointment link"), true);
+  const html = btoa("<p>Appointment on Tuesday</p>").replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+  const attachment = btoa("notes from a file").replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+  assertEquals(
+    extractGmailBody({
+      mimeType: "multipart/mixed",
+      parts: [
+        { mimeType: "text/html", body: { data: html } },
+        {
+          mimeType: "text/plain",
+          filename: "notes.txt",
+          headers: [{ name: "Content-Disposition", value: "attachment; filename=notes.txt" }],
+          body: { data: attachment },
+        },
+      ],
+    }),
+    "Appointment on Tuesday",
+  );
 });
 
 Deno.test("system prompt stays in the user language and forbids secrets", () => {
