@@ -363,7 +363,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gmailBody =>
-      'The real connection uses Google authorization. Without that key, Elpis shows a sample of RMV, USCIS, and appointment notices.';
+      'Gmail connection is coming soon. Elpis will only read mail after you approve Google access. It never asks for your Gmail password.';
 
   @override
   String get outlookBody =>
@@ -375,7 +375,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarBody =>
-      'Use it to keep RMV, clinic, and immigration times. Without the Google key, Elpis shows a sample calendar.';
+      'Connect Google Calendar so Elpis can see RMV, clinic, and immigration times for the next 14 days. You sign in with Google. Elpis never asks for your Google password.';
 
   @override
   String get mychartRecordsBody =>
@@ -1145,4 +1145,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dialectCentralAmerica => 'Central America';
+
+  @override
+  String get comingSoon => 'Coming soon.';
+
+  @override
+  String get calendarConnect => 'Connect Google Calendar';
+
+  @override
+  String get calendarDisconnect => 'Disconnect Calendar';
+
+  @override
+  String get calendarConnected => 'Google Calendar is connected.';
+
+  @override
+  String get calendarDisconnected => 'Google Calendar was disconnected.';
+
+  @override
+  String get calendarConnectFailed =>
+      'Could not connect Google Calendar. Try again.';
+
+  @override
+  String get calendarLoadFailed => 'Could not load calendar events. Try again.';
+
+  @override
+  String get calendarEmpty => 'No events in the next 14 days.';
+
+  @override
+  String get calendarUpcoming => 'Next 14 days';
+
+  @override
+  String get chatRateLimited =>
+      'There were too many messages this hour. Wait and try again.';
+
+  @override
+  String get chatTooLong =>
+      'That message is too long. Shorten it and try again.';
+
+  @override
+  String get chatUnavailable =>
+      'Chat is not available right now. Try again later.';
 }

@@ -367,7 +367,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gmailBody =>
-      'La conexión real usa la autorización de Google. Sin esa clave, Elpis muestra un ejemplo de avisos del RMV, USCIS y citas.';
+      'La conexión de Gmail llega pronto. Elpis solo lee el correo después de que autorices a Google. Nunca pide tu contraseña de Gmail.';
 
   @override
   String get outlookBody =>
@@ -379,7 +379,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get calendarBody =>
-      'Sirve para guardar citas del RMV, de la clínica y de inmigración. Sin la clave de Google, Elpis muestra un ejemplo de agenda.';
+      'Conecta Google Calendar para que Elpis vea citas del RMV, de la clínica y de inmigración en los próximos 14 días. Tú entras con Google. Elpis nunca pide tu contraseña de Google.';
 
   @override
   String get mychartRecordsBody =>
@@ -1146,4 +1146,45 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dialectCentralAmerica => 'Centroamérica';
+
+  @override
+  String get comingSoon => 'Pronto.';
+
+  @override
+  String get calendarConnect => 'Conectar Google Calendar';
+
+  @override
+  String get calendarDisconnect => 'Desconectar Calendar';
+
+  @override
+  String get calendarConnected => 'Google Calendar está conectado.';
+
+  @override
+  String get calendarDisconnected => 'Google Calendar se desconectó.';
+
+  @override
+  String get calendarConnectFailed =>
+      'No se pudo conectar Google Calendar. Inténtalo de nuevo.';
+
+  @override
+  String get calendarLoadFailed =>
+      'No se pudieron cargar los eventos del calendario. Inténtalo de nuevo.';
+
+  @override
+  String get calendarEmpty => 'No hay eventos en los próximos 14 días.';
+
+  @override
+  String get calendarUpcoming => 'Próximos 14 días';
+
+  @override
+  String get chatRateLimited =>
+      'Hubo demasiados mensajes en esta hora. Espera e inténtalo de nuevo.';
+
+  @override
+  String get chatTooLong =>
+      'Ese mensaje es demasiado largo. Acórtalo e inténtalo de nuevo.';
+
+  @override
+  String get chatUnavailable =>
+      'El chat no está disponible ahora. Inténtalo más tarde.';
 }

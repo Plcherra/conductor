@@ -1,7 +1,7 @@
 import "package:web/web.dart" as web;
 
-bool openOnWeb(String url) {
-  if (url.startsWith("tel:")) {
+bool openOnWeb(String url, {bool sameTab = false}) {
+  if (url.startsWith("tel:") || sameTab) {
     web.window.location.href = url;
     return true;
   }

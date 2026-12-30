@@ -18,6 +18,9 @@ backend/.env
 # Secrets
 .env
 *.pem
+supabase/functions/.env
+supabase/functions/node_modules/
+/deno.lock
 
 # OS
 .DS_Store

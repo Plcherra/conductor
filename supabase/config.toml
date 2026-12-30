@@ -1,0 +1,19 @@
+# Local/project config for Elpis Edge Functions.
+# The live project is not changed by this file until the owner deploys.
+
+project_id = "pkowdlmebkayaapdcrnn"
+
+[functions.chat]
+verify_jwt = true
+
+[functions.google-oauth-start]
+verify_jwt = true
+
+[functions.google-oauth-callback]
+verify_jwt = false
+
+[functions.calendar-events]
+verify_jwt = true
+
+[functions.google-disconnect]
+verify_jwt = true
