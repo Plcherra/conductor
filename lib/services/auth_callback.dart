@@ -23,6 +23,16 @@ class AuthCallbackSnapshot {
 
   bool get isRecovery => type == "recovery";
 
+  bool get hasExplicitType => type != null && type!.isNotEmpty;
+
+  /// PKCE redirects often omit `type`. Use the stored recovery transaction
+  /// only when the callback itself does not already name a different flow.
+  bool isRecoveryFlow({required bool pendingPkceRecovery}) {
+    if (isRecovery) return true;
+    if (hasExplicitType) return false;
+    return hasSessionGrant && pendingPkceRecovery;
+  }
+
   bool get isConfirmation =>
       hasSessionGrant &&
       !isRecovery &&

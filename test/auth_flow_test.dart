@@ -68,6 +68,24 @@ void main() {
     expect(hashedError.hasError, isTrue);
   });
 
+  test("pending PKCE recovery does not override an explicit signup callback", () {
+    final signup = AuthCallback.parse(
+      Uri.parse("https://helloelpis.com/app/?code=abc&type=signup"),
+    );
+    expect(signup.isRecoveryFlow(pendingPkceRecovery: true), isFalse);
+
+    final untyped = AuthCallback.parse(
+      Uri.parse("https://helloelpis.com/app/?code=abc"),
+    );
+    expect(untyped.isRecoveryFlow(pendingPkceRecovery: true), isTrue);
+    expect(untyped.isRecoveryFlow(pendingPkceRecovery: false), isFalse);
+
+    final recovery = AuthCallback.parse(
+      Uri.parse("https://helloelpis.com/app/#access_token=tok&type=recovery"),
+    );
+    expect(recovery.isRecoveryFlow(pendingPkceRecovery: false), isTrue);
+  });
+
   testWidgets("password toggle shows and hides the password on a phone", (
     tester,
   ) async {

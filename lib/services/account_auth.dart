@@ -208,15 +208,17 @@ class AccountAuth {
           "country_code": defaults.defaultCountryCode,
           "dialect": defaults.defaultDialect,
         });
-      } else {
-        await client
-            .from("profiles")
-            .update({
-              "language": normalized,
-              "updated_at": DateTime.now().toUtc().toIso8601String(),
-            })
-            .eq("user_id", userId);
       }
+    } catch (_) {}
+  }
+
+  static Future<void> updateLanguageMetadata(String language) async {
+    final client = ElpisSupabase.client;
+    if (client == null || ElpisSupabase.userId == null) return;
+    try {
+      await client.auth.updateUser(
+        UserAttributes(data: {"language": LocaleConfig.normalize(language)}),
+      );
     } catch (_) {}
   }
 

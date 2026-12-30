@@ -72,6 +72,7 @@ class AuthController extends Notifier<AuthState> {
     final client = ElpisSupabase.client;
     if (client != null) {
       _subscription = client.auth.onAuthStateChange.listen((event) {
+        final liveCallback = AuthCallback.current;
         final recovering =
             event.event == supabase.AuthChangeEvent.passwordRecovery ||
             state.recoveringPassword && event.session != null;
@@ -86,8 +87,8 @@ class AuthController extends Notifier<AuthState> {
               state.showEmailConfirmedWelcome ||
               (signedIn &&
                   !recovering &&
-                  callback.hasSessionGrant &&
-                  !callback.hasError),
+                  liveCallback.hasSessionGrant &&
+                  !liveCallback.hasError),
         );
       });
     }
@@ -95,9 +96,9 @@ class AuthController extends Notifier<AuthState> {
     final signedIn = AccountAuth.signedIn;
     final recovering =
         signedIn &&
-        (callback.isRecovery ||
-            (callback.hasSessionGrant &&
-                ElpisSupabase.passwordRecoveryRedirect));
+        callback.isRecoveryFlow(
+          pendingPkceRecovery: ElpisSupabase.passwordRecoveryRedirect,
+        );
     final failedGrant =
         callback.looksLikeAuthRedirect &&
         !signedIn &&
@@ -145,14 +146,8 @@ class AuthController extends Notifier<AuthState> {
     return AccountAuth.signIn(email: email, password: password);
   }
 
-  Future<AccountAuthResult> sendPasswordReset(String email) async {
-    final result = await AccountAuth.sendPasswordReset(email);
-    if (result.ok) {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(LocalKeys.pendingPasswordRecovery, true);
-      ElpisSupabase.passwordRecoveryRedirect = true;
-    }
-    return result;
+  Future<AccountAuthResult> sendPasswordReset(String email) {
+    return AccountAuth.sendPasswordReset(email);
   }
 
   Future<AccountAuthResult> resendConfirmation(String email) async {
@@ -164,8 +159,6 @@ class AuthController extends Notifier<AuthState> {
   Future<AccountAuthResult> updatePassword(String password) async {
     final result = await AccountAuth.updatePassword(password);
     if (result.ok) {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(LocalKeys.pendingPasswordRecovery);
       ElpisSupabase.passwordRecoveryRedirect = false;
       state = state.copyWith(
         signedIn: AccountAuth.signedIn,

@@ -2,7 +2,6 @@ import "package:shared_preferences/shared_preferences.dart";
 import "package:supabase_flutter/supabase_flutter.dart";
 
 import "../core/config.dart";
-import "local_keys.dart";
 
 class ElpisSupabase {
   const ElpisSupabase._();
@@ -31,8 +30,9 @@ class ElpisSupabase {
     _started = true;
     try {
       final prefs = await SharedPreferences.getInstance();
+      final verifier = prefs.getString("supabase.auth.token-code-verifier");
       passwordRecoveryRedirect =
-          prefs.getBool(LocalKeys.pendingPasswordRecovery) == true;
+          verifier != null && verifier.endsWith("/PASSWORD_RECOVERY");
       await Supabase.initialize(
         url: AppConfig.supabaseUrl,
         publishableKey: AppConfig.supabasePublishableKey,

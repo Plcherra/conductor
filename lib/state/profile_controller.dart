@@ -1,6 +1,7 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../models/user_profile.dart";
+import "../services/account_auth.dart";
 import "../services/profile_store.dart";
 import "auth_controller.dart";
 
@@ -64,5 +65,6 @@ class ProfileController extends Notifier<ProfileState> {
         languageChosen: true,
       ),
     );
+    await AccountAuth.updateLanguageMetadata(next);
   }
 }
