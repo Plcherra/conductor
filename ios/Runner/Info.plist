@@ -26,6 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Elpis uses the camera so you can photograph a letter and read it in your language.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Elpis uses your photo library so you can upload a letter and read it in your language.</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>https</string>

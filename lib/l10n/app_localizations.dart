@@ -2244,6 +2244,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Elpis'**
   String get themeElpis;
+
+  /// No description provided for @letterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read a letter'**
+  String get letterTitle;
+
+  /// No description provided for @letterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph or upload an English letter, bill, school form, court date, MassHealth notice, or USCIS notice. Elpis explains it in your language.'**
+  String get letterBody;
+
+  /// No description provided for @letterTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get letterTakePhoto;
+
+  /// No description provided for @letterChoosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo'**
+  String get letterChoosePhoto;
+
+  /// No description provided for @letterUploadPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a PDF'**
+  String get letterUploadPdf;
+
+  /// No description provided for @letterWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Elpis is reading the letter'**
+  String get letterWorking;
+
+  /// No description provided for @letterWhatItIs.
+  ///
+  /// In en, this message translates to:
+  /// **'What it is'**
+  String get letterWhatItIs;
+
+  /// No description provided for @letterWhoSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Who sent it'**
+  String get letterWhoSent;
+
+  /// No description provided for @letterWhatItAsks.
+  ///
+  /// In en, this message translates to:
+  /// **'What it asks'**
+  String get letterWhatItAsks;
+
+  /// No description provided for @letterDeadlines.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadlines'**
+  String get letterDeadlines;
+
+  /// No description provided for @letterAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts'**
+  String get letterAmounts;
+
+  /// No description provided for @letterNextSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Next steps'**
+  String get letterNextSteps;
+
+  /// No description provided for @letterCaution.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not legal advice. Verify every deadline on the original letter.'**
+  String get letterCaution;
+
+  /// No description provided for @letterAskWhatToDo.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I do first?'**
+  String get letterAskWhatToDo;
+
+  /// No description provided for @letterAskDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain the deadline'**
+  String get letterAskDeadline;
+
+  /// No description provided for @letterScanAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Read another letter'**
+  String get letterScanAnother;
+
+  /// No description provided for @letterNeedSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to read a letter with Elpis.'**
+  String get letterNeedSignIn;
+
+  /// No description provided for @letterFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Elpis could not read that letter. Try a clearer photo or PDF.'**
+  String get letterFailed;
+
+  /// No description provided for @letterTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That file is too large. Use a photo or PDF under 10 MB.'**
+  String get letterTooLarge;
+
+  /// No description provided for @letterUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a JPEG, PNG, WebP photo, or a PDF.'**
+  String get letterUnsupported;
+
+  /// No description provided for @letterRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'There were too many letters this hour. Wait and try again.'**
+  String get letterRateLimited;
+
+  /// No description provided for @letterUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter reading is not available right now. Try again later.'**
+  String get letterUnavailable;
+
+  /// No description provided for @letterNoDeadlines.
+  ///
+  /// In en, this message translates to:
+  /// **'No deadline was found on this letter.'**
+  String get letterNoDeadlines;
+
+  /// No description provided for @letterNoAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'No amount was found on this letter.'**
+  String get letterNoAmounts;
+
+  /// No description provided for @letterFollowUpLead.
+  ///
+  /// In en, this message translates to:
+  /// **'I photographed a letter. Elpis explained it like this:'**
+  String get letterFollowUpLead;
 }
 
 class _AppLocalizationsDelegate

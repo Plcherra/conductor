@@ -55,3 +55,9 @@ verify_jwt = true
 
 [functions.google-disconnect]
 verify_jwt = true
+
+[functions.explain-letter]
+verify_jwt = true
+
+[functions.cleanup-letter-scans]
+verify_jwt = false

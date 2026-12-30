@@ -95,6 +95,8 @@ Functions:
 - `google-oauth-complete` — requires a user JWT. Accepts the pending ticket and the nonce saved by the initiating app session. It writes `google_connections` only when the signed-in user matches the user who started OAuth.
 - `calendar-events` — returns the next 14 days of events and refreshes the access token when needed. A fetch error keeps `connected: true` so the app can still offer Disconnect.
 - `google-disconnect` — revokes the Google token and deletes the stored connection.
+- `explain-letter` — requires a user JWT. Reads a private `letter-scans` upload that belongs to the caller, sends the image as a base64 data URL or the PDF through the xAI Files API, and returns a structured explanation in the user's language. It never creates a public Storage URL.
+- `cleanup-letter-scans` — deletes letter uploads older than 7 days through the Storage API. `verify_jwt` is false. Call it with `LETTER_SCAN_CRON_SECRET` or the service role key.
 
 ### Google Calendar OAuth threat model
 
@@ -123,6 +125,7 @@ Set these as Edge Function secrets. Never commit the values.
 | `GOOGLE_CLIENT_SECRET` | yes | Already set on the project |
 | `GOOGLE_TOKEN_ENC_KEY` | yes | 32-byte key, base64. Generate with `openssl rand -base64 32` |
 | `APP_REDIRECT_URL` | no | Defaults to `https://helloelpis.com/app/` |
+| `LETTER_SCAN_CRON_SECRET` | yes, for cleanup | Shared secret for `cleanup-letter-scans`. Generate with `openssl rand -base64 32` |
 
 Supabase injects `SUPABASE_URL` and the project API keys. Local serve can read `supabase/functions/.env` (gitignored). See `supabase/functions/.env.example`.
 
@@ -137,7 +140,8 @@ supabase db push --project-ref pkowdlmebkayaapdcrnn
 # 2. Set secrets (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET should already exist)
 supabase secrets set --project-ref pkowdlmebkayaapdcrnn \
   XAI_API_KEY=... \
-  GOOGLE_TOKEN_ENC_KEY=...
+  GOOGLE_TOKEN_ENC_KEY=... \
+  LETTER_SCAN_CRON_SECRET=...
 # optional:
 # supabase secrets set --project-ref pkowdlmebkayaapdcrnn XAI_MODEL=grok-4.7
 
@@ -148,7 +152,11 @@ supabase functions deploy google-oauth-callback --project-ref pkowdlmebkayaapdcr
 supabase functions deploy google-oauth-complete --project-ref pkowdlmebkayaapdcrnn
 supabase functions deploy calendar-events --project-ref pkowdlmebkayaapdcrnn
 supabase functions deploy google-disconnect --project-ref pkowdlmebkayaapdcrnn
+supabase functions deploy explain-letter --project-ref pkowdlmebkayaapdcrnn
+supabase functions deploy cleanup-letter-scans --project-ref pkowdlmebkayaapdcrnn --no-verify-jwt
 ```
+
+The letter-scan migration creates the private `letter-scans` bucket, per-user Storage policies, `letter_scans`, and `reserve_letter_scan_rate`. After deploy, schedule `cleanup-letter-scans` once a day. Enable `pg_cron` if the migration asks for it. The cleanup request must send `x-cron-secret: $LETTER_SCAN_CRON_SECRET`.
 
 Keep `https://helloelpis.com/app/` in the Auth redirect list. The Google OAuth client must keep `https://pkowdlmebkayaapdcrnn.supabase.co/functions/v1/google-oauth-callback` as an authorized redirect URI.
 
@@ -226,5 +234,7 @@ On a desktop browser, **Ligar agora** may not place a call. Copy the number or u
 flutter analyze
 flutter test
 cd backend && npm ci && npm test
-deno test --allow-env supabase/functions/_shared/helpers_test.ts
+deno test --allow-env supabase/functions/_shared/helpers_test.ts supabase/functions/_shared/letter_test.ts
+deno check supabase/functions/explain-letter/index.ts
+deno check supabase/functions/cleanup-letter-scans/index.ts
 ```

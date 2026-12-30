@@ -6,6 +6,7 @@ import "../../core/copy.dart";
 import "../../core/theme.dart";
 import "../../features/account/connections_screen.dart";
 import "../../features/account/profile_screen.dart";
+import "../../features/letter/letter_scan_screen.dart";
 import "../../features/tasks/state_dmvs.dart";
 import "../../l10n/strings.dart";
 import "../../plugins/plugin_catalog.dart";
@@ -193,27 +194,48 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                           : 16,
                                       16,
                                     ),
-                                    child: Composer(
-                                      controller: _composer,
-                                      copy: copy,
-                                      enabled: !state.isSending,
-                                      onSend: _send,
-                                      onVoice: () {
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          SnackBar(
-                                            content: Text(copy.voiceSoon),
-                                            behavior: SnackBarBehavior.floating,
-                                            margin: const EdgeInsets.fromLTRB(
-                                              16,
-                                              0,
-                                              16,
-                                              108,
-                                            ),
+                                    child: Row(
+                                      children: [
+                                        IconButton(
+                                          tooltip: l10nFor(language).letterTitle,
+                                          onPressed: state.isSending
+                                              ? null
+                                              : () => openLetterScan(
+                                                    context,
+                                                    inShell: widget.inShell,
+                                                  ),
+                                          icon: Icon(
+                                            Icons.document_scanner_outlined,
+                                            color: ElpisColors.muted,
                                           ),
-                                        );
-                                      },
+                                        ),
+                                        Expanded(
+                                          child: Composer(
+                                            controller: _composer,
+                                            copy: copy,
+                                            enabled: !state.isSending,
+                                            onSend: _send,
+                                            onVoice: () {
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(copy.voiceSoon),
+                                                  behavior:
+                                                      SnackBarBehavior.floating,
+                                                  margin:
+                                                      const EdgeInsets.fromLTRB(
+                                                    16,
+                                                    0,
+                                                    16,
+                                                    108,
+                                                  ),
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],
@@ -493,6 +515,12 @@ class _ConversationBody extends ConsumerWidget {
             ),
           ),
           SizedBox(height: narrow ? 18 : 28),
+          OutlinedButton.icon(
+            onPressed: () => openLetterScan(context, inShell: true),
+            icon: const Icon(Icons.document_scanner_outlined),
+            label: Text(l10nFor(language).letterTitle),
+          ),
+          const SizedBox(height: 16),
           Text(
             copy.tryExample,
             textAlign: TextAlign.center,
