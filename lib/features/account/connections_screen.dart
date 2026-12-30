@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:material_ui/material_ui.dart";
 
 import "../../core/locale_formats.dart";
@@ -46,6 +48,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   String? _calendarNotice;
   Future<void> Function()? _retrySync;
   final _pendingLinked = <String, bool>{};
+  StreamSubscription<void>? _calendarReturns;
 
   AppLocalizations get _l10n => l10nFor(widget.language);
 
@@ -53,6 +56,15 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   void initState() {
     super.initState();
     _restore();
+    _calendarReturns = AppDeepLinks.instance.calendarReturns.listen((_) {
+      _restore();
+    });
+  }
+
+  @override
+  void dispose() {
+    _calendarReturns?.cancel();
+    super.dispose();
   }
 
   @override

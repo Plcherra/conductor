@@ -54,6 +54,9 @@ class _PendingCalendarOauthState extends State<PendingCalendarOauth> {
         // ConnectionsScreen still shows the localized connect error.
       }
     }
+    if (flag == "pending" || flag == "error" || flag == "connected") {
+      AppDeepLinks.instance.notifyCalendarReturn();
+    }
     if (mounted && (showSpinner || !_ready)) {
       setState(() => _ready = true);
     }

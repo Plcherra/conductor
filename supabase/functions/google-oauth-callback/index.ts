@@ -29,6 +29,7 @@ Deno.serve(async (req) => {
     return redirect("error");
   }
 
+  let returnTo: string | null = null;
   try {
     const url = new URL(req.url);
     const errorParam = url.searchParams.get("error");
@@ -37,8 +38,6 @@ Deno.serve(async (req) => {
     if (errorParam || !code || !state) {
       return redirect("error");
     }
-
-    let returnTo: string | null = null;
 
     const admin = adminClient();
     const stateHash = await sha256Hex(state);
@@ -106,6 +105,6 @@ Deno.serve(async (req) => {
     return redirect("pending", ticket, returnTo);
   } catch (error) {
     console.error("google-oauth-callback failed", error);
-    return redirect("error");
+    return redirect("error", undefined, returnTo);
   }
 });
