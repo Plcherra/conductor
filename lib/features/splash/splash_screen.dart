@@ -1,22 +1,22 @@
 import "dart:async";
-import "dart:math";
 
 import "package:material_ui/material_ui.dart";
 
 import "../../core/horizon_mark.dart";
 import "../../core/splash_colors.dart";
+import "../../core/theme.dart";
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({
     super.key,
     required this.ready,
     required this.onFinished,
-    this.random,
+    required this.appearance,
   });
 
   final bool ready;
   final VoidCallback onFinished;
-  final Random? random;
+  final ElpisAppearance appearance;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -24,32 +24,29 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
-  static const _minVisible = Duration(milliseconds: 720);
+  static const _fade = Duration(milliseconds: 200);
+  static const _hold = Duration(milliseconds: 400);
 
-  Duration get _fade => splashAnimationMode == SplashAnimationMode.together
-      ? const Duration(milliseconds: 300)
-      : const Duration(milliseconds: 400);
-
-  Duration get _hold => splashAnimationMode == SplashAnimationMode.together
-      ? const Duration(milliseconds: 700)
-      : const Duration(milliseconds: 160);
-
-  late final Random _random;
   late final AnimationController _fadeController;
-  SplashFrame _from = SplashFrame.initial;
-  SplashFrame _to = SplashFrame.initial;
-  SplashPart _part = SplashPart.bottom;
+  SplashFrame _from = const SplashFrame(
+    background: SplashPalette.white,
+    top: SplashPalette.nearBlack,
+    bottom: SplashPalette.nearBlack,
+  );
+  SplashFrame _to = const SplashFrame(
+    background: SplashPalette.white,
+    top: SplashPalette.nearBlack,
+    bottom: SplashPalette.nearBlack,
+  );
   Timer? _timer;
-  DateTime? _shownAt;
   bool _finishing = false;
   bool _reduceMotion = false;
   bool _started = false;
+  bool _rotationStarted = false;
 
   @override
   void initState() {
     super.initState();
-    _random = widget.random ?? Random();
-    _shownAt = DateTime.now();
     _fadeController = AnimationController(vsync: this, duration: _fade)
       ..value = 1;
   }
@@ -58,11 +55,20 @@ class _SplashScreenState extends State<SplashScreen>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final resting = splashRestingFrame(
+      widget.appearance,
+      MediaQuery.platformBrightnessOf(context),
+    );
     if (!_started) {
       _started = true;
+      _from = resting;
+      _to = resting;
       if (!_reduceMotion && !_inTest) {
         _timer = Timer(_hold, _step);
       }
+    } else if (!_rotationStarted) {
+      _from = resting;
+      _to = resting;
     }
     _maybeFinish();
   }
@@ -70,6 +76,14 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void didUpdateWidget(covariant SplashScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.appearance != widget.appearance && !_rotationStarted) {
+      final resting = splashRestingFrame(
+        widget.appearance,
+        MediaQuery.platformBrightnessOf(context),
+      );
+      _from = resting;
+      _to = resting;
+    }
     _maybeFinish();
   }
 
@@ -82,16 +96,17 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _step() async {
     if (!mounted || _reduceMotion || _finishing) return;
+    final platform = MediaQuery.platformBrightnessOf(context);
     setState(() {
       _from = _to;
-      _to = nextSplashFrame(
-        frame: _to,
-        mode: splashAnimationMode,
-        part: _part,
-        random: _random,
-      );
-      if (splashAnimationMode == SplashAnimationMode.stepwise) {
-        _part = nextSplashPart(_part);
+      if (!_rotationStarted) {
+        _rotationStarted = true;
+        final seed = splashAnimationSeed(widget.appearance, platform);
+        _to = seed.colorsAreDistinct && seed != _from
+            ? seed
+            : rotateSplashColors(seed);
+      } else {
+        _to = rotateSplashColors(_to);
       }
     });
     _fadeController.value = 0;
@@ -102,15 +117,9 @@ class _SplashScreenState extends State<SplashScreen>
 
   void _maybeFinish() {
     if (_finishing || !widget.ready) return;
-    final elapsed = DateTime.now().difference(_shownAt ?? DateTime.now());
-    final wait = _inTest || _reduceMotion
-        ? Duration.zero
-        : (_minVisible - elapsed).isNegative
-        ? Duration.zero
-        : _minVisible - elapsed;
     _finishing = true;
     _timer?.cancel();
-    Future<void>.delayed(wait, () {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) widget.onFinished();
     });
   }

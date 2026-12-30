@@ -94,7 +94,11 @@ class _RootGate extends ConsumerWidget {
       "TestWidgetsFlutterBinding",
     );
     if (!splashDone && !inTest) {
-      return SplashScreen(ready: ready, onFinished: onSplashFinished);
+      return SplashScreen(
+        ready: ready,
+        onFinished: onSplashFinished,
+        appearance: ref.watch(themeControllerProvider),
+      );
     }
     if (!ready) {
       return Scaffold(

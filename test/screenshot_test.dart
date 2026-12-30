@@ -1,10 +1,10 @@
 import "dart:io";
-import "dart:math";
 import "dart:ui" as ui;
 
 import "package:elpis/app.dart";
 import "package:elpis/core/horizon_mark.dart";
 import "package:elpis/core/splash_colors.dart";
+import "package:elpis/core/theme.dart";
 import "package:flutter/rendering.dart";
 import "package:flutter/services.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -110,52 +110,40 @@ void main() {
     }, skip: !capture);
   }
 
-  for (final mode in SplashAnimationMode.values) {
-    testWidgets("capture splash frames for ${mode.name}", (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets("capture splash frames", (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
-      var frame = SplashFrame.initial;
-      var part = SplashPart.bottom;
-      final frames = <SplashFrame>[frame];
-      final steps = mode == SplashAnimationMode.together ? 3 : 5;
-      for (var i = 0; i < steps; i++) {
-        frame = nextSplashFrame(
-          frame: frame,
-          mode: mode,
-          part: part,
-          random: Random(11),
-        );
-        frames.add(frame);
-        if (mode == SplashAnimationMode.stepwise) {
-          part = nextSplashPart(part);
-        }
-      }
+    var frame = splashRestingFrame(ElpisAppearance.elpis, Brightness.light);
+    final frames = <SplashFrame>[frame];
+    for (var i = 0; i < 3; i++) {
+      frame = nextSplashFrame(frame);
+      frames.add(frame);
+    }
 
-      for (var i = 0; i < frames.length; i++) {
-        final current = frames[i];
-        await tester.pumpWidget(
-          RepaintBoundary(
-            key: const Key("screenshot-root"),
-            child: ColoredBox(
-              color: current.background,
-              child: Center(
-                child: CustomPaint(
-                  size: const Size.square(112),
-                  painter: HorizonMarkPainter(
-                    top: current.top,
-                    bottom: current.bottom,
-                  ),
+    for (var i = 0; i < frames.length; i++) {
+      final current = frames[i];
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: const Key("screenshot-root"),
+          child: ColoredBox(
+            color: current.background,
+            child: Center(
+              child: CustomPaint(
+                size: const Size.square(112),
+                painter: HorizonMarkPainter(
+                  top: current.top,
+                  bottom: current.bottom,
                 ),
               ),
             ),
           ),
-        );
-        await tester.pump();
-        await _save(tester, "splash-${mode.name}-$i");
-      }
-    }, skip: !capture);
-  }
+        ),
+      );
+      await tester.pump();
+      await _save(tester, "splash-$i");
+    }
+  }, skip: !capture);
 }

@@ -41,14 +41,14 @@
       align-items: center;
       justify-content: center;
       background: #FFFFFF;
-      transition: background-color 300ms ease;
+      transition: background-color 200ms ease;
     }
     #elpis-splash svg {
       width: 112px;
       height: 112px;
     }
     #elpis-top, #elpis-bottom {
-      transition: fill 300ms ease;
+      transition: fill 200ms ease;
     }
     @media (prefers-reduced-motion: reduce) {
       #elpis-splash,
@@ -63,48 +63,71 @@
 <body>
   <div id="elpis-splash" aria-hidden="true">
     <svg viewBox="0 0 1024 1024" width="112" height="112">
-      <path id="elpis-top" fill="#125E50" d="M4.016,576 A512,512 0 1,1 1019.984,576 Z"/>
+      <path id="elpis-top" fill="#111111" d="M4.016,576 A512,512 0 1,1 1019.984,576 Z"/>
       <path id="elpis-bottom" fill="#111111" d="M16.258,640 L1007.742,640 A512,512 0 0,1 16.258,640 Z"/>
     </svg>
   </div>
   <script>
     (function () {
-      // Keep this in sync with splashAnimationMode in lib/core/splash_colors.dart.
-      // "together" is the default. Switch to "stepwise" to preview the 4-color version.
-      var MODE = "together";
-      var colors = MODE === "together"
-        ? ["#FFFFFF", "#111111", "#125E50"]
-        : ["#FFFFFF", "#111111", "#125E50", "#CFE0DA"];
-      var state = { bottom: "#111111", top: "#125E50", background: "#FFFFFF" };
-      var order = ["bottom", "top", "background"];
-      var index = 0;
-      var fadeMs = MODE === "together" ? 300 : 400;
-      var holdMs = MODE === "together" ? 700 : 160;
+      var fadeMs = 200;
+      var holdMs = 400;
       var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       var splash = document.getElementById("elpis-splash");
       var top = document.getElementById("elpis-top");
       var bottom = document.getElementById("elpis-bottom");
-      splash.style.transitionDuration = fadeMs + "ms";
-      top.style.transitionDuration = fadeMs + "ms";
-      bottom.style.transitionDuration = fadeMs + "ms";
+      var rotationStarted = false;
+
+      function readTheme() {
+        try {
+          var raw = localStorage.getItem("flutter.conductor.theme.v1")
+            || localStorage.getItem("conductor.theme.v1")
+            || "system";
+          return String(raw).replace(/^"|"$/g, "");
+        } catch (e) {
+          return "system";
+        }
+      }
+
+      function resolvedTheme() {
+        var theme = readTheme();
+        if (theme === "system") {
+          return window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+        return theme;
+      }
+
+      function resting() {
+        var theme = resolvedTheme();
+        if (theme === "dark") {
+          return { background: "#111111", top: "#FFFFFF", bottom: "#FFFFFF" };
+        }
+        if (theme === "elpis") {
+          return { background: "#FFFFFF", top: "#125E50", bottom: "#111111" };
+        }
+        return { background: "#FFFFFF", top: "#111111", bottom: "#111111" };
+      }
+
+      function seed() {
+        var theme = resolvedTheme();
+        if (theme === "dark") {
+          return { background: "#111111", top: "#FFFFFF", bottom: "#125E50" };
+        }
+        if (theme === "elpis") {
+          return { background: "#FFFFFF", top: "#125E50", bottom: "#111111" };
+        }
+        return { background: "#FFFFFF", top: "#111111", bottom: "#125E50" };
+      }
+
+      var state = resting();
 
       function apply() {
         splash.style.background = state.background;
+        document.documentElement.style.background = state.background;
+        document.body.style.background = state.background;
         top.setAttribute("fill", state.top);
         bottom.setAttribute("fill", state.bottom);
-      }
-
-      function pick(part) {
-        var others = order.filter(function (item) { return item !== part; })
-          .map(function (item) { return state[item]; });
-        var allowed = colors.filter(function (color) {
-          return others.indexOf(color) < 0;
-        });
-        var changing = allowed.filter(function (color) {
-          return color !== state[part];
-        });
-        var pool = changing.length ? changing : allowed;
-        return pool[Math.floor(Math.random() * pool.length)];
       }
 
       function rotate() {
@@ -116,14 +139,31 @@
         state.bottom = nextBottom;
       }
 
+      function distinct(frame) {
+        return frame.top !== frame.bottom
+          && frame.top !== frame.background
+          && frame.bottom !== frame.background;
+      }
+
+      function same(a, b) {
+        return a.background === b.background && a.top === b.top && a.bottom === b.bottom;
+      }
+
       function step() {
         if (reduce || !document.getElementById("elpis-splash")) return;
-        if (MODE === "together") {
-          rotate();
+        if (!rotationStarted) {
+          rotationStarted = true;
+          var next = seed();
+          state = distinct(next) && !same(next, state) ? next : (function () {
+            var rotated = {
+              background: next.top,
+              top: next.bottom,
+              bottom: next.background
+            };
+            return rotated;
+          })();
         } else {
-          var part = order[index % 3];
-          state[part] = pick(part);
-          index += 1;
+          rotate();
         }
         apply();
         window.setTimeout(step, fadeMs + holdMs);
