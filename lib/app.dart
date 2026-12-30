@@ -1,10 +1,12 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
+import "core/locale_config.dart";
 import "core/theme.dart";
 import "features/account/auth_screen.dart";
 import "features/account/onboarding_screen.dart";
 import "features/shell/app_shell.dart";
+import "l10n/app_localizations.dart";
 import "state/auth_controller.dart";
 import "state/profile_controller.dart";
 
@@ -13,13 +15,28 @@ class ElpisApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ProviderScope(
-      child: MaterialApp(
-        title: "Elpis",
-        debugShowCheckedModeBanner: false,
-        theme: ElpisTheme.light(),
-        home: const _RootGate(),
-      ),
+    return const ProviderScope(child: _ElpisRoot());
+  }
+}
+
+class _ElpisRoot extends ConsumerWidget {
+  const _ElpisRoot();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(profileControllerProvider).profile;
+    final language = LocaleConfig.normalize(profile.language);
+    return MaterialApp(
+      title: "Elpis",
+      debugShowCheckedModeBanner: false,
+      theme: ElpisTheme.light(),
+      locale: LocaleConfig.localeFor(language),
+      supportedLocales: LocaleConfig.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      home: const _RootGate(),
     );
   }
 }
@@ -30,9 +47,10 @@ class _RootGate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authControllerProvider);
-    final profile = ref.watch(profileControllerProvider);
+    final profileState = ref.watch(profileControllerProvider);
+    final profile = profileState.profile;
     final waitingForProfile =
-        !profile.ready && (!auth.requiresAccount || auth.signedIn);
+        !profileState.ready && (!auth.requiresAccount || auth.signedIn);
     if (!auth.ready || waitingForProfile) {
       return const Scaffold(
         backgroundColor: ElpisColors.ivory,
@@ -41,10 +59,13 @@ class _RootGate extends ConsumerWidget {
         ),
       );
     }
+    if (!profile.completed && !profile.languageChosen) {
+      return const OnboardingScreen();
+    }
     if (auth.requiresAccount && (!auth.signedIn || auth.recoveringPassword)) {
       return const AuthScreen();
     }
-    if (!profile.profile.completed) {
+    if (!profile.completed) {
       return const OnboardingScreen();
     }
     return const AppShell();

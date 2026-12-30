@@ -42,6 +42,7 @@ void main() {
     "detects MyChart, MassHealth, plate renewal, and another state's DMV",
     () {
       expect(detectIntent("Preciso entrar no MyChart."), "mychart");
+      expect(detectIntent("I need to book a clinic appointment."), "clinic_appointment");
       expect(detectIntent("Preciso de ajuda com o MassHealth."), "masshealth");
       expect(detectIntent("Quero renovar a placa do carro."), "plate_renewal");
       expect(
@@ -181,12 +182,6 @@ void main() {
     expect(find.text("Esqueci minha senha"), findsOneWidget);
     expect(find.text("Privacidade"), findsOneWidget);
     expect(find.text("Termos"), findsOneWidget);
-    await tester.tap(find.text("Español"));
-    await tester.pump();
-    expect(find.text("Crear cuenta"), findsWidgets);
-    expect(find.text("Olvidé mi contraseña"), findsOneWidget);
-    expect(find.text("Privacidad"), findsOneWidget);
-    expect(find.text("Términos"), findsOneWidget);
   });
 
   testWidgets("onboarding starts with language, then country and state", (
@@ -204,6 +199,7 @@ void main() {
 
     expect(find.text("Português"), findsOneWidget);
     expect(find.text("Español"), findsOneWidget);
+    expect(find.text("English"), findsOneWidget);
     expect(find.textContaining("dialeto"), findsNothing);
     await tester.tap(find.text("Español"));
     await tester.pump();
@@ -402,6 +398,8 @@ void main() {
     );
     expect(UiCopy.portuguese.retry, "Tentar de novo");
     expect(UiCopy.spanish.retry, "Reintentar");
+    expect(UiCopy.english.saveFailed, "Could not save the conversation. Try again.");
+    expect(UiCopy.english.retry, "Try again");
   });
 
   test(

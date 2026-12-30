@@ -1,25 +1,21 @@
+import "../l10n/strings.dart";
+
 class ElpisPlugin {
   const ElpisPlugin({
     required this.id,
-    required this.titlePt,
-    required this.titleEs,
-    required this.bodyPt,
-    required this.bodyEs,
-    required this.promptPt,
-    required this.promptEs,
+    required this.titleOf,
+    required this.bodyOf,
+    required this.promptOf,
   });
 
   final String id;
-  final String titlePt;
-  final String titleEs;
-  final String bodyPt;
-  final String bodyEs;
-  final String promptPt;
-  final String promptEs;
+  final String Function(AppLocalizations l10n) titleOf;
+  final String Function(AppLocalizations l10n) bodyOf;
+  final String Function(AppLocalizations l10n) promptOf;
 
-  String title(String language) => language == "es" ? titleEs : titlePt;
-  String body(String language) => language == "es" ? bodyEs : bodyPt;
-  String prompt(String language) => language == "es" ? promptEs : promptPt;
+  String title(String language) => titleOf(l10nFor(language));
+  String body(String language) => bodyOf(l10nFor(language));
+  String prompt(String language) => promptOf(l10nFor(language));
 }
 
 class PluginCatalog {
@@ -32,81 +28,57 @@ class PluginCatalog {
     final inMassachusetts = stateCode == "MA";
     return [
       if (inMassachusetts)
-        const ElpisPlugin(
+        ElpisPlugin(
           id: "plate",
-          titlePt: "Placa do carro",
-          titleEs: "Placa del carro",
-          bodyPt: "Renovar o registro no myRMV. Você entra e paga.",
-          bodyEs: "Renovar el registro en myRMV. Tú entras y pagas.",
-          promptPt: "Quero renovar a placa do carro.",
-          promptEs: "Quiero renovar la placa del carro.",
+          titleOf: (l10n) => l10n.pluginPlateTitle,
+          bodyOf: (l10n) => l10n.pluginPlateBody,
+          promptOf: (l10n) => l10n.skillPlatePrompt,
         ),
       if (inMassachusetts)
-        const ElpisPlugin(
+        ElpisPlugin(
           id: "rmv",
-          titlePt: "RMV Massachusetts",
-          titleEs: "RMV Massachusetts",
-          bodyPt: "Renovar a carteira, marcar horário e abrir o myRMV.",
-          bodyEs: "Renovar la licencia, pedir cita y abrir myRMV.",
-          promptPt: "Quero renovar minha carteira de motorista no RMV.",
-          promptEs: "Quiero renovar mi licencia de conducir en el RMV.",
+          titleOf: (l10n) => l10n.pluginRmvTitle,
+          bodyOf: (l10n) => l10n.pluginRmvBody,
+          promptOf: (l10n) => l10n.pluginRmvPrompt,
         )
       else
         ElpisPlugin(
           id: "dmv",
-          titlePt: "DMV do seu estado",
-          titleEs: "DMV de tu estado",
-          bodyPt: "Renovação e site oficial do DMV de $stateCode.",
-          bodyEs: "Renovación y sitio oficial del DMV de $stateCode.",
-          promptPt: "Quero renovar minha carteira de motorista no meu estado.",
-          promptEs: "Quiero renovar mi licencia de conducir en mi estado.",
+          titleOf: (l10n) => l10n.pluginDmvTitle,
+          bodyOf: (l10n) => l10n.pluginDmvBody(stateCode),
+          promptOf: (l10n) => l10n.pluginDmvPrompt,
         ),
       if (inMassachusetts)
-        const ElpisPlugin(
+        ElpisPlugin(
           id: "masshealth",
-          titlePt: "MassHealth",
-          titleEs: "MassHealth",
-          bodyPt: "Inscrição, renovação e o telefone oficial.",
-          bodyEs: "Inscripción, renovación y el teléfono oficial.",
-          promptPt: "Preciso de ajuda com o MassHealth.",
-          promptEs: "Necesito ayuda con MassHealth.",
+          titleOf: (l10n) => "MassHealth",
+          bodyOf: (l10n) => l10n.pluginMasshealthBody,
+          promptOf: (l10n) => l10n.pluginMasshealthPrompt,
         )
       else
-        const ElpisPlugin(
+        ElpisPlugin(
           id: "health",
-          titlePt: "Seguro de saúde",
-          titleEs: "Seguro de salud",
-          bodyPt: "O nome do programa muda em cada estado. Eu ajudo a achar o site oficial.",
-          bodyEs: "El nombre del programa cambia en cada estado. Te ayudo a encontrar el sitio oficial.",
-          promptPt: "Preciso de ajuda com o seguro de saúde do meu estado.",
-          promptEs: "Necesito ayuda con el seguro de salud de mi estado.",
+          titleOf: (l10n) => l10n.pluginHealthTitle,
+          bodyOf: (l10n) => l10n.pluginHealthBody,
+          promptOf: (l10n) => l10n.pluginHealthPrompt,
         ),
-      const ElpisPlugin(
+      ElpisPlugin(
         id: "mychart",
-        titlePt: "MyChart",
-        titleEs: "MyChart",
-        bodyPt: "Achar o portal do seu hospital e preparar a ligação.",
-        bodyEs: "Encontrar el portal de tu hospital y preparar la llamada.",
-        promptPt: "Preciso entrar no MyChart.",
-        promptEs: "Necesito entrar a MyChart.",
+        titleOf: (l10n) => "MyChart",
+        bodyOf: (l10n) => l10n.pluginMychartBody,
+        promptOf: (l10n) => l10n.pluginMychartPrompt,
       ),
-      const ElpisPlugin(
+      ElpisPlugin(
         id: "clinic",
-        titlePt: "Clínica",
-        titleEs: "Clínica",
-        bodyPt: "Marcar consulta e pedir intérprete.",
-        bodyEs: "Pedir cita y solicitar intérprete.",
-        promptPt: "Preciso marcar uma consulta na clínica.",
-        promptEs: "Necesito hacer una cita en la clínica.",
+        titleOf: (l10n) => l10n.pluginClinicTitle,
+        bodyOf: (l10n) => l10n.pluginClinicBody,
+        promptOf: (l10n) => l10n.pluginClinicPrompt,
       ),
-      const ElpisPlugin(
+      ElpisPlugin(
         id: "forms",
-        titlePt: "Formulários",
-        titleEs: "Formularios",
-        bodyPt: "Entender campos sem enviar documentos neste chat.",
-        bodyEs: "Entender campos sin enviar documentos en este chat.",
-        promptPt: "Preciso de ajuda com um formulário.",
-        promptEs: "Necesito ayuda con un formulario.",
+        titleOf: (l10n) => l10n.pluginFormsTitle,
+        bodyOf: (l10n) => l10n.pluginFormsBody,
+        promptOf: (l10n) => l10n.skillFormsPrompt,
       ),
     ];
   }

@@ -1,3 +1,4 @@
+import "../core/locale_config.dart";
 import "chat_message.dart";
 
 class Conversation {
@@ -42,7 +43,7 @@ class Conversation {
     return Conversation(
       id: json["id"] as String,
       title: json["title"] as String? ?? "Elpis",
-      language: json["language"] == "es" ? "es" : "pt",
+      language: LocaleConfig.normalize(json["language"] as String?),
       updatedAt:
           DateTime.tryParse(json["updatedAt"] as String? ?? "") ??
           DateTime.now(),

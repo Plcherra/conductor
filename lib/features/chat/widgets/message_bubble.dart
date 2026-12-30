@@ -8,10 +8,16 @@ import "assistant_orb.dart";
 import "english_script_card.dart";
 
 class MessageBubble extends StatelessWidget {
-  const MessageBubble({super.key, required this.message, required this.copy});
+  const MessageBubble({
+    super.key,
+    required this.message,
+    required this.copy,
+    required this.language,
+  });
 
   final ChatMessage message;
   final UiCopy copy;
+  final String language;
 
   @override
   Widget build(BuildContext context) {
@@ -142,7 +148,7 @@ class MessageBubble extends StatelessWidget {
                     ),
                   if (message.intent != null)
                     TaskActions(
-                      language: message.language ?? "pt",
+                      language: language,
                       intent: message.intent!,
                       englishScript: message.englishScript,
                       stateCode: message.state,

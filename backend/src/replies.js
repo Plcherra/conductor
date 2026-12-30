@@ -405,12 +405,215 @@ const COPY = {
       ],
     },
   },
+  en: {
+    greeting: {
+      reply:
+        "Hello. I am Elpis. I can help you book appointments, prepare English phone calls, and understand forms from offices such as the RMV, clinics, and government agencies. What do you need to resolve today?",
+      nextSteps: [
+        "Tell me what you need, in your language.",
+        "I will explain the next steps calmly.",
+        "If you need to call, I will prepare what to say in English.",
+      ],
+      englishScript: null,
+      suggestions: [
+        "I want to renew my driver's license at the RMV.",
+        "I need to sign in to MyChart.",
+        "I need help with MassHealth.",
+      ],
+    },
+    mychart: {
+      reply:
+        "MyChart is your hospital or clinic portal, not one site for everyone. Use the buttons below to prepare the request, open the official Find your MyChart search, and practice the call. You sign in with your own username. Elpis does not ask for the password and does not submit anything for you.",
+      nextSteps: [
+        "Write down the hospital or clinic name.",
+        "Open Find your MyChart and search for that organization.",
+        "Sign in yourself, or use the activation code if you do not have an account yet.",
+        "If needed, call the phone number on your card or the clinic site.",
+      ],
+      englishScript:
+        "Hello, my name is [your name]. I need help with my MyChart account. I would like to [schedule an appointment / see my test results / send a message to my doctor]. Can you help me, or tell me the MyChart website for this clinic? Thank you.",
+      suggestions: [
+        "I cannot sign in to MyChart.",
+        "I want to book a visit through MyChart.",
+        "Prepare the English call.",
+      ],
+    },
+    masshealth: {
+      reply:
+        "MassHealth is Massachusetts health insurance. You can apply, renew, or ask questions on the official site or at 800-841-2900, which has interpreters.\n\nUse the buttons below to build the packet, open the official page, and call. The MA Login account, submission, and documents stay with you.",
+      nextSteps: [
+        "Gather ID, income, and household information.",
+        "If you are under 65, the fastest path is an MA Login account.",
+        "Open the official MassHealth application page.",
+        "Do not type an SSN or password in this chat.",
+      ],
+      englishScript:
+        "Hello, my name is [your name]. I need help with MassHealth. I would like to [apply / renew my coverage / replace my card]. I live in [city], Massachusetts. Thank you.",
+      suggestions: [
+        "I want to apply for MassHealth.",
+        "I need to renew MassHealth.",
+        "Prepare the English call.",
+      ],
+    },
+    dmv_other: {
+      reply:
+        "Each state has its own DMV, with rules and a site different from the Massachusetts RMV. Use the buttons below to prepare the request, choose the state, and open the official site. Login and submission stay with you.",
+      nextSteps: [
+        "Say the state of your license, if you have not already.",
+        "Check the expiration date and the documents they ask for.",
+        "Open that state's official site.",
+        "If you need to call, use the phone number on the official site.",
+      ],
+      englishScript:
+        "Hello, my name is [your name]. I would like to renew my driver's license. Can you tell me if I can renew online, or if I need an appointment? Thank you.",
+      suggestions: [
+        "I want to renew my license in California.",
+        "I need the Texas DMV.",
+        "Prepare the English call.",
+      ],
+    },
+    plate_renewal: {
+      reply:
+        "Let's renew the plate. In Massachusetts that usually means signing in to myRMV, confirming the vehicle, reviewing the fee, and paying. Elpis prepares those steps. Login, payment, and submission stay with you on the official site.",
+      nextSteps: [
+        "Confirm that the insurance is active.",
+        "Check for pending tickets, car tax, or EZ-Pass charges.",
+        "Write down the plate number and plate type.",
+        "Open myRMV, review the official fee, and pay yourself.",
+      ],
+      englishScript:
+        "Hello, my name is [your name]. I need to renew my vehicle registration. My plate number is [plate]. Can you tell me if I can renew online? Thank you.",
+      suggestions: [
+        "The insurance does not show on the RMV site.",
+        "I need to book an RMV appointment.",
+        "Prepare the English call.",
+      ],
+    },
+    uscis_case: {
+      reply:
+        "USCIS case status can be checked on the official site with the receipt number. Elpis does not enter your USCIS account. You check the status and I help you understand the notice.",
+      nextSteps: [
+        "Get the receipt number from the USCIS letter.",
+        "Open the official Case Status site.",
+        "Paste the number and read the status.",
+        "If the notice is not clear, bring the text so I can explain it.",
+      ],
+      englishScript:
+        "Hello, I am calling about my USCIS case. My receipt number is [receipt number]. Can you tell me the current status? Thank you.",
+      suggestions: [
+        "What does Case Was Received mean?",
+        "I cannot find the receipt number.",
+        "Prepare the English call.",
+      ],
+    },
+    rmv_renewal: {
+      reply:
+        "Let's renew your driver's license at the RMV. In Massachusetts, renewal is usually done on the RMV site, by mail, or at an office, depending on the license type and whether it is still valid.\n\nHave ready: your current license, proof of Massachusetts address, and a photo ID. If the license expired a long time ago, you may need an in-person appointment.\n\nUse the buttons below to prepare the request, open myRMV, or call the RMV. Login and submission stay with you on the official site.",
+      nextSteps: [
+        "Check the expiration date on your license.",
+        "Gather ID, proof of address, and the current license.",
+        "Check the RMV site to see if you can renew online.",
+        "If you need to go in person, book an appointment first.",
+      ],
+      englishScript:
+        "Hello, my name is [your name]. I would like to renew my Massachusetts driver's license. My license number is [number], and it expires on [date]. Can you tell me if I can renew online, or if I need to schedule an appointment at an RMV service center? I can provide proof of Massachusetts residency if needed. Thank you.",
+      suggestions: [
+        "Prepare the English call.",
+        "I need to book an RMV appointment.",
+        "Which documents should I bring?",
+      ],
+    },
+    rmv_appointment: {
+      reply:
+        "The RMV appointment starts at mass.gov/myRMV, under Schedule a Service Center Appointment. The site asks for name, email, and phone, puts you on a list, and later sends a personal link that expires in 24 hours. Elpis prepares the request. The captcha, time choice, and confirmation stay with you on the official site.",
+      nextSteps: [
+        "Say the service and the city.",
+        "Open myRMV and request the appointment on the official site.",
+        "Check email: the personal link expires in 24 hours.",
+        "Bring the documents listed in the confirmation.",
+      ],
+      englishScript:
+        "Hello, I need to schedule an appointment at the RMV. I need help with [renewing my license / a first license / an address change]. I live in [city], Massachusetts. What is the next available appointment, and which documents should I bring? My name is [your name], and my phone number is [number]. Thank you.",
+      suggestions: [
+        "I want to renew my license.",
+        "What do I say when I call?",
+        "Which documents should I bring?",
+      ],
+    },
+    clinic_appointment: {
+      reply:
+        "I can help you book a medical visit. First confirm whether it is a primary care clinic, a specialist, or urgent care. Have your full name, date of birth, phone number, and insurance card if you have one.\n\nIf the front desk speaks only English, use the script below. If this is an emergency, call 911.",
+      nextSteps: [
+        "Write the reason for the visit in one simple sentence.",
+        "Have insurance, ID, and a medicine list ready.",
+        "Call or use the clinic portal.",
+        "Ask for an interpreter if you need one.",
+      ],
+      englishScript:
+        "Hello, my name is [your name]. I would like to schedule an appointment with a doctor. I am a new / returning patient. The reason for my visit is [reason]. My date of birth is [date], and my phone number is [number]. I have [insurance name], member ID [id]. Do you have availability this week? Thank you.",
+      suggestions: [
+        "This is my first visit to that clinic.",
+        "I need an interpreter.",
+        "Prepare the English call.",
+      ],
+    },
+    government_office: {
+      reply:
+        "Government offices in the US almost always ask for an appointment, original documents, and sometimes a form filled out before the visit. Tell me which office it is and what you need to resolve. I will organize the steps and what to say.",
+      nextSteps: [
+        "Confirm the office name and the reason for the visit.",
+        "Check the official site to see if you need an appointment.",
+        "Gather ID, proofs, and letters you received.",
+        "Arrive early.",
+      ],
+      englishScript:
+        "Hello, my name is [your name]. I received a letter from your office about [topic], and I need help understanding the next step. I would like to schedule an appointment or speak with someone who can assist me. I can bring my ID and the letter. Thank you.",
+      suggestions: [
+        "I received a letter from the government.",
+        "I need to book an appointment.",
+        "Prepare the English call.",
+      ],
+    },
+    form_help: {
+      reply:
+        "I can help you understand a form field by field. Tell me the form name or the questions that are confusing.\n\nDo not send full document numbers in this prototype chat. Use examples such as \"my SSN\" or \"my address\".",
+      nextSteps: [
+        "Say the form name and the office.",
+        "List the fields you did not understand.",
+        "I will explain what each field asks for, in English.",
+        "Review everything before you sign or submit.",
+      ],
+      englishScript:
+        "Hello, I need help completing a form from your office. I do not understand some of the questions, especially [field names]. Can someone explain what information is required? Thank you.",
+      suggestions: [
+        "What does Social Security Number mean?",
+        "How do I fill in the address?",
+        "Prepare the English call.",
+      ],
+    },
+    general_help: {
+      reply:
+        "Understood. I can guide everyday tasks in the US: RMV, clinic, government offices, and forms. Tell me a bit more — what you need to do, in which city, and whether you already tried calling or opening the site.",
+      nextSteps: [
+        "Say the goal in one sentence.",
+        "Include the city, if you know it.",
+        "I will return the next steps and an English script if that helps.",
+      ],
+      englishScript:
+        "Hello, my name is [your name]. I need help with [task]. I would like assistance in simple English. Thank you.",
+      suggestions: [
+        "I want to renew my driver's license at the RMV.",
+        "I need to book an RMV appointment.",
+        "I need help with a form.",
+      ],
+    },
+  },
 };
 
-const SCRIPT_REQUEST = /(ingl[eê]s|english|liga[cç][aã]o|llamada|roteiro|guion|script|o que eu digo|qu[eé] digo)/i;
+const SCRIPT_REQUEST = /(ingl[eê]s|english|liga[cç][aã]o|llamada|roteiro|guion|script|o que eu digo|qu[eé] digo|what (do|should) i say)/i;
 
 export function buildMockReply({ message, language, intent, history = [], state = null }) {
-  const lang = language === "es" ? "es" : "pt";
+  const lang = language === "es" || language === "en" ? language : "pt";
   const pack = COPY[lang][intent] || COPY[lang].general_help;
   const wantsScript = SCRIPT_REQUEST.test(message);
   const lastAssistant = [...history].reverse().find((item) => item.role === "assistant");
@@ -434,17 +637,23 @@ export function buildMockReply({ message, language, intent, history = [], state 
     reply =
       lang === "es"
         ? `Vamos a resolver esto en el DMV de ${stateName}. Cada estado tiene su propio sitio y sus propias reglas.\n\n${reply}`
+        : lang === "en"
+        ? `Let's handle this at the ${stateName} DMV. Each state has its own site and rules.\n\n${reply}`
         : `Vamos resolver isso no DMV de ${stateName}. Cada estado tem o próprio site e as próprias regras.\n\n${reply}`;
   }
   if (wantsScript && pack.englishScript) {
     reply =
       lang === "es"
         ? "Aquí está el guion en inglés. Puedes leerlo tal cual, o cambiar lo que está entre corchetes."
+        : lang === "en"
+        ? "Here is the English script. You can read it as is, or change what is in brackets."
         : "Aqui está o roteiro em inglês. Você pode ler assim mesmo, ou trocar o que está entre colchetes.";
   } else if (wantsScript && lastAssistant?.englishScript) {
     reply =
       lang === "es"
         ? "Este es el guion en inglés de la conversación anterior."
+        : lang === "en"
+        ? "This is the English script from the previous conversation."
         : "Este é o roteiro em inglês da conversa anterior.";
   }
 
@@ -461,7 +670,7 @@ export function buildMockReply({ message, language, intent, history = [], state 
 }
 
 export function welcomePayload(language = "pt") {
-  const lang = language === "es" ? "es" : "pt";
+  const lang = language === "es" || language === "en" ? language : "pt";
   const pack = COPY[lang].greeting;
   return {
     language: lang,

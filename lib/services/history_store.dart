@@ -2,6 +2,7 @@ import "dart:convert";
 
 import "package:shared_preferences/shared_preferences.dart";
 
+import "../core/locale_config.dart";
 import "../models/chat_message.dart";
 import "../models/conversation.dart";
 import "elpis_supabase.dart";
@@ -164,7 +165,7 @@ class HistoryStore {
             (row) => Conversation(
               id: row["id"] as String,
               title: row["title"] as String? ?? "Elpis",
-              language: row["language"] == "es" ? "es" : "pt",
+              language: LocaleConfig.normalize(row["language"] as String?),
               updatedAt:
                   DateTime.tryParse(row["updated_at"] as String? ?? "") ??
                   DateTime.now(),

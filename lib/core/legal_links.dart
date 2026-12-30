@@ -1,30 +1,21 @@
 import "package:material_ui/material_ui.dart";
 
 import "../features/rmv/link_opener.dart";
+import "../l10n/strings.dart";
+import "locale_config.dart";
 import "theme.dart";
 
 /// Opens the static marketing-site legal pages that live outside the Flutter app.
+/// Paths are site-root absolute so they keep working when the app is served at /app/.
 class LegalLinks extends StatelessWidget {
   const LegalLinks({super.key, required this.language});
 
   final String language;
 
   String _path(String page) {
-    if (language == "es") return "/es/$page";
-    if (language == "en") return "/$page";
-    return "/pt/$page";
-  }
-
-  String get _privacyLabel {
-    if (language == "es") return "Privacidad";
-    if (language == "en") return "Privacy";
-    return "Privacidade";
-  }
-
-  String get _termsLabel {
-    if (language == "es") return "Términos";
-    if (language == "en") return "Terms";
-    return "Termos";
+    final code = LocaleConfig.normalize(language);
+    if (code == "en") return "/$page";
+    return "/$code/$page";
   }
 
   Future<void> _open(String page) async {
@@ -33,20 +24,21 @@ class LegalLinks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = l10nFor(language);
     return Wrap(
       spacing: 8,
       children: [
         TextButton(
           onPressed: () => _open("privacy"),
           child: Text(
-            _privacyLabel,
+            l10n.privacy,
             style: const TextStyle(color: ElpisColors.sage),
           ),
         ),
         TextButton(
           onPressed: () => _open("terms"),
           child: Text(
-            _termsLabel,
+            l10n.terms,
             style: const TextStyle(color: ElpisColors.sage),
           ),
         ),

@@ -51,9 +51,7 @@ class RmvActions extends StatelessWidget {
             ),
             child: Text(
               intent == "rmv_appointment"
-                  ? (language == "es"
-                        ? "Preparar la cita"
-                        : "Preparar o horário")
+                  ? copy.prepareAppointment
                   : copy.prepareRenewal,
             ),
           ),

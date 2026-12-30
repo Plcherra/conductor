@@ -56,11 +56,12 @@ class ProfileStore {
       if (row == null) return null;
       return UserProfile(
         displayName: row["display_name"] as String? ?? "",
-        language: row["language"] == "es" ? "es" : "pt",
+        language: LocaleConfig.normalize(row["language"] as String?),
         countryCode: (row["country_code"] as String? ?? "BR").toUpperCase(),
         dialect: row["dialect"] as String? ?? "pt-BR",
         stateCode: (row["state_code"] as String? ?? "MA").toUpperCase(),
         completed: row["completed"] == true,
+        languageChosen: true,
       );
     } catch (_) {
       return null;

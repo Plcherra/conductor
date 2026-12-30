@@ -1,11 +1,11 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
-import "package:shared_preferences/shared_preferences.dart";
 
 import "../../core/legal_links.dart";
 import "../../core/theme.dart";
-import "../../services/local_keys.dart";
+import "../../l10n/strings.dart";
 import "../../state/auth_controller.dart";
+import "../../state/profile_controller.dart";
 
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
@@ -18,26 +18,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
-  String _language = "pt";
   String _mode = "create";
   bool _busy = false;
   String? _message;
   bool _error = false;
 
-  bool get _es => _language == "es";
-
-  @override
-  void initState() {
-    super.initState();
-    _restoreLanguage();
-  }
-
-  Future<void> _restoreLanguage() async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(LocalKeys.language);
-    if (!mounted || saved == null) return;
-    setState(() => _language = saved == "es" ? "es" : "pt");
-  }
+  AppLocalizations get _l10n =>
+      l10nFor(ref.read(profileControllerProvider).profile.language);
 
   @override
   void dispose() {
@@ -48,32 +35,27 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   Future<void> _submit() async {
+    final l10n = _l10n;
     final email = _email.text.trim();
     final password = _password.text;
     if (email.isEmpty || !email.contains("@")) {
       setState(() {
         _error = true;
-        _message = _es
-            ? "Escribe un correo válido."
-            : "Digite um e-mail válido.";
+        _message = l10n.invalidEmail;
       });
       return;
     }
     if (_mode != "reset" && password.length < 8) {
       setState(() {
         _error = true;
-        _message = _es
-            ? "La contraseña necesita al menos 8 caracteres."
-            : "A senha precisa de pelo menos 8 caracteres.";
+        _message = l10n.passwordMin;
       });
       return;
     }
     if (_mode == "create" && password != _confirm.text) {
       setState(() {
         _error = true;
-        _message = _es
-            ? "Las contraseñas no coinciden."
-            : "As senhas não conferem.";
+        _message = l10n.passwordMismatch;
       });
       return;
     }
@@ -94,16 +76,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       _busy = false;
       _error = !result.ok;
       if (result.needsEmailConfirmation) {
-        _message = _es
-            ? "Revisa tu correo para confirmar la cuenta y luego entra."
-            : "Confira o e-mail para confirmar a conta e depois entre.";
+        _message = l10n.confirmEmailThenSignIn;
         _mode = "signin";
       } else if (result.ok && _mode == "reset") {
-        _message = _es
-            ? "Si esa cuenta existe, enviamos un enlace para crear una nueva contraseña."
-            : "Se essa conta existir, enviamos um link para criar uma nova senha.";
+        _message = l10n.resetEmailSent;
       } else if (!result.ok) {
-        _message = _friendlyError(result.message);
+        _message = _friendlyError(result.message, l10n);
       }
     });
   }
@@ -111,6 +89,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider);
+    final l10n = l10nFor(ref.watch(profileControllerProvider).profile.language);
     final recovering = auth.recoveringPassword;
     final mode = recovering ? "recover" : _mode;
 
@@ -120,9 +99,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
           children: [
-            const Text(
-              "Elpis",
-              style: TextStyle(
+            Text(
+              l10n.appName,
+              style: const TextStyle(
                 fontFamily: "Fraunces",
                 fontSize: 34,
                 color: ElpisColors.deep,
@@ -130,24 +109,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             ),
             const SizedBox(height: 10),
             Text(
-              _subtitle(mode),
+              _subtitle(mode, l10n),
               style: const TextStyle(height: 1.45, fontSize: 16),
-            ),
-            const SizedBox(height: 18),
-            Wrap(
-              spacing: 8,
-              children: [
-                ChoiceChip(
-                  label: const Text("Português"),
-                  selected: _language == "pt",
-                  onSelected: (_) => _setLanguage("pt"),
-                ),
-                ChoiceChip(
-                  label: const Text("Español"),
-                  selected: _language == "es",
-                  onSelected: (_) => _setLanguage("es"),
-                ),
-              ],
             ),
             const SizedBox(height: 18),
             if (!recovering) ...[
@@ -155,7 +118,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 children: [
                   Expanded(
                     child: _modeButton(
-                      _es ? "Crear cuenta" : "Criar conta",
+                      l10n.createAccount,
                       mode == "create",
                       () => setState(() {
                         _mode = "create";
@@ -166,7 +129,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: _modeButton(
-                      "Entrar",
+                      l10n.signIn,
                       mode != "create",
                       () => setState(() {
                         _mode = "signin";
@@ -184,7 +147,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
                 decoration: InputDecoration(
-                  labelText: _es ? "Correo" : "E-mail",
+                  labelText: l10n.email,
                   filled: true,
                   fillColor: ElpisColors.paper,
                 ),
@@ -200,7 +163,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       : AutofillHints.password,
                 ],
                 decoration: InputDecoration(
-                  labelText: _es ? "Contraseña" : "Senha",
+                  labelText: l10n.password,
                   filled: true,
                   fillColor: ElpisColors.paper,
                 ),
@@ -212,7 +175,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 controller: _confirm,
                 obscureText: true,
                 decoration: InputDecoration(
-                  labelText: _es ? "Confirmar contraseña" : "Confirmar senha",
+                  labelText: l10n.confirmPassword,
                   filled: true,
                   fillColor: ElpisColors.paper,
                 ),
@@ -236,14 +199,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               ),
               child: Text(
                 _busy
-                    ? (_es ? "Espera..." : "Aguarde...")
+                    ? l10n.pleaseWait
                     : mode == "create"
-                    ? (_es ? "Crear cuenta" : "Criar conta")
+                    ? l10n.createAccount
                     : mode == "reset"
-                    ? (_es ? "Enviar enlace" : "Enviar link")
+                    ? l10n.sendLink
                     : mode == "recover"
-                    ? (_es ? "Guardar contraseña" : "Salvar senha")
-                    : (_es ? "Entrar" : "Entrar"),
+                    ? l10n.savePassword
+                    : l10n.signIn,
               ),
             ),
             if (!recovering && mode != "reset")
@@ -252,75 +215,46 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   _mode = "reset";
                   _message = null;
                 }),
-                child: Text(
-                  _es ? "Olvidé mi contraseña" : "Esqueci minha senha",
-                ),
+                child: Text(l10n.forgotPassword),
               ),
             const SizedBox(height: 8),
             Text(
-              _es
-                  ? "Elpis guarda la contraseña de esta cuenta. Nunca pide la contraseña del RMV, MyChart, MassHealth ni del correo."
-                  : "O Elpis guarda a senha desta conta. Ele nunca pede a senha do RMV, do MyChart, do MassHealth nem do e-mail.",
+              l10n.authPrivacy,
               style: const TextStyle(color: ElpisColors.muted, height: 1.4),
             ),
             const SizedBox(height: 8),
-            LegalLinks(language: _language),
+            LegalLinks(
+              language: ref.watch(profileControllerProvider).profile.language,
+            ),
           ],
         ),
       ),
     );
   }
 
-  String _subtitle(String mode) {
-    if (mode == "recover") {
-      return _es ? "Crea una nueva contraseña." : "Crie uma nova senha.";
-    }
-    if (mode == "reset") {
-      return _es
-          ? "Escribe tu correo y te enviamos un enlace para crear una nueva contraseña."
-          : "Digite seu e-mail e enviamos um link para criar uma nova senha.";
-    }
-    if (mode == "signin") {
-      return _es
-          ? "Entra con tu cuenta. Tus conversaciones y tu perfil quedan solo para ti."
-          : "Entre com a sua conta. Suas conversas e o seu perfil ficam só com você.";
-    }
-    return _es
-        ? "Crea tu cuenta. Tus conversaciones y tu perfil quedan solo para ti."
-        : "Crie sua conta. Suas conversas e o seu perfil ficam só com você.";
+  String _subtitle(String mode, AppLocalizations l10n) {
+    if (mode == "recover") return l10n.createNewPassword;
+    if (mode == "reset") return l10n.resetIntro;
+    if (mode == "signin") return l10n.signInIntro;
+    return l10n.createIntro;
   }
 
-  String _friendlyError(String? message) {
+  String _friendlyError(String? message, AppLocalizations l10n) {
     final text = (message ?? "").toLowerCase();
-    if (text.contains("invalid login")) {
-      return _es
-          ? "Correo o contraseña incorrectos."
-          : "E-mail ou senha incorretos.";
-    }
-    if (text.contains("rate limit")) {
-      return _es
-          ? "Hubo demasiados intentos. Espera un momento y vuelve a probar."
-          : "Houve tentativas demais. Espere um momento e tente de novo.";
-    }
+    if (text.contains("invalid login")) return l10n.wrongCredentials;
+    if (text.contains("rate limit")) return l10n.rateLimited;
     if (text.contains("not confirmed") ||
         text.contains("email not confirmed")) {
-      return _es
-          ? "Confirma el correo antes de entrar."
-          : "Confirme o e-mail antes de entrar.";
+      return l10n.confirmEmailFirst;
     }
     if (text.contains("already registered") ||
         text.contains("already been registered")) {
-      return _es
-          ? "Ese correo ya tiene una cuenta. Entra con ella."
-          : "Esse e-mail já tem uma conta. Entre com ela.";
+      return l10n.emailAlreadyRegistered;
     }
     if (text.contains("invalid") && text.contains("email")) {
-      return _es ? "Escribe un correo válido." : "Digite um e-mail válido.";
+      return l10n.invalidEmail;
     }
-    return message ??
-        (_es
-            ? "No se pudo completar. Inténtalo de nuevo."
-            : "Não foi possível concluir. Tente de novo.");
+    return message ?? l10n.couldNotComplete;
   }
 
   Widget _modeButton(String label, bool selected, VoidCallback onTap) {
@@ -343,11 +277,5 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         ),
       ),
     );
-  }
-
-  Future<void> _setLanguage(String language) async {
-    setState(() => _language = language);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(LocalKeys.language, language);
   }
 }

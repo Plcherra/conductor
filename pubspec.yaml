@@ -1,5 +1,5 @@
 name: elpis
-description: "Bilingual AI assistant for Portuguese and Spanish speakers in the US."
+description: "AI assistant for Portuguese, Spanish, and English speakers in the US."
 publish_to: "none"
 version: 1.0.0+1
 
@@ -17,6 +17,9 @@ dependencies:
   url_launcher: ^6.3.3
   web: ^1.1.2
   supabase_flutter: ^2.18.6
+  flutter_localizations:
+    sdk: flutter
+  intl: any
 
 dev_dependencies:
   flutter_test:
@@ -24,6 +27,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
+  generate: true
   uses-material-design: true
   assets:
     - assets/fonts/

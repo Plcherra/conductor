@@ -184,7 +184,7 @@ const INTENT_RULES = [
   },
   {
     intent: "clinic_appointment",
-    patterns: [/cl[ií]nica/, /m[eé]dico/, /doctor/, /consulta/, /hospital/, /sa[uú]de/, /salud/],
+    patterns: [/cl[ií]nica/, /\bclinic\b/, /m[eé]dico/, /doctor/, /consulta/, /hospital/, /sa[uú]de/, /salud/],
   },
   {
     intent: "government_office",

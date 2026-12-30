@@ -6,6 +6,7 @@ import "../../features/rmv/form_prep_screen.dart";
 import "../../features/rmv/link_opener.dart";
 import "../../features/tasks/task_call_screen.dart";
 import "../../features/tasks/task_prep_screen.dart";
+import "../../l10n/strings.dart";
 import "../../services/service_session_store.dart";
 
 class OfficialService {
@@ -45,7 +46,7 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
   bool _ready = false;
   bool _waitingForReturn = false;
 
-  bool get _es => widget.language == "es";
+  AppLocalizations get _l10n => l10nFor(widget.language);
   bool get _publicTool => widget.service.kind == "uscis";
 
   @override
@@ -93,13 +94,7 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
     final opened = await const LinkOpener().open(widget.service.url);
     if (!opened && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _es
-                ? "No se pudo abrir el sitio. Copia este enlace: ${widget.service.url}"
-                : "Não deu para abrir o site. Copie este link: ${widget.service.url}",
-          ),
-        ),
+        SnackBar(content: Text(_l10n.couldNotOpenSite(widget.service.url))),
       );
     }
   }
@@ -122,8 +117,23 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
     await _setStatus(ServiceSession.noAccount);
   }
 
+  List<String> _packet(
+    AppLocalizations l10n,
+    String name,
+    String city,
+    String detail,
+    List<String> extra,
+  ) {
+    return [
+      if (name.isNotEmpty) l10n.packetName(name),
+      if (city.isNotEmpty) l10n.packetCity(city),
+      if (detail.isNotEmpty) l10n.packetRequest(detail),
+      ...extra,
+    ];
+  }
+
   Widget _prepScreen() {
-    final es = _es;
+    final l10n = _l10n;
     switch (widget.service.kind) {
       case "rmv":
         return FormPrepScreen(language: widget.language);
@@ -131,138 +141,74 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
         return TaskPrepScreen(
           language: widget.language,
           storageKey: "conductor.masshealth",
-          title: es ? "Preparar MassHealth" : "Preparar o MassHealth",
-          intro: es
-              ? "Ya entraste en el sitio oficial. Anota lo que vas a hacer. El envío sigue en MA Login."
-              : "Você já entrou no site oficial. Anote o que vai fazer. O envio continua no MA Login.",
+          title: l10n.prepareMasshealth,
+          intro: l10n.masshealthPrepIntro,
           officialUrl: widget.service.url,
-          packetSteps: (name, city, detail) => es
-              ? [
-                  if (name.isNotEmpty) "Nombre: $name",
-                  if (city.isNotEmpty) "Ciudad: $city",
-                  if (detail.isNotEmpty) "Pedido: $detail",
-                  "Vuelve a MA Login y termina el pedido tú mismo.",
-                  "No escribas el SSN ni la contraseña en Elpis.",
-                ]
-              : [
-                  if (name.isNotEmpty) "Nome: $name",
-                  if (city.isNotEmpty) "Cidade: $city",
-                  if (detail.isNotEmpty) "Pedido: $detail",
-                  "Volte ao MA Login e termine o pedido você mesmo.",
-                  "Não escreva o SSN nem a senha no Elpis.",
-                ],
+          packetSteps: (name, city, detail) => _packet(l10n, name, city, detail, [
+            l10n.returnMaLogin,
+            l10n.doNotWriteSsnOrPassword,
+          ]),
         );
       case "mychart":
         return TaskPrepScreen(
           language: widget.language,
           storageKey: "conductor.mychart",
-          title: es ? "Preparar MyChart" : "Preparar o MyChart",
-          intro: es
-              ? "Ya encontraste el portal. Anota el hospital y lo que necesitas. El envío sigue en MyChart."
-              : "Você já achou o portal. Anote o hospital e o que precisa. O envio continua no MyChart.",
+          title: l10n.prepareMychart,
+          intro: l10n.mychartPrepIntroSession,
           officialUrl: widget.service.url,
-          packetSteps: (name, city, detail) => es
-              ? [
-                  if (name.isNotEmpty) "Nombre: $name",
-                  if (city.isNotEmpty) "Ciudad: $city",
-                  if (detail.isNotEmpty) "Pedido: $detail",
-                  "Vuelve a MyChart y termina el pedido tú mismo.",
-                ]
-              : [
-                  if (name.isNotEmpty) "Nome: $name",
-                  if (city.isNotEmpty) "Cidade: $city",
-                  if (detail.isNotEmpty) "Pedido: $detail",
-                  "Volte ao MyChart e termine o pedido você mesmo.",
-                ],
+          packetSteps: (name, city, detail) =>
+              _packet(l10n, name, city, detail, [l10n.returnMychart]),
         );
       case "uscis":
         return TaskPrepScreen(
           language: widget.language,
           storageKey: "conductor.uscis",
-          title: es ? "Preparar el caso USCIS" : "Preparar o caso USCIS",
-          intro: es
-              ? "Anota el tipo de recado. El número de recibo se pega solo en el sitio oficial."
-              : "Anote o tipo de recado. O número do recibo vai só no site oficial.",
+          title: l10n.prepareUscis,
+          intro: l10n.uscisPrepIntro,
           officialUrl: widget.service.url,
-          packetSteps: (name, city, detail) => es
-              ? [
-                  if (name.isNotEmpty) "Nombre: $name",
-                  if (detail.isNotEmpty) "Pedido: $detail",
-                  "Abre Case Status y pega el número de recibo.",
-                  "Si el mensaje no está claro, tráelo a Elpis.",
-                ]
-              : [
-                  if (name.isNotEmpty) "Nome: $name",
-                  if (detail.isNotEmpty) "Pedido: $detail",
-                  "Abra o Case Status e cole o número do recibo.",
-                  "Se o recado não estiver claro, traga o texto para o Elpis.",
-                ],
+          packetSteps: (name, city, detail) => _packet(l10n, name, "", detail, [
+            l10n.openCaseStatusPasteReceipt,
+            l10n.unclearNoticeBringToElpis,
+          ]),
         );
       case "ssa":
         return TaskPrepScreen(
           language: widget.language,
           storageKey: "conductor.ssa",
-          title: es ? "Preparar Social Security" : "Preparar o Social Security",
-          intro: es
-              ? "Ya entraste en my Social Security. Anota lo que vas a hacer. El envío sigue en el sitio oficial."
-              : "Você já entrou no my Social Security. Anote o que vai fazer. O envio continua no site oficial.",
+          title: l10n.prepareSsa,
+          intro: l10n.ssaPrepIntro,
           officialUrl: widget.service.url,
-          packetSteps: (name, city, detail) => es
-              ? [
-                  if (name.isNotEmpty) "Nombre: $name",
-                  if (city.isNotEmpty) "Ciudad: $city",
-                  if (detail.isNotEmpty) "Pedido: $detail",
-                  "Vuelve a my Social Security y termina el pedido tú mismo.",
-                  "No escribas el SSN en Elpis.",
-                ]
-              : [
-                  if (name.isNotEmpty) "Nome: $name",
-                  if (city.isNotEmpty) "Cidade: $city",
-                  if (detail.isNotEmpty) "Pedido: $detail",
-                  "Volte ao my Social Security e termine o pedido você mesmo.",
-                  "Não escreva o SSN no Elpis.",
-                ],
+          packetSteps: (name, city, detail) => _packet(l10n, name, city, detail, [
+            l10n.returnSsa,
+            l10n.doNotWriteSsn,
+          ]),
         );
       default:
         return TaskPrepScreen(
           language: widget.language,
           storageKey: "conductor.dmv.${widget.service.stateCode ?? "other"}",
-          title: es ? "Preparar el DMV" : "Preparar o DMV",
-          intro: es
-              ? "Ya entraste en el sitio oficial del DMV. Anota lo que vas a hacer. El envío sigue en ese sitio."
-              : "Você já entrou no site oficial do DMV. Anote o que vai fazer. O envio continua nesse site.",
+          title: l10n.prepareDmv,
+          intro: l10n.dmvPrepIntroSession,
           officialUrl: widget.service.url,
-          packetSteps: (name, city, detail) => es
-              ? [
-                  if (name.isNotEmpty) "Nombre: $name",
-                  if (city.isNotEmpty) "Ciudad: $city",
-                  if (detail.isNotEmpty) "Pedido: $detail",
-                  "Vuelve al sitio del DMV y termina el pedido tú mismo.",
-                ]
-              : [
-                  if (name.isNotEmpty) "Nome: $name",
-                  if (city.isNotEmpty) "Cidade: $city",
-                  if (detail.isNotEmpty) "Pedido: $detail",
-                  "Volte ao site do DMV e termine o pedido você mesmo.",
-                ],
+          packetSteps: (name, city, detail) =>
+              _packet(l10n, name, city, detail, [l10n.returnDmv]),
         );
     }
   }
 
   Widget _callScreen() {
+    final l10n = _l10n;
     if (widget.service.kind == "rmv") {
       return CallScreen(
         language: widget.language,
-        englishScript: "Hello, my name is [your name]. I could not sign in to myRMV. Can you help me, or tell me how to reset my MyMassGov login? I would also like a Portuguese or Spanish interpreter if one is available. Thank you.",
+        englishScript:
+            "Hello, my name is [your name]. I could not sign in to myRMV. Can you help me, or tell me how to reset my MyMassGov login? I would also like a Portuguese or Spanish interpreter if one is available. Thank you.",
       );
     }
-    final es = _es;
     return TaskCallScreen(
       language: widget.language,
-      title: es ? "Pedir ayuda para entrar" : "Pedir ajuda para entrar",
-      intro: es
-          ? "La llamada sale de tu teléfono. Elpis no habla por ti."
-          : "A ligação sai do seu telefone. O Elpis não fala no seu lugar.",
+      title: l10n.askHelpSigningIn,
+      intro: l10n.callFromYourPhone,
       agencyLabel: widget.service.title,
       englishScript:
           "Hello, my name is [your name]. I could not sign in to ${widget.service.title}. Can you help me get back into my account? I would also like an interpreter if one is available. Thank you.",
@@ -289,6 +235,7 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = _l10n;
     return Scaffold(
       backgroundColor: ElpisColors.ivory,
       appBar: AppBar(title: Text(widget.service.title)),
@@ -300,40 +247,21 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
               children: [
                 Text(
-                  _publicTool
-                      ? (_es
-                            ? "Case Status es público. Elpis no entra a tu cuenta de USCIS. Cuando vuelvas, seguimos la tarea aquí."
-                            : "O Case Status é público. O Elpis não entra na sua conta do USCIS. Quando você voltar, a gente continua a tarefa aqui.")
-                      : (_es
-                            ? "El inicio de sesión ocurre en el sitio oficial. Elpis no recibe la contraseña. Cuando vuelvas, seguimos la tarea aquí."
-                            : "O login acontece no site oficial. O Elpis não recebe a senha. Quando você voltar, a gente continua a tarefa aqui."),
+                  _publicTool ? l10n.uscisPublicIntro : l10n.officialLoginIntro,
                   style: const TextStyle(height: 1.45, fontSize: 16),
                 ),
                 const SizedBox(height: 16),
                 _step(
                   "1",
                   _publicTool
-                      ? (_es
-                            ? "Abre el Case Status oficial."
-                            : "Abra o Case Status oficial.")
-                      : (_es
-                            ? "Abre el login oficial."
-                            : "Abra o login oficial."),
+                      ? l10n.openOfficialCaseStatus
+                      : l10n.openOfficialLogin,
                 ),
                 _step(
                   "2",
-                  _publicTool
-                      ? (_es
-                            ? "Pega el número de recibo tú mismo."
-                            : "Cole o número do recibo você mesmo.")
-                      : (_es ? "Entra tú mismo." : "Entre você mesmo."),
+                  _publicTool ? l10n.pasteReceiptYourself : l10n.signInYourself,
                 ),
-                _step(
-                  "3",
-                  _es
-                      ? "Vuelve a Elpis y dime qué pasó."
-                      : "Volte ao Elpis e diga o que aconteceu.",
-                ),
+                _step("3", l10n.comeBackAndTell),
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: _openOfficial,
@@ -343,15 +271,13 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
                   ),
                   child: Text(
                     _publicTool
-                        ? (_es
-                              ? "Abrir Case Status oficial"
-                              : "Abrir Case Status oficial")
-                        : (_es ? "Abrir login oficial" : "Abrir login oficial"),
+                        ? l10n.openOfficialCaseStatusButton
+                        : l10n.openOfficialLoginButton,
                   ),
                 ),
                 const SizedBox(height: 22),
                 Text(
-                  _es ? "Cuando vuelvas del sitio oficial, elige lo que pasó." : "Quando voltar do site oficial, escolha o que aconteceu.",
+                  l10n.whenYouReturnChoose,
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 16,
@@ -365,52 +291,40 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
                   ),
                   child: Text(
                     _publicTool
-                        ? (_es
-                              ? "Ya consulté el status"
-                              : "Já consultei o status")
-                        : (_es ? "Conseguí entrar" : "Consegui entrar"),
+                        ? l10n.alreadyCheckedStatus
+                        : l10n.managedToSignIn,
                   ),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton(
                   onPressed: _helpSigningIn,
                   child: Text(
-                    _publicTool
-                        ? (_es ? "No pude consultar" : "Não consegui consultar")
-                        : (_es ? "No pude entrar" : "Não consegui entrar"),
+                    _publicTool ? l10n.couldNotCheck : l10n.couldNotSignIn,
                   ),
                 ),
                 if (!_publicTool) ...[
                   const SizedBox(height: 8),
                   OutlinedButton(
                     onPressed: _noAccount,
-                    child: Text(
-                      _es ? "Todavía no tengo cuenta" : "Ainda não tenho conta",
-                    ),
+                    child: Text(l10n.noAccountYet),
                   ),
                 ],
                 if (_status == ServiceSession.noAccount) ...[
                   const SizedBox(height: 16),
                   Text(
-                    _createAccountCopy(),
+                    _createAccountCopy(l10n),
                     style: const TextStyle(height: 1.45),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton(
                     onPressed: _openOfficial,
-                    child: Text(
-                      _es
-                          ? "Abrir página oficial de la cuenta"
-                          : "Abrir página oficial da conta",
-                    ),
+                    child: Text(l10n.openOfficialAccountPage),
                   ),
                 ],
                 if (_status == ServiceSession.signedIn) ...[
                   const SizedBox(height: 16),
                   Text(
-                    _es
-                        ? "Quedó registrado que entraste en el sitio oficial. El envío sigue allí."
-                        : "Ficou registrado que você entrou no site oficial. O envio continua lá.",
+                    l10n.signedInRecorded,
                     style: const TextStyle(
                       color: ElpisColors.muted,
                       height: 1.4,
@@ -442,34 +356,12 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
     );
   }
 
-  String _createAccountCopy() {
-    if (widget.service.kind == "mychart") {
-      return _es
-          ? "Crea la cuenta en el sitio de tu hospital o usa el código de activación. Luego vuelve y toca Conseguí entrar."
-          : "Crie a conta no site do seu hospital ou use o código de ativação. Depois volte e toque em Consegui entrar.";
-    }
-    if (widget.service.kind == "masshealth") {
-      return _es
-          ? "Si tienes menos de 65 años, crea una cuenta MA Login en mahix.org. Luego vuelve y toca Conseguí entrar."
-          : "Se você tem menos de 65 anos, crie uma conta MA Login em mahix.org. Depois volte e toque em Consegui entrar.";
-    }
-    if (widget.service.kind == "rmv") {
-      return _es
-          ? "Crea una cuenta personal MyMassGov y vuelve a myRMV. Luego toca Conseguí entrar."
-          : "Crie uma conta pessoal MyMassGov e volte ao myRMV. Depois toque em Consegui entrar.";
-    }
-    if (widget.service.kind == "uscis") {
-      return _es
-          ? "Case Status no pide cuenta. Abre el sitio oficial, pega el número de recibo y vuelve."
-          : "O Case Status não pede conta. Abra o site oficial, cole o número do recibo e volte.";
-    }
-    if (widget.service.kind == "ssa") {
-      return _es
-          ? "Crea o entra en my Social Security con Login.gov o ID.me. Luego vuelve y toca Conseguí entrar."
-          : "Crie ou entre no my Social Security com Login.gov ou ID.me. Depois volte e toque em Consegui entrar.";
-    }
-    return _es
-        ? "Crea la cuenta en el sitio oficial del DMV. Luego vuelve y toca Conseguí entrar."
-        : "Crie a conta no site oficial do DMV. Depois volte e toque em Consegui entrar.";
+  String _createAccountCopy(AppLocalizations l10n) {
+    if (widget.service.kind == "mychart") return l10n.createMychartAccount;
+    if (widget.service.kind == "masshealth") return l10n.createMasshealthAccount;
+    if (widget.service.kind == "rmv") return l10n.createRmvAccount;
+    if (widget.service.kind == "uscis") return l10n.uscisNoAccountNeeded;
+    if (widget.service.kind == "ssa") return l10n.createSsaAccount;
+    return l10n.createDmvAccount;
   }
 }

@@ -17,6 +17,7 @@ test("detects Spanish clinic appointment", () => {
 
 test("detects MyChart, MassHealth, and another state's DMV", () => {
   assert.equal(detectIntent("Preciso entrar no MyChart."), "mychart");
+  assert.equal(detectIntent("I need to book a clinic appointment."), "clinic_appointment");
   assert.equal(detectIntent("Preciso de ajuda com o MassHealth."), "masshealth");
   assert.equal(detectIntent("Quero renovar a carteira na Califórnia."), "dmv_other");
   assert.equal(detectStateCode("Quero renovar a carteira na Califórnia."), "CA");
@@ -32,4 +33,15 @@ test("mock reply includes next steps and an English script", () => {
   assert.ok(result.reply.includes("RMV"));
   assert.ok(result.nextSteps.length >= 3);
   assert.match(result.englishScript, /schedule an appointment/i);
+});
+
+test("mock reply can stay in English", () => {
+  const result = buildMockReply({
+    message: "I need to book an RMV appointment.",
+    language: "en",
+    intent: "rmv_appointment",
+  });
+  assert.equal(result.language, "en");
+  assert.match(result.reply, /appointment/i);
+  assert.ok(result.nextSteps.length >= 3);
 });

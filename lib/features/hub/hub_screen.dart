@@ -6,6 +6,7 @@ import "../../features/account/connections_screen.dart";
 import "../../features/account/onboarding_screen.dart";
 import "../../features/chat/chat_screen.dart";
 import "../../features/tasks/state_dmvs.dart";
+import "../../l10n/strings.dart";
 import "../../models/user_profile.dart";
 import "../../plugins/plugin_catalog.dart";
 import "../../plugins/skill_catalog.dart";
@@ -23,20 +24,17 @@ class HubScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileControllerProvider).profile;
-    final es = profile.language == "es";
+    final l10n = l10nFor(profile.language);
     final stateName =
         StateDmvs.byCode(profile.stateCode)?.name ?? profile.stateCode;
-    final country = ProfileCatalog.country(
-      profile.countryCode,
-      language: profile.language,
-    ).label(profile.language);
+    final country = countryLabel(l10n, profile.countryCode);
     final plugins = PluginCatalog.forProfile(
       language: profile.language,
       stateCode: profile.stateCode,
     );
     final hello = profile.displayName.isEmpty
-        ? (es ? "Hola" : "Olá")
-        : (es ? "Hola, ${profile.displayName}" : "Olá, ${profile.displayName}");
+        ? l10n.hello
+        : l10n.helloName(profile.displayName);
 
     return Scaffold(
       body: AmbientBackground(
@@ -52,10 +50,10 @@ class HubScreen extends ConsumerWidget {
                     children: [
                       const AssistantOrb(size: 42),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          "Elpis",
-                          style: TextStyle(
+                          l10n.appName,
+                          style: const TextStyle(
                             fontFamily: "Fraunces",
                             fontSize: 28,
                             color: ElpisColors.deep,
@@ -64,7 +62,7 @@ class HubScreen extends ConsumerWidget {
                       ),
                       if (!inShell)
                         IconButton(
-                          tooltip: es ? "Cuenta" : "Conta",
+                          tooltip: l10n.navProfile,
                           onPressed: () {
                             Navigator.of(context).push(
                               MaterialPageRoute<void>(
@@ -88,9 +86,7 @@ class HubScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    es
-                        ? "Elige una habilidad o un servicio, o entra en una cuenta oficial."
-                        : "Escolha uma habilidade ou um serviço, ou entre em uma conta oficial.",
+                    l10n.hubIntro,
                     style: const TextStyle(height: 1.45, fontSize: 16),
                   ),
                   const SizedBox(height: 12),
@@ -106,9 +102,7 @@ class HubScreen extends ConsumerWidget {
                       backgroundColor: ElpisColors.sage,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
-                    child: Text(
-                      es ? "Hablar con Elpis" : "Falar com o Elpis",
-                    ),
+                    child: Text(l10n.talkToElpis),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton(
@@ -128,11 +122,11 @@ class HubScreen extends ConsumerWidget {
                         ),
                       );
                     },
-                    child: Text(es ? "Cuentas oficiales" : "Contas oficiais"),
+                    child: Text(l10n.officialAccounts),
                   ),
                   const SizedBox(height: 22),
                   Text(
-                    es ? "Habilidades" : "Habilidades",
+                    l10n.skills,
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       color: ElpisColors.sage,
@@ -153,7 +147,7 @@ class HubScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    es ? "Servicios" : "Serviços",
+                    l10n.services,
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       color: ElpisColors.sage,

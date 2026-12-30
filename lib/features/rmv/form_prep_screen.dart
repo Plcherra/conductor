@@ -1,6 +1,7 @@
 import "package:material_ui/material_ui.dart";
 
 import "../../core/theme.dart";
+import "../../l10n/strings.dart";
 import "form_prep_store.dart";
 import "link_opener.dart";
 import "rmv_copy.dart";
@@ -222,48 +223,24 @@ class _FormPrepScreenState extends State<FormPrepScreen> {
   }
 
   Widget _packet() {
+    final l10n = l10nFor(widget.language);
     final accountLine = switch (_account) {
-      "yes" =>
-        widget.language == "es"
-            ? "Ya tienes cuenta MyMassGov."
-            : "Você já tem conta MyMassGov.",
-      "no" =>
-        widget.language == "es"
-            ? "Crea una cuenta MyMassGov personal en el sitio oficial antes de renovar."
-            : "Crie uma conta pessoal MyMassGov no site oficial antes de renovar.",
-      _ =>
-        widget.language == "es"
-            ? "Confirma si ya tienes cuenta MyMassGov cuando abras el sitio."
-            : "Confirme se você já tem conta MyMassGov quando abrir o site.",
+      "yes" => l10n.alreadyHaveMassgov,
+      "no" => l10n.createMassgovBeforeRenew,
+      _ => l10n.confirmMassgovWhenOpen,
     };
 
-    final steps = widget.language == "es"
-        ? [
-            if (_name.text.trim().isNotEmpty) "Nombre: ${_name.text.trim()}",
-            if (_city.text.trim().isNotEmpty) "Ciudad: ${_city.text.trim()}",
-            if (_expires.text.trim().isNotEmpty)
-              "Vencimiento: ${_expires.text.trim()}",
-            accountLine,
-            _realId
-                ? "Vas a pedir REAL ID. Empieza en línea y termina en persona con los documentos."
-                : "Renovación estándar o REAL ID ya existente, si el RMV lo permite en línea.",
-            "Abre mass.gov/myRMV, inicia sesión tú mismo y elige Renew My Driver’s License.",
-            "Escribe allí tu fecha de nacimiento, número de licencia y los últimos 4 dígitos del SSN. No los guardes en Elpis.",
-            "Paga la tarifa en el sitio oficial y guarda la confirmación.",
-          ]
-        : [
-            if (_name.text.trim().isNotEmpty) "Nome: ${_name.text.trim()}",
-            if (_city.text.trim().isNotEmpty) "Cidade: ${_city.text.trim()}",
-            if (_expires.text.trim().isNotEmpty)
-              "Validade: ${_expires.text.trim()}",
-            accountLine,
-            _realId
-                ? "Você vai pedir REAL ID. Comece online e termine pessoalmente com os documentos."
-                : "Renovação padrão ou REAL ID já existente, se o RMV permitir online.",
-            "Abra mass.gov/myRMV, entre você mesmo e escolha Renew My Driver’s License.",
-            "Digite lá a data de nascimento, o número da carteira e os últimos 4 dígitos do SSN. Não guarde isso no Elpis.",
-            "Pague a taxa no site oficial e guarde a confirmação.",
-          ];
+    final steps = [
+      if (_name.text.trim().isNotEmpty) l10n.packetName(_name.text.trim()),
+      if (_city.text.trim().isNotEmpty) l10n.packetCity(_city.text.trim()),
+      if (_expires.text.trim().isNotEmpty)
+        l10n.packetExpires(_expires.text.trim()),
+      accountLine,
+      _realId ? l10n.realIdPacket : l10n.standardRenewalPacket,
+      l10n.openMyRmvRenewLicense,
+      l10n.typeSensitiveOnRmv,
+      l10n.payOnOfficialSite,
+    ];
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),

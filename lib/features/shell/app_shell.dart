@@ -6,6 +6,7 @@ import "../../features/account/connections_screen.dart";
 import "../../features/account/profile_screen.dart";
 import "../../features/chat/chat_screen.dart";
 import "../../features/hub/hub_screen.dart";
+import "../../l10n/strings.dart";
 import "../../state/profile_controller.dart";
 import "../../state/shell_controller.dart";
 
@@ -17,7 +18,7 @@ class AppShell extends ConsumerWidget {
     final profile = ref.watch(profileControllerProvider).profile;
     final tab = ref.watch(shellTabProvider);
     final wide = MediaQuery.sizeOf(context).width >= 980;
-    final es = profile.language == "es";
+    final l10n = l10nFor(profile.language);
 
     final pages = [
       const ChatScreen(inShell: true),
@@ -51,22 +52,26 @@ class AppShell extends ConsumerWidget {
             NavigationDestination(
               icon: const Icon(Icons.chat_bubble_outline),
               selectedIcon: const Icon(Icons.chat_bubble),
-              label: es ? "Chat" : "Conversa",
+              label: l10n.navChat,
+              tooltip: "",
             ),
             NavigationDestination(
               icon: const Icon(Icons.grid_view_outlined),
               selectedIcon: const Icon(Icons.grid_view_rounded),
-              label: es ? "Servicios" : "Serviços",
+              label: l10n.navServices,
+              tooltip: "",
             ),
             NavigationDestination(
               icon: const Icon(Icons.link),
               selectedIcon: const Icon(Icons.link),
-              label: es ? "Cuentas" : "Contas",
+              label: l10n.navAccounts,
+              tooltip: "",
             ),
             NavigationDestination(
               icon: const Icon(Icons.person_outline),
               selectedIcon: const Icon(Icons.person),
-              label: es ? "Cuenta" : "Conta",
+              label: l10n.navProfile,
+              tooltip: "",
             ),
           ],
         ),

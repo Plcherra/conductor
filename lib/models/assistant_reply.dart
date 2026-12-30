@@ -1,3 +1,5 @@
+import "../core/locale_config.dart";
+
 class AssistantReply {
   const AssistantReply({
     required this.language,
@@ -23,7 +25,7 @@ class AssistantReply {
 
   factory AssistantReply.fromJson(Map<String, dynamic> json) {
     return AssistantReply(
-      language: json["language"] == "es" ? "es" : "pt",
+      language: LocaleConfig.normalize(json["language"] as String?),
       intent: (json["intent"] as String?) ?? "general_help",
       reply: (json["reply"] as String?) ?? "",
       nextSteps: _stringList(json["nextSteps"]),

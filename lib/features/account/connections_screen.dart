@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 import "../../core/theme.dart";
 import "../../features/account/service_session_screen.dart";
 import "../../features/tasks/state_dmvs.dart";
+import "../../l10n/strings.dart";
 import "../../plugins/connectable_catalog.dart";
 import "../../services/linked_account_store.dart";
 import "../../services/service_session_store.dart";
@@ -36,12 +37,20 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   Future<void> Function()? _retrySync;
   final _pendingLinked = <String, bool>{};
 
-  bool get _es => widget.language == "es";
+  AppLocalizations get _l10n => l10nFor(widget.language);
 
   @override
   void initState() {
     super.initState();
     _restore();
+  }
+
+  @override
+  void didUpdateWidget(covariant ConnectionsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.language != widget.language && _syncError != null) {
+      _restore();
+    }
   }
 
   Future<void> _restore() async {
@@ -53,9 +62,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
       _linked = linked.ids;
       _ready = true;
       if (linked.syncFailed) {
-        _syncError = _es
-            ? "No se pudieron sincronizar las cuentas. Inténtalo de nuevo."
-            : "Não foi possível sincronizar as contas. Tente de novo.";
+        _syncError = _l10n.accountsSyncFailed;
         _retrySync = _restore;
       } else if (_pendingLinked.isEmpty) {
         _syncError = null;
@@ -66,9 +73,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
 
   void _showLinkedSaveError() {
     setState(() {
-      _syncError = _es
-          ? "No se pudo guardar la cuenta conectada. Inténtalo de nuevo."
-          : "Não foi possível salvar a conta conectada. Tente de novo.";
+      _syncError = _l10n.linkedSaveFailed;
       _retrySync = _retryPendingLinked;
     });
   }
@@ -152,11 +157,12 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = _l10n;
     return Scaffold(
       backgroundColor: ElpisColors.ivory,
       appBar: AppBar(
         automaticallyImplyLeading: !widget.inShell,
-        title: Text(_es ? "Cuentas y conexiones" : "Contas e conexões"),
+        title: Text(l10n.accountsAndConnections),
       ),
       body: !_ready
           ? const Center(
@@ -181,21 +187,19 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                         onPressed: _retrySync == null
                             ? null
                             : () => _retrySync!(),
-                        child: Text(_es ? "Reintentar" : "Tentar de novo"),
+                        child: Text(l10n.retry),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
                 ],
                 Text(
-                  _es
-                      ? "Algunas cuentas se pueden conectar con permiso oficial. El RMV y el DMV no. Para esas, tú entras en el sitio oficial y Elpis sigue la tarea cuando vuelves."
-                      : "Algumas contas podem ser conectadas com permissão oficial. O RMV e o DMV não. Nessas, você entra no site oficial e o Elpis continua a tarefa quando você volta.",
+                  l10n.connectionsIntro,
                   style: const TextStyle(height: 1.45, fontSize: 16),
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  _es ? "Se pueden conectar" : "Podem ser conectadas",
+                  l10n.canConnect,
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     color: ElpisColors.sage,
@@ -205,7 +209,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                 ...ConnectableCatalog.all.map(_connectCard),
                 const SizedBox(height: 12),
                 Text(
-                  _es ? "Sitios oficiales" : "Sites oficiais",
+                  l10n.officialSites,
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     color: ElpisColors.sage,
@@ -219,6 +223,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   }
 
   Widget _connectCard(ConnectableAccount account) {
+    final l10n = _l10n;
     final linked = _linked.contains(account.id);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -238,11 +243,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              linked
-                  ? (_es
-                        ? "Ejemplo conectado. Los datos reales llegan cuando exista la autorización oficial."
-                        : "Exemplo conectado. Os dados reais chegam quando existir a autorização oficial.")
-                  : account.body(widget.language),
+              linked ? l10n.sampleConnected : account.body(widget.language),
               style: const TextStyle(color: ElpisColors.muted, height: 1.4),
             ),
             if (linked) ...[
@@ -259,17 +260,11 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                 style: FilledButton.styleFrom(
                   backgroundColor: ElpisColors.sage,
                 ),
-                child: Text(
-                  linked
-                      ? (_es ? "Quitar ejemplo" : "Tirar exemplo")
-                      : (_es ? "Conectar ejemplo" : "Conectar exemplo"),
-                ),
+                child: Text(linked ? l10n.removeSample : l10n.connectSample),
               )
             else
               Text(
-                _es
-                    ? "Todavía no hay conexión real en este prototipo."
-                    : "Ainda não há conexão real neste protótipo.",
+                l10n.noRealConnectionYet,
                 style: const TextStyle(color: ElpisColors.muted),
               ),
           ],
@@ -279,17 +274,12 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   }
 
   String _sampleLine(String id) {
-    if (id == "google-calendar") {
-      return _es
-          ? "Ejemplo: cita del RMV el martes a las 10:00."
-          : "Exemplo: horário do RMV na terça às 10:00.";
-    }
-    return _es
-        ? "Ejemplo: el RMV envió el enlace para elegir fecha y hora. Ese enlace vence en 24 horas."
-        : "Exemplo: o RMV enviou o link para escolher data e hora. Esse link vence em 24 horas.";
+    if (id == "google-calendar") return _l10n.sampleCalendar;
+    return _l10n.sampleMail;
   }
 
   Widget _card(OfficialService service) {
+    final l10n = _l10n;
     final status = _sessions[service.id]?.status ?? ServiceSession.idle;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -328,7 +318,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
               style: FilledButton.styleFrom(
                 backgroundColor: ElpisColors.sage,
               ),
-              child: Text(_es ? "Empezar" : "Começar"),
+              child: Text(l10n.start),
             ),
           ],
         ),
@@ -337,47 +327,30 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   }
 
   String _statusLabel(String status, OfficialService service) {
+    final l10n = _l10n;
     if (service.kind == "uscis") {
       switch (status) {
         case ServiceSession.opened:
-          return _es
-              ? "Abriste el Case Status oficial. Vuelve y di qué pasó."
-              : "Você abriu o Case Status oficial. Volte e diga o que aconteceu.";
+          return l10n.uscisOpened;
         case ServiceSession.signedIn:
-          return _es
-              ? "Consultaste el status en el sitio oficial."
-              : "Você consultou o status no site oficial.";
+          return l10n.uscisChecked;
         case ServiceSession.blocked:
-          return _es
-              ? "No pudiste consultar. Elpis puede preparar la llamada."
-              : "Você não conseguiu consultar. O Elpis pode preparar a ligação.";
+          return l10n.uscisBlocked;
         default:
-          return _es
-              ? "Todavía no empezó. Case Status es público y no pide cuenta."
-              : "Ainda não começou. O Case Status é público e não pede conta.";
+          return l10n.uscisIdle;
       }
     }
     switch (status) {
       case ServiceSession.opened:
-        return _es
-            ? "Abriste el login oficial. Vuelve y di qué pasó."
-            : "Você abriu o login oficial. Volte e diga o que aconteceu.";
+        return l10n.loginOpened;
       case ServiceSession.signedIn:
-        return _es
-            ? "Entraste en el sitio oficial. El envío sigue allí."
-            : "Você entrou no site oficial. O envio continua lá.";
+        return l10n.loginSignedIn;
       case ServiceSession.blocked:
-        return _es
-            ? "No pudiste entrar. Elpis puede preparar la llamada."
-            : "Você não conseguiu entrar. O Elpis pode preparar a ligação.";
+        return l10n.loginBlocked;
       case ServiceSession.noAccount:
-        return _es
-            ? "Todavía no hay cuenta. Créala en el sitio oficial."
-            : "Ainda não há conta. Crie no site oficial.";
+        return l10n.loginNoAccount;
       default:
-        return _es
-            ? "Todavía no empezó. El login queda en el sitio oficial."
-            : "Ainda não começou. O login fica no site oficial.";
+        return l10n.loginIdle;
     }
   }
 }
