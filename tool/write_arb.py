@@ -200,6 +200,40 @@ add(
     "Ese correo ya tiene una cuenta. Entra con ella.",
 )
 add("couldNotComplete", "Could not finish. Try again.", "Não foi possível concluir. Tente de novo.", "No se pudo completar. Inténtalo de nuevo.")
+add("showPassword", "Show password", "Mostrar senha", "Mostrar contraseña")
+add("hidePassword", "Hide password", "Ocultar senha", "Ocultar contraseña")
+add("newPassword", "New password", "Nova senha", "Nueva contraseña")
+add(
+    "emailConfirmedWelcome",
+    "Email confirmed, welcome to Elpis",
+    "E-mail confirmado, bem-vindo ao Elpis",
+    "Correo confirmado, bienvenido a Elpis",
+)
+add(
+    "emailConfirmedBody",
+    "Your account is ready. Continue to finish setting up Elpis.",
+    "Sua conta está pronta. Continue para terminar de configurar o Elpis.",
+    "Tu cuenta está lista. Continúa para terminar de configurar Elpis.",
+)
+add(
+    "authLinkExpiredTitle",
+    "This link expired or is not valid",
+    "Este link expirou ou não é válido",
+    "Este enlace venció o no es válido",
+)
+add(
+    "authLinkExpiredBody",
+    "Ask for a new confirmation email, or sign in if you already confirmed your account.",
+    "Peça um novo e-mail de confirmação, ou entre se você já confirmou a conta.",
+    "Pide un nuevo correo de confirmación, o entra si ya confirmaste tu cuenta.",
+)
+add("resendConfirmation", "Resend confirmation email", "Reenviar e-mail de confirmação", "Reenviar correo de confirmación")
+add(
+    "confirmationEmailResent",
+    "If that account still needs confirmation, we sent a new email.",
+    "Se essa conta ainda precisar de confirmação, enviamos um novo e-mail.",
+    "Si esa cuenta todavía necesita confirmación, enviamos un nuevo correo.",
+)
 
 # --- Connections ---
 add(

@@ -6,9 +6,12 @@ import "../../core/theme.dart";
 import "../../l10n/strings.dart";
 import "../../state/auth_controller.dart";
 import "../../state/profile_controller.dart";
+import "password_field.dart";
 
 class AuthScreen extends ConsumerStatefulWidget {
-  const AuthScreen({super.key});
+  const AuthScreen({super.key, this.initialMode = "create"});
+
+  final String initialMode;
 
   @override
   ConsumerState<AuthScreen> createState() => _AuthScreenState();
@@ -18,7 +21,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
-  String _mode = "create";
+  late String _mode = widget.initialMode;
   bool _busy = false;
   String? _message;
   bool _error = false;
@@ -38,7 +41,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final l10n = _l10n;
     final email = _email.text.trim();
     final password = _password.text;
-    if (email.isEmpty || !email.contains("@")) {
+    if (_mode != "recover" && (email.isEmpty || !email.contains("@"))) {
       setState(() {
         _error = true;
         _message = l10n.invalidEmail;
@@ -52,7 +55,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       });
       return;
     }
-    if (_mode == "create" && password != _confirm.text) {
+    if ((_mode == "create" || _mode == "recover") && password != _confirm.text) {
       setState(() {
         _error = true;
         _message = l10n.passwordMismatch;
@@ -65,11 +68,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       _message = null;
     });
     final auth = ref.read(authControllerProvider.notifier);
+    final language = ref.read(profileControllerProvider).profile.language;
     final result = switch (_mode) {
       "signin" => await auth.signIn(email, password),
       "reset" => await auth.sendPasswordReset(email),
       "recover" => await auth.updatePassword(password),
-      _ => await auth.signUp(email, password),
+      _ => await auth.signUp(email, password, language: language),
     };
     if (!mounted) return;
     setState(() {
@@ -89,7 +93,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider);
-    final l10n = l10nFor(ref.watch(profileControllerProvider).profile.language);
+    final language = ref.watch(profileControllerProvider).profile.language;
+    final l10n = l10nFor(language);
     final recovering = auth.recoveringPassword;
     final mode = recovering ? "recover" : _mode;
 
@@ -154,31 +159,28 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               ),
             if (mode != "reset") ...[
               const SizedBox(height: 12),
-              TextField(
+              PasswordField(
                 controller: _password,
-                obscureText: true,
+                label: mode == "recover" ? l10n.newPassword : l10n.password,
+                showLabel: l10n.showPassword,
+                hideLabel: l10n.hidePassword,
+                toggleKey: const Key("password-visibility-toggle"),
                 autofillHints: [
-                  mode == "create"
+                  mode == "create" || mode == "recover"
                       ? AutofillHints.newPassword
                       : AutofillHints.password,
                 ],
-                decoration: InputDecoration(
-                  labelText: l10n.password,
-                  filled: true,
-                  fillColor: ElpisColors.paper,
-                ),
               ),
             ],
-            if (mode == "create") ...[
+            if (mode == "create" || mode == "recover") ...[
               const SizedBox(height: 12),
-              TextField(
+              PasswordField(
                 controller: _confirm,
-                obscureText: true,
-                decoration: InputDecoration(
-                  labelText: l10n.confirmPassword,
-                  filled: true,
-                  fillColor: ElpisColors.paper,
-                ),
+                label: l10n.confirmPassword,
+                showLabel: l10n.showPassword,
+                hideLabel: l10n.hidePassword,
+                toggleKey: const Key("confirm-password-visibility-toggle"),
+                autofillHints: const [AutofillHints.newPassword],
               ),
             ],
             if (_message != null) ...[
@@ -223,9 +225,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               style: const TextStyle(color: ElpisColors.muted, height: 1.4),
             ),
             const SizedBox(height: 8),
-            LegalLinks(
-              language: ref.watch(profileControllerProvider).profile.language,
-            ),
+            LegalLinks(language: language),
           ],
         ),
       ),

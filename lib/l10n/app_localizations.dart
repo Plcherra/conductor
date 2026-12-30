@@ -2154,6 +2154,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in again to continue chatting.'**
   String get chatUnauthorized;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// No description provided for @emailConfirmedWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Email confirmed, welcome to Elpis'**
+  String get emailConfirmedWelcome;
+
+  /// No description provided for @emailConfirmedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is ready. Continue to finish setting up Elpis.'**
+  String get emailConfirmedBody;
+
+  /// No description provided for @authLinkExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This link expired or is not valid'**
+  String get authLinkExpiredTitle;
+
+  /// No description provided for @authLinkExpiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a new confirmation email, or sign in if you already confirmed your account.'**
+  String get authLinkExpiredBody;
+
+  /// No description provided for @resendConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend confirmation email'**
+  String get resendConfirmation;
+
+  /// No description provided for @confirmationEmailResent.
+  ///
+  /// In en, this message translates to:
+  /// **'If that account still needs confirmation, we sent a new email.'**
+  String get confirmationEmailResent;
 }
 
 class _AppLocalizationsDelegate

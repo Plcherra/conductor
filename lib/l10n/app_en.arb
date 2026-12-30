@@ -447,5 +447,14 @@
   "chatTooLong": "That message is too long. Shorten it and try again.",
   "chatUnavailable": "Chat is not available right now. Try again later.",
   "chatDuplicate": "That message was already sent. Write a new one.",
-  "chatUnauthorized": "Sign in again to continue chatting."
+  "chatUnauthorized": "Sign in again to continue chatting.",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "newPassword": "New password",
+  "emailConfirmedWelcome": "Email confirmed, welcome to Elpis",
+  "emailConfirmedBody": "Your account is ready. Continue to finish setting up Elpis.",
+  "authLinkExpiredTitle": "This link expired or is not valid",
+  "authLinkExpiredBody": "Ask for a new confirmation email, or sign in if you already confirmed your account.",
+  "resendConfirmation": "Resend confirmation email",
+  "confirmationEmailResent": "If that account still needs confirmation, we sent a new email."
 }
