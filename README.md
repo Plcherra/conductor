@@ -134,7 +134,7 @@ Do these only after this change is merged. They are not run by CI.
 
 ```bash
 # 1. Apply the new migration
-#    20261230200000_task_plans.sql
+#    20261230220000_task_plans.sql
 supabase db push --project-ref pkowdlmebkayaapdcrnn
 
 # 2. Set secrets (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET should already exist)
