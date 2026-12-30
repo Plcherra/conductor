@@ -57,7 +57,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Elpis uses the camera so you can photograph a letter or notice and get help understanding it.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Elpis uses the microphone so you can speak instead of typing.</string>
+	<string>Elpis uses the microphone so you can speak in Portuguese, Spanish, or English instead of typing.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Elpis uses your photo library so you can choose a picture of a letter or notice.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

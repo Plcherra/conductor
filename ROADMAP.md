@@ -28,6 +28,6 @@ Tomorrow is for official connections. Elpis still never asks for a third-party p
 ## Later
 
 - OpenAI key on the server, if the local assistant is no longer enough
-- Voice input and spoken replies
+- Spoken replies after voice input
 - A native phone build after the mobile web shell is stable
 - Custom email sender for account confirmation and password reset

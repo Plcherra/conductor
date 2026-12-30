@@ -1,14 +1,22 @@
 import { handleCors, jsonResponse } from "../_shared/cors.ts";
 import {
+  formatGmailDetailForPrompt,
+  formatGmailForPrompt,
+  isGmailMessageId,
+} from "../_shared/gmail.ts";
+import {
   CHAT_HISTORY_LIMIT,
-  CHAT_RATE_LIMIT_PER_HOUR,
   normalizeLanguage,
   validateChatInput,
 } from "../_shared/language.ts";
 import { formatEventsForPrompt } from "../_shared/google.ts";
 import { buildSystemPrompt } from "../_shared/prompt.ts";
 import { AuthError, adminClient, requireUser } from "../_shared/supabase.ts";
-import { loadCalendarEventsForUser } from "../_shared/tokens.ts";
+import {
+  loadCalendarEventsForUser,
+  loadGmailMessageForUser,
+  loadGmailMessagesForUser,
+} from "../_shared/tokens.ts";
 import { completeChat, type ChatTurn } from "../_shared/xai.ts";
 
 function newId(prefix: string): string {
@@ -34,6 +42,7 @@ Deno.serve(async (req) => {
       userMessageId?: unknown;
       assistantMessageId?: unknown;
       title?: unknown;
+      gmailMessageId?: unknown;
     };
     const validated = validateChatInput(payload.message);
     if (!validated.ok) {
@@ -43,6 +52,9 @@ Deno.serve(async (req) => {
     const conversationId = readId(payload.conversationId, "c");
     const userMessageId = readId(payload.userMessageId, "m");
     const assistantMessageId = readId(payload.assistantMessageId, "m");
+    const gmailMessageId = isGmailMessageId(payload.gmailMessageId)
+      ? payload.gmailMessageId.trim()
+      : "";
 
     const { data: existingUserMessage } = await supabase
       .from("messages")
@@ -53,9 +65,9 @@ Deno.serve(async (req) => {
       return jsonResponse(req, { error: "duplicate_message" }, 409);
     }
 
-    const { data: reserved, error: rateError } = await supabase.rpc(
+    const { data: reserved, error: rateError } = await adminClient().rpc(
       "reserve_chat_rate",
-      { p_limit: CHAT_RATE_LIMIT_PER_HOUR },
+      { p_user_id: user.id },
     );
     if (rateError) throw rateError;
     if (reserved !== true) {
@@ -106,6 +118,20 @@ Deno.serve(async (req) => {
       calendarContext = null;
     }
 
+    let gmailContext: string | null = null;
+    let gmailMessageContext: string | null = null;
+    try {
+      const admin = adminClient();
+      const recent = await loadGmailMessagesForUser(admin, user.id);
+      if (recent) gmailContext = formatGmailForPrompt(recent);
+      if (gmailMessageId) {
+        const detail = await loadGmailMessageForUser(admin, user.id, gmailMessageId);
+        if (detail) gmailMessageContext = formatGmailDetailForPrompt(detail);
+      }
+    } catch {
+      // Chat still works if Gmail is disconnected or the fetch fails.
+    }
+
     const history = [...(historyRows ?? [])].reverse();
     const messages: ChatTurn[] = [
       {
@@ -116,6 +142,8 @@ Deno.serve(async (req) => {
           stateCode: profile?.state_code,
           countryCode: profile?.country_code,
           calendarContext,
+          gmailContext,
+          gmailMessageContext,
         }),
       },
       ...history.map((row) => ({

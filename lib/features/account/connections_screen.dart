@@ -1,5 +1,6 @@
 import "dart:async";
 
+import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../core/locale_formats.dart";
@@ -11,11 +12,14 @@ import "../../l10n/strings.dart";
 import "../../plugins/connectable_catalog.dart";
 import "../../services/app_deep_links.dart";
 import "../../services/calendar_service.dart";
+import "../../services/gmail_service.dart";
 import "../../services/linked_account_store.dart";
 import "../../services/service_session_store.dart";
 import "../../services/sync_failure.dart";
+import "../../state/chat_controller.dart";
+import "../../state/shell_controller.dart";
 
-class ConnectionsScreen extends StatefulWidget {
+class ConnectionsScreen extends ConsumerStatefulWidget {
   const ConnectionsScreen({
     super.key,
     required this.language,
@@ -23,6 +27,7 @@ class ConnectionsScreen extends StatefulWidget {
     this.inShell = false,
     this.linkedAccountStore = const LinkedAccountStore(),
     this.calendarService = const CalendarService(),
+    this.gmailService = const GmailService(),
   });
 
   final String language;
@@ -30,22 +35,27 @@ class ConnectionsScreen extends StatefulWidget {
   final bool inShell;
   final LinkedAccountStore linkedAccountStore;
   final CalendarService calendarService;
+  final GmailService gmailService;
 
   @override
-  State<ConnectionsScreen> createState() => _ConnectionsScreenState();
+  ConsumerState<ConnectionsScreen> createState() => _ConnectionsScreenState();
 }
 
-class _ConnectionsScreenState extends State<ConnectionsScreen> {
+class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
   final _store = ServiceSessionStore();
+  final _gmailQuery = TextEditingController();
   LinkedAccountStore get _linkedStore => widget.linkedAccountStore;
   Map<String, ServiceSession> _sessions = {};
   Set<String> _linked = {};
   CalendarSnapshot _calendar = const CalendarSnapshot(connected: false);
+  GmailSnapshot _gmail = const GmailSnapshot(connected: false, granted: false);
   bool _ready = false;
   bool _calendarBusy = false;
+  bool _gmailBusy = false;
   String? _syncError;
   String? _calendarError;
   String? _calendarNotice;
+  String? _gmailError;
   Future<void> Function()? _retrySync;
   final _pendingLinked = <String, bool>{};
   StreamSubscription<void>? _calendarReturns;
@@ -64,6 +74,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   @override
   void dispose() {
     _calendarReturns?.cancel();
+    _gmailQuery.dispose();
     super.dispose();
   }
 
@@ -81,12 +92,19 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
     final flag = Uri.base.queryParameters["calendar"] ??
         AppDeepLinks.instance.query["calendar"];
     final calendar = await widget.calendarService.load();
+    final gmail = await widget.gmailService.load(query: _gmailQuery.text);
     if (!mounted) return;
     setState(() {
       _sessions = sessions;
       _linked = linked.ids;
       _calendar = calendar;
+      _gmail = gmail;
       _ready = true;
+      if (gmail.failed) {
+        _gmailError = _l10n.gmailLoadFailed;
+      } else {
+        _gmailError = null;
+      }
       if (flag == "connected" || (flag == "pending" && calendar.connected)) {
         _calendarNotice = _l10n.calendarConnected;
         _calendarError = null;
@@ -137,7 +155,9 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
       if (!mounted) return;
       setState(() {
         _calendar = const CalendarSnapshot(connected: false);
+        _gmail = const GmailSnapshot(connected: false, granted: false);
         _calendarNotice = _l10n.calendarDisconnected;
+        _gmailError = null;
       });
     } catch (_) {
       if (mounted) {
@@ -145,6 +165,47 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
       }
     } finally {
       if (mounted) setState(() => _calendarBusy = false);
+    }
+  }
+
+  Future<void> _connectGoogle() => _connectCalendar();
+
+  Future<void> _searchGmail() async {
+    setState(() {
+      _gmailBusy = true;
+      _gmailError = null;
+    });
+    try {
+      final gmail = await widget.gmailService.load(query: _gmailQuery.text);
+      if (!mounted) return;
+      setState(() {
+        _gmail = gmail;
+        _gmailError = gmail.failed ? _l10n.gmailLoadFailed : null;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _gmailError = _l10n.gmailLoadFailed);
+    } finally {
+      if (mounted) setState(() => _gmailBusy = false);
+    }
+  }
+
+  Future<void> _explainEmail(GmailMessage message) async {
+    final prompt = _l10n.gmailExplainPrompt(message.subject);
+    try {
+      final chat = ref.read(chatControllerProvider.notifier);
+      await chat.startNewChat();
+      if (!mounted) return;
+      if (widget.inShell) {
+        ref.read(shellTabProvider.notifier).open(ShellTabController.chat);
+      } else if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
+      await chat.send(prompt, gmailMessageId: message.id);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_l10n.errorRetry)),
+      );
     }
   }
 
@@ -302,7 +363,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
 
   Widget _connectCard(ConnectableAccount account) {
     if (account.id == "google-calendar") return _calendarCard();
-    if (account.id == "gmail") return _comingSoonCard(account);
+    if (account.id == "gmail") return _gmailCard();
     final l10n = _l10n;
     final linked = _linked.contains(account.id);
     return Padding(
@@ -353,8 +414,9 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
     );
   }
 
-  Widget _comingSoonCard(ConnectableAccount account) {
+  Widget _gmailCard() {
     final l10n = _l10n;
+    final granted = _gmail.granted || _calendar.gmailGranted;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Container(
@@ -367,19 +429,114 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              account.title,
+            const Text(
+              "Gmail",
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
             ),
             const SizedBox(height: 4),
             Text(
-              account.body(widget.language),
+              granted
+                  ? l10n.gmailConnected
+                  : (_gmail.connected || _calendar.connected)
+                      ? l10n.gmailNeedsScope
+                      : l10n.gmailBody,
               style: TextStyle(color: ElpisColors.muted, height: 1.4),
             ),
+            if (_gmailError != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                _gmailError!,
+                style: TextStyle(color: ElpisColors.clay, height: 1.4),
+              ),
+              TextButton(
+                onPressed: _gmailBusy ? null : _restore,
+                child: Text(l10n.retry),
+              ),
+            ],
+            if (granted) ...[
+              const SizedBox(height: 12),
+              TextField(
+                controller: _gmailQuery,
+                enabled: !_gmailBusy,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => _searchGmail(),
+                decoration: InputDecoration(
+                  hintText: l10n.gmailSearchHint,
+                  isDense: true,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: _gmailBusy ? null : _searchGmail,
+                  child: Text(l10n.gmailSearch),
+                ),
+              ),
+              Text(
+                l10n.gmailRecent,
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: ElpisColors.sage,
+                ),
+              ),
+              const SizedBox(height: 6),
+              if (_gmail.failed)
+                const SizedBox.shrink()
+              else if (_gmail.messages.isEmpty)
+                Text(l10n.gmailEmpty, style: const TextStyle(height: 1.4))
+              else
+                ..._gmail.messages.map((message) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          message.subject,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            height: 1.35,
+                          ),
+                        ),
+                        Text(
+                          message.from,
+                          style: TextStyle(
+                            color: ElpisColors.muted,
+                            height: 1.35,
+                          ),
+                        ),
+                        if (message.snippet.isNotEmpty)
+                          Text(
+                            message.snippet,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(height: 1.35),
+                          ),
+                        TextButton(
+                          onPressed: () => _explainEmail(message),
+                          child: Text(l10n.gmailExplain),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+            ],
             const SizedBox(height: 12),
-            Text(
-              l10n.comingSoon,
-              style: TextStyle(color: ElpisColors.muted),
+            FilledButton(
+              onPressed: _calendarBusy || _gmailBusy
+                  ? null
+                  : (granted ? _disconnectCalendar : _connectGoogle),
+              style: FilledButton.styleFrom(
+                backgroundColor: ElpisColors.sage,
+              ),
+              child: Text(
+                granted
+                    ? l10n.gmailDisconnect
+                    : (_gmail.connected || _calendar.connected)
+                        ? l10n.gmailAllow
+                        : l10n.gmailConnect,
+              ),
             ),
           ],
         ),

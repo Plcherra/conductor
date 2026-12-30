@@ -114,7 +114,7 @@
   "loginBlocked": "You could not sign in. Elpis can prepare the call.",
   "loginNoAccount": "There is no account yet. Create it on the official site.",
   "loginIdle": "Not started yet. Login stays on the official site.",
-  "gmailBody": "Gmail connection is coming soon. Elpis will only read mail after you approve Google access. It never asks for your Gmail password.",
+  "gmailBody": "Connect Gmail so Elpis can read recent mail and explain a message in your language. You sign in with Google. Elpis never asks for your Gmail password and cannot send or delete mail.",
   "outlookBody": "The real connection uses Microsoft authorization. Without that key, Elpis shows a sample of office and clinic emails.",
   "yahooBody": "The real connection uses Yahoo authorization. Without that key, Elpis shows a sample of office and clinic notices.",
   "calendarBody": "Connect Google Calendar so Elpis can see RMV, clinic, and immigration times for the next 14 days. You sign in with Google. Elpis never asks for your Google password.",
@@ -463,6 +463,29 @@
   "themeLight": "Light",
   "themeDark": "Dark",
   "themeElpis": "Elpis",
+  "gmailConnect": "Connect Gmail",
+  "gmailAllow": "Allow Gmail access",
+  "gmailConnected": "Gmail is connected. Elpis can read mail and explain a message.",
+  "gmailNeedsScope": "Google is connected for Calendar. Allow Gmail so Elpis can read recent mail.",
+  "gmailDisconnect": "Disconnect Google",
+  "gmailSearchHint": "Search mail",
+  "gmailSearch": "Search",
+  "gmailEmpty": "No matching messages.",
+  "gmailLoadFailed": "Could not load Gmail. Try again.",
+  "gmailRecent": "Recent mail",
+  "gmailExplain": "Explain this email",
+  "gmailExplainPrompt": "Explain this email: {subject}",
+  "@gmailExplainPrompt": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceListening": "Listening… Speak in your language.",
+  "voicePermissionDenied": "Microphone access was denied. You can still type in your language.",
+  "voiceUnavailable": "Voice input is not available on this device. Please type instead.",
+  "voiceStop": "Stop listening",
   "deleteAccount": "Delete account",
   "deleteAccountHelp": "This permanently deletes your Elpis account, conversations, profile, and connected Google Calendar.",
   "deleteAccountConfirmTitle": "Delete this account?",

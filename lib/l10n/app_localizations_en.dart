@@ -363,7 +363,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gmailBody =>
-      'Gmail connection is coming soon. Elpis will only read mail after you approve Google access. It never asks for your Gmail password.';
+      'Connect Gmail so Elpis can read recent mail and explain a message in your language. You sign in with Google. Elpis never asks for your Gmail password and cannot send or delete mail.';
 
   @override
   String get outlookBody =>
@@ -1240,6 +1240,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeElpis => 'Elpis';
+
+  @override
+  String get gmailConnect => 'Connect Gmail';
+
+  @override
+  String get gmailAllow => 'Allow Gmail access';
+
+  @override
+  String get gmailConnected =>
+      'Gmail is connected. Elpis can read mail and explain a message.';
+
+  @override
+  String get gmailNeedsScope =>
+      'Google is connected for Calendar. Allow Gmail so Elpis can read recent mail.';
+
+  @override
+  String get gmailDisconnect => 'Disconnect Google';
+
+  @override
+  String get gmailSearchHint => 'Search mail';
+
+  @override
+  String get gmailSearch => 'Search';
+
+  @override
+  String get gmailEmpty => 'No matching messages.';
+
+  @override
+  String get gmailLoadFailed => 'Could not load Gmail. Try again.';
+
+  @override
+  String get gmailRecent => 'Recent mail';
+
+  @override
+  String get gmailExplain => 'Explain this email';
+
+  @override
+  String gmailExplainPrompt(String subject) {
+    return 'Explain this email: $subject';
+  }
+
+  @override
+  String get voiceListening => 'Listening… Speak in your language.';
+
+  @override
+  String get voicePermissionDenied =>
+      'Microphone access was denied. You can still type in your language.';
+
+  @override
+  String get voiceUnavailable =>
+      'Voice input is not available on this device. Please type instead.';
+
+  @override
+  String get voiceStop => 'Stop listening';
 
   @override
   String get deleteAccount => 'Delete account';

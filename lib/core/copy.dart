@@ -20,6 +20,10 @@ class UiCopy {
   String get copied => _l10n.copied;
   String get voiceSoon => _l10n.voiceSoon;
   String get voice => _l10n.voice;
+  String get voiceStop => _l10n.voiceStop;
+  String get voiceListening => _l10n.voiceListening;
+  String get voicePermissionDenied => _l10n.voicePermissionDenied;
+  String get voiceUnavailable => _l10n.voiceUnavailable;
   String get localMode => _l10n.localMode;
   String get connectedMode => _l10n.connectedMode;
   String get errorRetry => _l10n.errorRetry;
