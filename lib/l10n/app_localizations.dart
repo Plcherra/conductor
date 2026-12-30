@@ -2143,6 +2143,18 @@ abstract class AppLocalizations {
   /// **'Chat is not available right now. Try again later.'**
   String get chatUnavailable;
 
+  /// No description provided for @chatDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'That message was already sent. Write a new one.'**
+  String get chatDuplicate;
+
+  /// No description provided for @chatUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to continue chatting.'**
+  String get chatUnauthorized;
+
   /// No description provided for @showPassword.
   ///
   /// In en, this message translates to:

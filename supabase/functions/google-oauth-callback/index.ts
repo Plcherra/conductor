@@ -1,5 +1,5 @@
 import { corsResponse } from "../_shared/cors.ts";
-import { decryptSecret, sha256Hex } from "../_shared/crypto.ts";
+import { decryptSecret, encryptSecret, randomState, sha256Hex } from "../_shared/crypto.ts";
 import {
   appRedirectUrl,
   exchangeGoogleCode,
@@ -7,24 +7,21 @@ import {
   mergeScopes,
 } from "../_shared/google.ts";
 import { adminClient } from "../_shared/supabase.ts";
-import { loadGoogleConnection, saveGoogleConnection } from "../_shared/tokens.ts";
+import { loadGoogleConnection } from "../_shared/tokens.ts";
 
-function redirect(flag: "connected" | "error"): Response {
+function redirect(flag: "pending" | "error", ticket?: string): Response {
   return corsResponse(
     new Request("https://helloelpis.com"),
     null,
     {
       status: 302,
-      headers: { Location: appRedirectUrl(flag) },
+      headers: { Location: appRedirectUrl(flag, ticket) },
     },
   );
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return redirect("error");
-  }
-  if (req.method !== "GET") {
+  if (req.method === "OPTIONS" || req.method !== "GET") {
     return redirect("error");
   }
 
@@ -46,15 +43,19 @@ Deno.serve(async (req) => {
       .eq("state_hash", stateHash)
       .is("used_at", null)
       .gt("expires_at", now)
-      .select("user_id, scopes")
+      .select("user_id, user_id_hash, nonce_hash, scopes")
       .maybeSingle();
-    if (stateError || !stored) {
+    if (stateError || !stored?.nonce_hash || !stored.user_id_hash) {
+      return redirect("error");
+    }
+    if (stored.user_id_hash !== await sha256Hex(stored.user_id)) {
       return redirect("error");
     }
 
     const clientId = Deno.env.get("GOOGLE_CLIENT_ID")?.trim() ?? "";
     const clientSecret = Deno.env.get("GOOGLE_CLIENT_SECRET")?.trim() ?? "";
-    if (!clientId || !clientSecret) {
+    const encKey = Deno.env.get("GOOGLE_TOKEN_ENC_KEY")?.trim() ?? "";
+    if (!clientId || !clientSecret || !encKey) {
       return redirect("error");
     }
 
@@ -66,8 +67,7 @@ Deno.serve(async (req) => {
     const existing = await loadGoogleConnection(admin, stored.user_id);
     let refreshToken = tokens.refresh_token ?? "";
     if (!refreshToken && existing) {
-      const key = Deno.env.get("GOOGLE_TOKEN_ENC_KEY") ?? "";
-      refreshToken = await decryptSecret(existing.refresh_token_encrypted, key);
+      refreshToken = await decryptSecret(existing.refresh_token_encrypted, encKey);
     }
     if (!refreshToken || !tokens.access_token) {
       return redirect("error");
@@ -80,18 +80,23 @@ Deno.serve(async (req) => {
       .filter(Boolean);
     const scopes = mergeScopes(existing?.scopes, granted.length ? granted : stored.scopes);
     const expiresAt = new Date(Date.now() + (tokens.expires_in ?? 3600) * 1000);
+    const ticket = randomState();
 
-    await saveGoogleConnection(admin, {
-      userId: stored.user_id,
-      email: profile.email ?? existing?.google_email,
-      sub: profile.sub ?? existing?.google_sub,
+    const { error: pendingError } = await admin.from("google_oauth_pending").insert({
+      ticket_hash: await sha256Hex(ticket),
+      user_id: stored.user_id,
+      nonce_hash: stored.nonce_hash,
+      google_email: profile.email ?? existing?.google_email ?? null,
+      google_sub: profile.sub ?? existing?.google_sub ?? null,
       scopes,
-      refreshToken,
-      accessToken: tokens.access_token,
-      expiresAt,
+      refresh_token_encrypted: await encryptSecret(refreshToken, encKey),
+      access_token_encrypted: await encryptSecret(tokens.access_token, encKey),
+      access_token_expires_at: expiresAt.toISOString(),
+      expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
     });
+    if (pendingError) throw pendingError;
 
-    return redirect("connected");
+    return redirect("pending", ticket);
   } catch (error) {
     console.error("google-oauth-callback failed", error);
     return redirect("error");

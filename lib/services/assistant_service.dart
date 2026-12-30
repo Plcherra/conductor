@@ -45,6 +45,7 @@ class AssistantService {
     required List<ChatMessage> history,
     String? conversationId,
     String? userMessageId,
+    String? assistantMessageId,
     String? profileState,
     String? dialect,
     String? countryCode,
@@ -55,6 +56,7 @@ class AssistantService {
         language: language,
         conversationId: conversationId,
         userMessageId: userMessageId,
+        assistantMessageId: assistantMessageId,
         profileState: profileState,
       );
     }
@@ -129,6 +131,7 @@ class AssistantService {
     required String language,
     String? conversationId,
     String? userMessageId,
+    String? assistantMessageId,
     String? profileState,
   }) async {
     final client = ElpisSupabase.client;
@@ -142,6 +145,7 @@ class AssistantService {
           "message": message,
           "conversationId": conversationId,
           "userMessageId": userMessageId,
+          "assistantMessageId": assistantMessageId,
         },
       );
       final data = _asMap(response.data);
@@ -155,6 +159,7 @@ class AssistantService {
         "intent": detectIntent(message),
         "state": profileState,
         "source": data["source"] ?? "grok",
+        "assistantMessageId": data["assistantMessageId"] ?? assistantMessageId,
       });
       if (reply.reply.trim().isEmpty) {
         throw const ChatFailure("failed");

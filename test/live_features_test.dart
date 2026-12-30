@@ -175,6 +175,36 @@ void main() {
     expect(find.text("O Google Calendar foi desconectado."), findsOneWidget);
   });
 
+  testWidgets("chat maps backend chat_failed to localized retry text", (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          assistantServiceProvider.overrideWithValue(
+            _FailingAssistant("chat_failed"),
+          ),
+        ],
+        child: const MaterialApp(home: ChatScreen()),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+
+    await tester.enterText(find.byType(TextField), "Preciso de ajuda.");
+    await tester.tap(find.byIcon(Icons.arrow_upward_rounded));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+
+    expect(find.text("Não consegui responder agora. Tente de novo."), findsOneWidget);
+    expect(find.text("chat_failed"), findsNothing);
+  });
+
   testWidgets("calendar load errors stay visible", (tester) async {
     tester.view.physicalSize = const Size(430, 900);
     tester.view.devicePixelRatio = 1;
@@ -186,7 +216,9 @@ void main() {
         home: ConnectionsScreen(
           language: "es",
           stateCode: "MA",
-          calendarService: _FakeCalendarService()..failLoad = true,
+          calendarService: _FakeCalendarService()
+            ..connected = true
+            ..failLoad = true,
         ),
       ),
     );
@@ -205,6 +237,8 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(find.text("Desconectar Calendar"), findsOneWidget);
+    expect(find.text("Reintentar"), findsOneWidget);
   });
 }
 
@@ -216,6 +250,7 @@ class _DelayedAssistant extends AssistantService {
     required List<ChatMessage> history,
     String? conversationId,
     String? userMessageId,
+    String? assistantMessageId,
     String? profileState,
     String? dialect,
     String? countryCode,
@@ -244,6 +279,7 @@ class _FailingAssistant extends AssistantService {
     required List<ChatMessage> history,
     String? conversationId,
     String? userMessageId,
+    String? assistantMessageId,
     String? profileState,
     String? dialect,
     String? countryCode,
@@ -265,7 +301,7 @@ class _FakeCalendarService extends CalendarService {
   @override
   Future<CalendarSnapshot> load() async {
     if (failLoad) {
-      return const CalendarSnapshot(connected: false, failed: true);
+      return CalendarSnapshot(connected: connected, failed: true);
     }
     return CalendarSnapshot(
       connected: connected,

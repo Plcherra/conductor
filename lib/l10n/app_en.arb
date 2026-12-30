@@ -446,6 +446,8 @@
   "chatRateLimited": "There were too many messages this hour. Wait and try again.",
   "chatTooLong": "That message is too long. Shorten it and try again.",
   "chatUnavailable": "Chat is not available right now. Try again later.",
+  "chatDuplicate": "That message was already sent. Write a new one.",
+  "chatUnauthorized": "Sign in again to continue chatting.",
   "showPassword": "Show password",
   "hidePassword": "Hide password",
   "newPassword": "New password",

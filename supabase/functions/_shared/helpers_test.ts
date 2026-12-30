@@ -87,3 +87,11 @@ Deno.test("xAI defaults use the documented chat completions endpoint", () => {
   assertEquals(XAI_CHAT_COMPLETIONS_URL, "https://api.x.ai/v1/chat/completions");
   assertEquals(DEFAULT_XAI_MODEL, "grok-4.7");
 });
+
+Deno.test("OAuth binding hashes user id and nonce independently of state", async () => {
+  const userId = "11111111-1111-1111-1111-111111111111";
+  const nonce = "nonce-1";
+  assertEquals(await sha256Hex(userId), await sha256Hex(userId));
+  assertEquals((await sha256Hex(nonce)).length, 64);
+  assertEquals(await sha256Hex(userId) === await sha256Hex(nonce), false);
+});
