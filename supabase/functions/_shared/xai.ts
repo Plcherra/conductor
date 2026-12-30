@@ -98,13 +98,14 @@ export async function uploadXaiFile(options: {
   expiresAfterSeconds?: number;
 }): Promise<string> {
   const form = new FormData();
+  // xAI rejects uploads when expires_after appears after the file part.
+  form.append("expires_after", String(options.expiresAfterSeconds ?? 3600));
+  form.append("purpose", "assistants");
   form.append(
     "file",
     new Blob([new Uint8Array(options.bytes)], { type: options.mimeType }),
     options.filename,
   );
-  form.append("purpose", "assistants");
-  form.append("expires_after", String(options.expiresAfterSeconds ?? 3600));
   const response = await fetch(XAI_FILES_URL, {
     method: "POST",
     headers: { Authorization: `Bearer ${options.apiKey}` },

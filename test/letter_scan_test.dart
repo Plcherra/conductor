@@ -40,6 +40,10 @@ void main() {
       expect(explanation.nextSteps, hasLength(2));
       expect(explanation.summaryForChat(), contains("MassHealth"));
       expect(explanation.summaryForChat(), contains("2026-01-15"));
+      expect(
+        explanation.summaryForChat(maxLength: 12).length,
+        lessThanOrEqualTo(12),
+      );
     },
   );
 

@@ -72,7 +72,7 @@ class LetterExplanation {
     );
   }
 
-  String summaryForChat() {
+  String summaryForChat({int maxLength = 3600}) {
     final lines = <String>[
       whatItIs,
       whoSentIt,
@@ -84,7 +84,10 @@ class LetterExplanation {
       for (final amount in amounts) "${amount.label}: ${amount.amount}",
       ...nextSteps,
     ];
-    return lines.where((line) => line.trim().isNotEmpty).join("\n");
+    final summary = lines.where((line) => line.trim().isNotEmpty).join("\n");
+    if (summary.length <= maxLength) return summary;
+    if (maxLength <= 1) return summary.substring(0, maxLength);
+    return "${summary.substring(0, maxLength - 1).trimRight()}…";
   }
 }
 

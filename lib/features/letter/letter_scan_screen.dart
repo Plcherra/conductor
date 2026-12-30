@@ -74,15 +74,19 @@ class _LetterScanScreenState extends ConsumerState<LetterScanScreen> {
     if (result == null) return;
     final language = ref.read(profileControllerProvider).profile.language;
     final l10n = l10nFor(language);
+    final lead = l10n.letterFollowUpLead;
+    final budget = (4000 - lead.length - question.length - 4).clamp(200, 3600);
     final prompt =
-        "${l10n.letterFollowUpLead}\n${result.summaryForChat()}\n\n$question";
+        "$lead\n${result.summaryForChat(maxLength: budget)}\n\n$question";
     final chat = ref.read(chatControllerProvider.notifier);
+    final tabs = ref.read(shellTabProvider.notifier);
+    final navigator = Navigator.of(context);
     await chat.startNewChat();
-    if (!mounted) return;
     if (widget.inShell) {
-      ref.read(shellTabProvider.notifier).open(ShellTabController.chat);
+      navigator.pop();
+      tabs.open(ShellTabController.chat);
     } else {
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      navigator.popUntil((route) => route.isFirst);
     }
     await chat.send(prompt);
   }
