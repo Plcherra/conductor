@@ -4,6 +4,7 @@ import {
   buildLetterPrompt,
   imageDataUrl,
   parseLetterExplanation,
+  secretsMatch,
   validateLetterScanPath,
 } from "./letter.ts";
 import { extractResponsesText } from "./xai.ts";
@@ -58,6 +59,14 @@ Deno.test("letter prompt stays in the user language and asks for JSON", () => {
   assertEquals(prompt.includes("whatItIs"), true);
   assertEquals(prompt.includes("Ana"), true);
   assertEquals(prompt.includes("not legal advice"), true);
+});
+
+Deno.test("cleanup secrets match only when both values are present and equal", () => {
+  assertEquals(secretsMatch("abc123", "abc123"), true);
+  assertEquals(secretsMatch("abc123", "abc124"), false);
+  assertEquals(secretsMatch("abc123", "abc1234"), false);
+  assertEquals(secretsMatch("", ""), false);
+  assertEquals(secretsMatch("abc123", ""), false);
 });
 
 Deno.test("image data URLs never become public storage links", () => {

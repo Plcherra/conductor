@@ -3,7 +3,6 @@ import { normalizeLanguage } from "../_shared/language.ts";
 import {
   LETTER_SCAN_BUCKET,
   LETTER_SCAN_MAX_BYTES,
-  LETTER_SCAN_RATE_LIMIT_PER_HOUR,
   buildLetterPrompt,
   imageDataUrl,
   parseLetterExplanation,
@@ -105,9 +104,9 @@ Deno.serve(async (req) => {
       );
     }
 
-    const { data: reserved, error: rateError } = await supabase.rpc(
+    const { data: reserved, error: rateError } = await adminClient().rpc(
       "reserve_letter_scan_rate",
-      { p_limit: LETTER_SCAN_RATE_LIMIT_PER_HOUR },
+      { p_user_id: user.id },
     );
     if (rateError) throw rateError;
     if (reserved !== true) {
