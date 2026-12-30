@@ -358,6 +358,7 @@ class _DelayedAssistant extends AssistantService {
     String? dialect,
     String? countryCode,
     String? gmailMessageId,
+    String? taskPlanId,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 300));
     return const AssistantReply(
@@ -388,6 +389,7 @@ class _FailingAssistant extends AssistantService {
     String? dialect,
     String? countryCode,
     String? gmailMessageId,
+    String? taskPlanId,
   }) async {
     throw ChatFailure(code);
   }

@@ -183,6 +183,7 @@ class _PhoneHelperScreenState extends State<PhoneHelperScreen> {
               (phrase) => _card(
                 title: phrase.english,
                 body: phrase.translation,
+                copyText: phrase.english,
                 onPlay: () => _play(phrase.english),
               ),
             ),
@@ -229,56 +230,65 @@ class _PhoneHelperScreenState extends State<PhoneHelperScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (done)
-            Expanded(
-              child: Center(
-                child: Text(
-                  copy.practiceDone,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 18, height: 1.4),
-                ),
-              ),
-            )
-          else ...[
-            Text(
-              turn!.fromUser ? copy.youSay : copy.theySay,
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: turn.fromUser ? ElpisColors.clay : ElpisColors.sage,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              width: double.infinity,
-              constraints: const BoxConstraints(minHeight: 140),
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: ElpisColors.paper,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: ElpisColors.line),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(turn.english, style: const TextStyle(fontSize: 20, height: 1.4)),
-                  if (turn.translation.isNotEmpty) ...[
-                    const SizedBox(height: 10),
-                    Text(
-                      turn.translation,
-                      style: TextStyle(color: ElpisColors.muted, height: 1.4),
+          Expanded(
+            child: done
+                ? Center(
+                    child: Text(
+                      copy.practiceDone,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 18, height: 1.4),
                     ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: () => _play(turn.english),
-              icon: const Icon(Icons.volume_up_outlined),
-              label: Text(copy.playLine),
-            ),
-            const Spacer(),
-          ],
+                  )
+                : ListView(
+                    children: [
+                      Text(
+                        turn!.fromUser ? copy.youSay : copy.theySay,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: turn.fromUser
+                              ? ElpisColors.clay
+                              : ElpisColors.sage,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        width: double.infinity,
+                        constraints: const BoxConstraints(minHeight: 140),
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          color: ElpisColors.paper,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: ElpisColors.line),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              turn.english,
+                              style: const TextStyle(fontSize: 20, height: 1.4),
+                            ),
+                            if (turn.translation.isNotEmpty) ...[
+                              const SizedBox(height: 10),
+                              Text(
+                                turn.translation,
+                                style: TextStyle(
+                                  color: ElpisColors.muted,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () => _play(turn.english),
+                        icon: const Icon(Icons.volume_up_outlined),
+                        label: Text(copy.playLine),
+                      ),
+                    ],
+                  ),
+          ),
           const SizedBox(height: 16),
           FilledButton(
             onPressed: done
@@ -306,6 +316,7 @@ class _PhoneHelperScreenState extends State<PhoneHelperScreen> {
   Widget _card({
     required String title,
     required String body,
+    String? copyText,
     VoidCallback? onPlay,
   }) {
     return Container(
@@ -336,7 +347,9 @@ class _PhoneHelperScreenState extends State<PhoneHelperScreen> {
                 ),
               IconButton(
                 tooltip: copy.englishScript,
-                onPressed: () => Clipboard.setData(ClipboardData(text: body)),
+                onPressed: () => Clipboard.setData(
+                  ClipboardData(text: copyText ?? body),
+                ),
                 icon: const Icon(Icons.copy_outlined),
               ),
             ],

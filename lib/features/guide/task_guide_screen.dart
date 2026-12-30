@@ -62,15 +62,17 @@ class _TaskGuideScreenState extends ConsumerState<TaskGuideScreen> {
       _error = null;
     });
     try {
-      if (widget.planId != null) {
-        final existing = await widget.store.byId(widget.planId!);
-        if (existing != null) {
-          setState(() {
-            _plan = existing;
-            _loading = false;
-          });
-          return;
-        }
+      final existing = await widget.store.matching(
+        planId: widget.planId,
+        conversationId: widget.conversationId,
+        goal: widget.goal,
+      );
+      if (existing != null) {
+        setState(() {
+          _plan = existing;
+          _loading = false;
+        });
+        return;
       }
       final profile = ref.read(profileControllerProvider).profile;
       final plan = await widget.guideService.buildTaskPlan(
@@ -80,26 +82,28 @@ class _TaskGuideScreenState extends ConsumerState<TaskGuideScreen> {
         planId: widget.planId,
         stateCode: profile.stateCode,
       );
-      await widget.store.save(plan);
       if (!mounted) return;
       setState(() {
         _plan = plan;
         _loading = false;
-        _saveNote = widget.guideService.usesLive
-            ? copy.progressSaved
-            : copy.progressLocal;
       });
+      try {
+        await widget.store.save(plan);
+        if (!mounted) return;
+        setState(() {
+          _saveNote = widget.guideService.usesLive
+              ? copy.progressSaved
+              : copy.progressLocal;
+        });
+      } on SyncFailure {
+        if (!mounted) return;
+        setState(() => _saveNote = copy.progressLocal);
+      }
     } on GuideFailure {
       if (!mounted) return;
       setState(() {
         _loading = false;
         _error = copy.planFailed;
-      });
-    } on SyncFailure {
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _saveNote = copy.progressLocal;
       });
     } catch (_) {
       if (!mounted) return;
@@ -151,10 +155,15 @@ class _TaskGuideScreenState extends ConsumerState<TaskGuideScreen> {
     final text = _followUp.text.trim();
     if (text.isEmpty) return;
     final chat = ref.read(chatControllerProvider.notifier);
-    final conversationId = _plan?.conversationId ?? widget.conversationId;
+    var plan = _plan;
+    var conversationId = plan?.conversationId ?? widget.conversationId;
     if (conversationId != null) {
       await chat.openConversation(conversationId);
-    } else {
+      if (ref.read(chatControllerProvider).activeId != conversationId) {
+        conversationId = null;
+      }
+    }
+    if (conversationId == null) {
       await chat.startNewChat();
     }
     if (!mounted) return;
@@ -162,7 +171,17 @@ class _TaskGuideScreenState extends ConsumerState<TaskGuideScreen> {
     final opened = Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const ChatScreen()),
     );
-    await chat.send(text);
+    await chat.send(text, taskPlanId: plan?.id);
+    final activeId = ref.read(chatControllerProvider).activeId;
+    if (plan != null && activeId != null && plan.conversationId != activeId) {
+      plan = plan.copyWith(conversationId: activeId, updatedAt: DateTime.now());
+      _plan = plan;
+      try {
+        await widget.store.save(plan);
+      } on SyncFailure {
+        // Local copy still keeps the conversation link.
+      }
+    }
     await opened;
   }
 

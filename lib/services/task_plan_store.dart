@@ -38,6 +38,31 @@ class TaskPlanStore {
     return null;
   }
 
+  Future<TaskPlan?> matching({
+    String? planId,
+    String? conversationId,
+    required String goal,
+  }) async {
+    final plans = await load();
+    if (planId != null) {
+      for (final plan in plans) {
+        if (plan.id == planId) return plan;
+      }
+    }
+    final needle = goal.trim().toLowerCase();
+    for (final plan in plans) {
+      if (conversationId != null &&
+          plan.conversationId == conversationId &&
+          plan.goal.trim().toLowerCase() == needle) {
+        return plan;
+      }
+    }
+    for (final plan in plans) {
+      if (plan.goal.trim().toLowerCase() == needle) return plan;
+    }
+    return null;
+  }
+
   Future<void> save(TaskPlan plan) async {
     final plans = await _loadLocal();
     final next = [

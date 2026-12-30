@@ -44,6 +44,7 @@ Deno.serve(async (req) => {
       assistantMessageId?: unknown;
       title?: unknown;
       gmailMessageId?: unknown;
+      taskPlanId?: unknown;
     };
     const validated = validateChatInput(payload.message);
     if (!validated.ok) {
@@ -56,6 +57,10 @@ Deno.serve(async (req) => {
     const gmailMessageId = isGmailMessageId(payload.gmailMessageId)
       ? payload.gmailMessageId.trim()
       : "";
+    const taskPlanId =
+      typeof payload.taskPlanId === "string" && payload.taskPlanId.trim()
+        ? payload.taskPlanId.trim()
+        : "";
 
     const { data: existingUserMessage } = await supabase
       .from("messages")
@@ -135,12 +140,15 @@ Deno.serve(async (req) => {
 
     let taskContext: string | null = null;
     try {
-      const { data: plan } = await supabase
+      let planQuery = supabase
         .from("task_plans")
         .select(
           "title, goal, summary, topic, checklist, documents, official_links, deadlines, locations, checked_step_ids",
-        )
-        .eq("conversation_id", conversationId)
+        );
+      planQuery = taskPlanId
+        ? planQuery.eq("id", taskPlanId)
+        : planQuery.eq("conversation_id", conversationId);
+      const { data: plan } = await planQuery
         .order("updated_at", { ascending: false })
         .limit(1)
         .maybeSingle();
