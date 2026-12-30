@@ -26,13 +26,23 @@ Deno.serve(async (req) => {
       });
     }
 
-    const accessToken = await getValidAccessToken(admin, connection);
-    const events = await fetchUpcomingEvents(accessToken);
-    return jsonResponse(req, {
-      connected: true,
-      email: connection.google_email,
-      events,
-    });
+    try {
+      const accessToken = await getValidAccessToken(admin, connection);
+      const events = await fetchUpcomingEvents(accessToken);
+      return jsonResponse(req, {
+        connected: true,
+        email: connection.google_email,
+        events,
+      });
+    } catch (fetchError) {
+      console.error("calendar-events fetch failed", fetchError);
+      return jsonResponse(req, {
+        connected: true,
+        email: connection.google_email,
+        events: [],
+        error: "calendar_failed",
+      });
+    }
   } catch (error) {
     if (error instanceof AuthError) {
       return jsonResponse(req, { error: "unauthorized" }, 401);

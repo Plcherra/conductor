@@ -207,6 +207,7 @@ class ChatController extends Notifier<ChatState> {
       createdAt: now,
       language: language,
     );
+    final assistantMessageId = "m-${now.microsecondsSinceEpoch + 1}";
 
     conversation = conversation.copyWith(
       title: conversation.messages.isEmpty ? text : conversation.title,
@@ -231,13 +232,14 @@ class ChatController extends Notifier<ChatState> {
             history: conversation.messages,
             conversationId: conversation.id,
             userMessageId: userMessage.id,
+            assistantMessageId: assistantMessageId,
             profileState: profile.stateCode,
             dialect: profile.dialect,
             countryCode: profile.countryCode,
           );
 
       final assistantMessage = ChatMessage(
-        id: "m-${DateTime.now().microsecondsSinceEpoch}",
+        id: reply.assistantMessageId ?? assistantMessageId,
         role: MessageRole.assistant,
         text: reply.reply,
         createdAt: DateTime.now(),

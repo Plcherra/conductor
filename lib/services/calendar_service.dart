@@ -1,4 +1,5 @@
 import "elpis_supabase.dart";
+import "oauth_nonce_store.dart";
 
 class CalendarEvent {
   const CalendarEvent({
@@ -41,7 +42,9 @@ class CalendarSnapshot {
 }
 
 class CalendarService {
-  const CalendarService();
+  const CalendarService({this.nonceStore = const OauthNonceStore()});
+
+  final OauthNonceStore nonceStore;
 
   bool get available => ElpisSupabase.ready;
 
@@ -50,23 +53,41 @@ class CalendarService {
     if (client == null || ElpisSupabase.userId == null) {
       return const CalendarSnapshot(connected: false);
     }
+
+    var connected = false;
+    String? email;
+    try {
+      final status = await client.rpc("google_connection_status");
+      if (status is List && status.isNotEmpty) {
+        final row = Map<String, dynamic>.from(status.first as Map);
+        connected = true;
+        email = row["google_email"] as String?;
+      }
+    } catch (_) {
+      // Fall through to the events function for connection state.
+    }
+
     try {
       final response = await client.functions.invoke("calendar-events");
       final data = _asMap(response.data);
-      if (data["error"] != null) {
-        return const CalendarSnapshot(connected: false, failed: true);
-      }
       final events = (data["events"] as List? ?? const [])
           .whereType<Map>()
           .map((item) => CalendarEvent.fromJson(Map<String, dynamic>.from(item)))
           .toList();
+      final eventConnected = data["connected"] == true || connected;
+      final failed = data["error"] != null;
       return CalendarSnapshot(
-        connected: data["connected"] == true,
-        email: data["email"] as String?,
+        connected: eventConnected,
+        email: (data["email"] as String?) ?? email,
         events: events,
+        failed: failed,
       );
     } catch (_) {
-      return const CalendarSnapshot(connected: false, failed: true);
+      return CalendarSnapshot(
+        connected: connected,
+        email: email,
+        failed: true,
+      );
     }
   }
 
@@ -78,10 +99,32 @@ class CalendarService {
     final response = await client.functions.invoke("google-oauth-start");
     final data = _asMap(response.data);
     final url = data["url"] as String?;
-    if (url == null || url.isEmpty) {
+    final nonce = data["nonce"] as String?;
+    if (url == null || url.isEmpty || nonce == null || nonce.isEmpty) {
       throw StateError("oauth_start_failed");
     }
+    await nonceStore.save(nonce);
     return url;
+  }
+
+  Future<void> completeConnect(String ticket) async {
+    final client = ElpisSupabase.client;
+    if (client == null) {
+      throw StateError("calendar_unavailable");
+    }
+    final nonce = await nonceStore.read();
+    if (nonce == null) {
+      throw StateError("oauth_complete_failed");
+    }
+    final response = await client.functions.invoke(
+      "google-oauth-complete",
+      body: {"ticket": ticket, "nonce": nonce},
+    );
+    final data = _asMap(response.data);
+    await nonceStore.clear();
+    if (data["connected"] != true) {
+      throw StateError("oauth_complete_failed");
+    }
   }
 
   Future<void> disconnect() async {

@@ -1185,4 +1185,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get chatUnavailable =>
       'O chat não está disponível agora. Tente mais tarde.';
+
+  @override
+  String get chatDuplicate => 'Essa mensagem já foi enviada. Escreva outra.';
+
+  @override
+  String get chatUnauthorized => 'Entre de novo para continuar a conversa.';
 }

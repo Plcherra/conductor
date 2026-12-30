@@ -15,6 +15,10 @@ function newId(prefix: string): string {
   return `${prefix}-${crypto.randomUUID()}`;
 }
 
+function readId(value: unknown, prefix: string): string {
+  return typeof value === "string" && value.trim() ? value.trim() : newId(prefix);
+}
+
 Deno.serve(async (req) => {
   const cors = handleCors(req);
   if (cors) return cors;
@@ -28,6 +32,7 @@ Deno.serve(async (req) => {
       message?: unknown;
       conversationId?: unknown;
       userMessageId?: unknown;
+      assistantMessageId?: unknown;
       title?: unknown;
     };
     const validated = validateChatInput(payload.message);
@@ -35,14 +40,25 @@ Deno.serve(async (req) => {
       return jsonResponse(req, { error: validated.error }, 400);
     }
 
-    const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-    const { count, error: rateError } = await supabase
-      .from("chat_rate_events")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .gte("created_at", hourAgo);
+    const conversationId = readId(payload.conversationId, "c");
+    const userMessageId = readId(payload.userMessageId, "m");
+    const assistantMessageId = readId(payload.assistantMessageId, "m");
+
+    const { data: existingUserMessage } = await supabase
+      .from("messages")
+      .select("id")
+      .eq("id", userMessageId)
+      .maybeSingle();
+    if (existingUserMessage) {
+      return jsonResponse(req, { error: "duplicate_message" }, 409);
+    }
+
+    const { data: reserved, error: rateError } = await supabase.rpc(
+      "reserve_chat_rate",
+      { p_limit: CHAT_RATE_LIMIT_PER_HOUR },
+    );
     if (rateError) throw rateError;
-    if ((count ?? 0) >= CHAT_RATE_LIMIT_PER_HOUR) {
+    if (reserved !== true) {
       return jsonResponse(req, { error: "rate_limited" }, 429);
     }
 
@@ -52,15 +68,6 @@ Deno.serve(async (req) => {
       .eq("user_id", user.id)
       .maybeSingle();
     const language = normalizeLanguage(profile?.language);
-
-    const conversationId =
-      typeof payload.conversationId === "string" && payload.conversationId.trim()
-        ? payload.conversationId.trim()
-        : newId("c");
-    const userMessageId =
-      typeof payload.userMessageId === "string" && payload.userMessageId.trim()
-        ? payload.userMessageId.trim()
-        : newId("m");
     const title =
       typeof payload.title === "string" && payload.title.trim()
         ? payload.title.trim().slice(0, 180)
@@ -73,7 +80,7 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (!existingConversation) {
-      const { error: conversationError } = await supabase.from("conversations").insert({
+      const { error: conversationError } = await supabase.from("conversations").upsert({
         id: conversationId,
         user_id: user.id,
         title,
@@ -124,10 +131,9 @@ Deno.serve(async (req) => {
     }
 
     const reply = await completeChat({ apiKey, messages });
-    const assistantMessageId = newId("m");
     const now = new Date().toISOString();
 
-    const { error: userInsertError } = await supabase.from("messages").insert({
+    const { error: userInsertError } = await supabase.from("messages").upsert({
       id: userMessageId,
       conversation_id: conversationId,
       user_id: user.id,
@@ -135,10 +141,10 @@ Deno.serve(async (req) => {
       body: validated.text,
       payload: { language },
       created_at: now,
-    });
+    }, { onConflict: "id", ignoreDuplicates: true });
     if (userInsertError) throw userInsertError;
 
-    const { error: assistantInsertError } = await supabase.from("messages").insert({
+    const { error: assistantInsertError } = await supabase.from("messages").upsert({
       id: assistantMessageId,
       conversation_id: conversationId,
       user_id: user.id,
@@ -146,7 +152,7 @@ Deno.serve(async (req) => {
       body: reply,
       payload: { language, source: "grok" },
       created_at: new Date().toISOString(),
-    });
+    }, { onConflict: "id", ignoreDuplicates: true });
     if (assistantInsertError) throw assistantInsertError;
 
     await supabase
@@ -157,8 +163,6 @@ Deno.serve(async (req) => {
         title: existingConversation?.title ?? title,
       })
       .eq("id", conversationId);
-
-    await supabase.from("chat_rate_events").insert({ user_id: user.id });
 
     return jsonResponse(req, {
       language,

@@ -340,5 +340,7 @@
   "calendarUpcoming": "Próximos 14 dias",
   "chatRateLimited": "Houve mensagens demais nesta hora. Espere e tente de novo.",
   "chatTooLong": "Essa mensagem é longa demais. Encurte e tente de novo.",
-  "chatUnavailable": "O chat não está disponível agora. Tente mais tarde."
+  "chatUnavailable": "O chat não está disponível agora. Tente mais tarde.",
+  "chatDuplicate": "Essa mensagem já foi enviada. Escreva outra.",
+  "chatUnauthorized": "Entre de novo para continuar a conversa."
 }

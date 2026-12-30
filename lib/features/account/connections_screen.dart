@@ -65,18 +65,27 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   Future<void> _restore() async {
     final sessions = await _store.load();
     final linked = await _linkedStore.load();
+    final flag = Uri.base.queryParameters["calendar"];
+    final ticket = Uri.base.queryParameters["ticket"];
+    var connectFailed = false;
+    if (flag == "pending" && ticket != null && ticket.isNotEmpty) {
+      try {
+        await widget.calendarService.completeConnect(ticket);
+      } catch (_) {
+        connectFailed = true;
+      }
+    }
     final calendar = await widget.calendarService.load();
     if (!mounted) return;
-    final flag = Uri.base.queryParameters["calendar"];
     setState(() {
       _sessions = sessions;
       _linked = linked.ids;
       _calendar = calendar;
       _ready = true;
-      if (flag == "connected") {
+      if (flag == "connected" || (flag == "pending" && calendar.connected)) {
         _calendarNotice = _l10n.calendarConnected;
         _calendarError = null;
-      } else if (flag == "error") {
+      } else if (flag == "error" || connectFailed) {
         _calendarError = _l10n.calendarConnectFailed;
       } else if (calendar.failed) {
         _calendarError = _l10n.calendarLoadFailed;
@@ -405,6 +414,10 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                 _calendarError!,
                 style: const TextStyle(color: ElpisColors.clay, height: 1.4),
               ),
+              TextButton(
+                onPressed: _calendarBusy ? null : _restore,
+                child: Text(l10n.retry),
+              ),
             ],
             if (_calendar.connected) ...[
               const SizedBox(height: 8),
@@ -416,7 +429,9 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                 ),
               ),
               const SizedBox(height: 6),
-              if (_calendar.events.isEmpty)
+              if (_calendar.failed)
+                const SizedBox.shrink()
+              else if (_calendar.events.isEmpty)
                 Text(l10n.calendarEmpty, style: const TextStyle(height: 1.4))
               else
                 ..._calendar.events.map((event) {

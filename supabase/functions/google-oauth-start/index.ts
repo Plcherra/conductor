@@ -18,10 +18,13 @@ Deno.serve(async (req) => {
     }
 
     const state = randomState();
+    const nonce = randomState();
     const admin = adminClient();
     const { error } = await admin.from("google_oauth_states").insert({
       state_hash: await sha256Hex(state),
       user_id: user.id,
+      user_id_hash: await sha256Hex(user.id),
+      nonce_hash: await sha256Hex(nonce),
       scopes: DEFAULT_GOOGLE_SCOPES,
       expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
     });
@@ -29,6 +32,7 @@ Deno.serve(async (req) => {
 
     return jsonResponse(req, {
       url: googleConsentUrl({ clientId, state, scopes: DEFAULT_GOOGLE_SCOPES }),
+      nonce,
     });
   } catch (error) {
     if (error instanceof AuthError) {
