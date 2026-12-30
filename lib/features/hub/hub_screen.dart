@@ -10,6 +10,7 @@ import "../../features/guide/guide_nav.dart";
 import "../../features/guide/legal_disclaimer.dart";
 import "../../features/guide/phone_helper_screen.dart";
 import "../../features/guide/task_guide_screen.dart";
+import "../../features/letter/letter_scan_screen.dart";
 import "../../features/tasks/state_dmvs.dart";
 import "../../l10n/strings.dart";
 import "../../models/user_profile.dart";
@@ -131,6 +132,12 @@ class HubScreen extends ConsumerWidget {
                       );
                     },
                     child: Text(l10n.officialAccounts),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () => openLetterScan(context, inShell: inShell),
+                    icon: const Icon(Icons.document_scanner_outlined),
+                    label: Text(l10n.letterTitle),
                   ),
                   const SizedBox(height: 22),
                   Text(

@@ -98,6 +98,8 @@ Functions:
 - `calendar-events` — returns the next 14 days of events and refreshes the access token when needed. A fetch error keeps `connected: true` so the app can still offer Disconnect.
 - `gmail-messages` — lists or searches recent Gmail messages, or returns one message body, using the same encrypted tokens as Calendar. Requires `gmail.readonly`. A fetch error keeps `connected: true` so the app can still offer Disconnect.
 - `google-disconnect` — revokes the Google token and deletes the stored connection.
+- `explain-letter` — requires a user JWT. Reads a private `letter-scans` upload that belongs to the caller, sends the image as a base64 data URL or the PDF through the xAI Files API, and returns a structured explanation in the user's language. It never creates a public Storage URL.
+- `cleanup-letter-scans` — deletes letter uploads older than 7 days through the Storage API. `verify_jwt` is false. Call it with `LETTER_SCAN_CRON_SECRET` or the service role key.
 
 ### Google Calendar and Gmail OAuth threat model
 
@@ -128,6 +130,7 @@ Set these as Edge Function secrets. Never commit the values.
 | `GOOGLE_CLIENT_SECRET` | yes | Already set on the project |
 | `GOOGLE_TOKEN_ENC_KEY` | yes | 32-byte key, base64. Generate with `openssl rand -base64 32` |
 | `APP_REDIRECT_URL` | no | Defaults to `https://helloelpis.com/app/` |
+| `LETTER_SCAN_CRON_SECRET` | yes, for cleanup | Shared secret for `cleanup-letter-scans`. Generate with `openssl rand -base64 32` |
 
 Supabase injects `SUPABASE_URL` and the project API keys. Local serve can read `supabase/functions/.env` (gitignored). See `supabase/functions/.env.example`.
 
@@ -138,6 +141,7 @@ Do these only after this change is merged. They are not run by CI.
 ```bash
 # 1. Apply the new migrations
 #    20261230190000_google_oauth_return_to.sql   (from the store-readiness PR)
+#    20261230200000_letter_scans.sql
 #    20261230210000_gmail_and_fixed_chat_rate.sql
 #    20261230220000_task_plans.sql
 supabase db push --project-ref pkowdlmebkayaapdcrnn
@@ -145,7 +149,8 @@ supabase db push --project-ref pkowdlmebkayaapdcrnn
 # 2. Set secrets (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET should already exist)
 supabase secrets set --project-ref pkowdlmebkayaapdcrnn \
   XAI_API_KEY=... \
-  GOOGLE_TOKEN_ENC_KEY=...
+  GOOGLE_TOKEN_ENC_KEY=... \
+  LETTER_SCAN_CRON_SECRET=...
 # optional:
 # supabase secrets set --project-ref pkowdlmebkayaapdcrnn XAI_MODEL=grok-4.7
 
@@ -160,6 +165,8 @@ supabase functions deploy calendar-events --project-ref pkowdlmebkayaapdcrnn
 supabase functions deploy gmail-messages --project-ref pkowdlmebkayaapdcrnn
 supabase functions deploy google-disconnect --project-ref pkowdlmebkayaapdcrnn
 supabase functions deploy delete-account --project-ref pkowdlmebkayaapdcrnn
+supabase functions deploy explain-letter --project-ref pkowdlmebkayaapdcrnn
+supabase functions deploy cleanup-letter-scans --project-ref pkowdlmebkayaapdcrnn --no-verify-jwt
 ```
 
 Keep `https://helloelpis.com/app/` in the Auth redirect list. Also add `com.helloelpis.app://login-callback/` for the iOS and Android apps. The Google OAuth client must keep `https://pkowdlmebkayaapdcrnn.supabase.co/functions/v1/google-oauth-callback` as an authorized redirect URI.
@@ -172,6 +179,8 @@ Pedro also needs these Google Cloud console changes before Gmail works for test 
 2. On the OAuth consent screen, add the scope `https://www.googleapis.com/auth/gmail.readonly`.
 3. Keep the app in Testing and add each tester's Google account (limit 100).
 4. Existing Elpis users who already connected Calendar must tap **Allow Gmail access** so Google can grant the new scope.
+
+The letter-scan migration creates the private `letter-scans` bucket, per-user Storage policies, `letter_scans`, and `reserve_letter_scan_rate`. After deploy, schedule `cleanup-letter-scans` once a day. Enable `pg_cron` if the migration asks for it. The cleanup request must send `x-cron-secret: $LETTER_SCAN_CRON_SECRET`.
 
 ## Project layout
 
@@ -249,6 +258,6 @@ The microphone button in chat uses on-device or browser speech recognition in Po
 flutter analyze
 flutter test
 cd backend && npm ci && npm test
-deno test --allow-env supabase/functions/_shared/helpers_test.ts
-deno check supabase/functions/chat/index.ts supabase/functions/gmail-messages/index.ts supabase/functions/google-oauth-start/index.ts
+deno test --allow-env supabase/functions/_shared/helpers_test.ts supabase/functions/_shared/letter_test.ts
+deno check supabase/functions/chat/index.ts supabase/functions/task-plan/index.ts supabase/functions/phone-script/index.ts supabase/functions/gmail-messages/index.ts supabase/functions/google-oauth-start/index.ts supabase/functions/explain-letter/index.ts supabase/functions/cleanup-letter-scans/index.ts
 ```

@@ -23,6 +23,8 @@ dependencies:
     sdk: flutter
   intl: any
   flutter_tts: ^4.2.5
+  image_picker: ^1.2.4
+  file_picker: ^13.6.3
 
 dev_dependencies:
   flutter_test:

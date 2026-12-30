@@ -10,6 +10,7 @@ import "../../features/guide/guide_nav.dart";
 import "../../features/guide/legal_disclaimer.dart";
 import "../../features/guide/phone_helper_screen.dart";
 import "../../features/guide/task_guide_screen.dart";
+import "../../features/letter/letter_scan_screen.dart";
 import "../../features/tasks/state_dmvs.dart";
 import "../../l10n/strings.dart";
 import "../../plugins/plugin_catalog.dart";
@@ -252,15 +253,35 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                           : 16,
                                       16,
                                     ),
-                                    child: Composer(
-                                      controller: _composer,
-                                      copy: copy,
-                                      enabled: !state.isSending,
-                                      listening: _listening,
-                                      onSend: _send,
-                                      onVoice: (state.isSending && !_listening)
-                                          ? () {}
-                                          : _toggleVoice,
+                                    child: Row(
+                                      children: [
+                                        IconButton(
+                                          tooltip: l10nFor(language).letterTitle,
+                                          onPressed: state.isSending
+                                              ? null
+                                              : () => openLetterScan(
+                                                    context,
+                                                    inShell: widget.inShell,
+                                                  ),
+                                          icon: Icon(
+                                            Icons.document_scanner_outlined,
+                                            color: ElpisColors.muted,
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Composer(
+                                            controller: _composer,
+                                            copy: copy,
+                                            enabled: !state.isSending,
+                                            listening: _listening,
+                                            onSend: _send,
+                                            onVoice: (state.isSending &&
+                                                    !_listening)
+                                                ? () {}
+                                                : _toggleVoice,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],
@@ -541,7 +562,13 @@ class _ConversationBody extends ConsumerWidget {
           ),
           SizedBox(height: narrow ? 12 : 28),
           LegalDisclaimer(language: language, compact: true),
-          SizedBox(height: narrow ? 12 : 28),
+          SizedBox(height: narrow ? 12 : 20),
+          OutlinedButton.icon(
+            onPressed: () => openLetterScan(context, inShell: true),
+            icon: const Icon(Icons.document_scanner_outlined),
+            label: Text(l10nFor(language).letterTitle),
+          ),
+          SizedBox(height: narrow ? 12 : 20),
           Text(
             copy.tryExample,
             textAlign: TextAlign.center,

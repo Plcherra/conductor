@@ -1323,4 +1323,88 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get deleteAccountBusy => 'Eliminando la cuenta...';
+
+  @override
+  String get letterTitle => 'Leer una carta';
+
+  @override
+  String get letterBody =>
+      'Fotografía o sube una carta en inglés, una factura, un formulario escolar, una fecha en la corte, un aviso de MassHealth o de USCIS. Elpis lo explica en tu idioma.';
+
+  @override
+  String get letterTakePhoto => 'Tomar una foto';
+
+  @override
+  String get letterChoosePhoto => 'Elegir una foto';
+
+  @override
+  String get letterUploadPdf => 'Subir un PDF';
+
+  @override
+  String get letterWorking => 'Elpis está leyendo la carta';
+
+  @override
+  String get letterWhatItIs => 'Qué es';
+
+  @override
+  String get letterWhoSent => 'Quién la envió';
+
+  @override
+  String get letterWhatItAsks => 'Qué pide';
+
+  @override
+  String get letterDeadlines => 'Fechas límite';
+
+  @override
+  String get letterAmounts => 'Montos';
+
+  @override
+  String get letterNextSteps => 'Siguientes pasos';
+
+  @override
+  String get letterCaution =>
+      'Esto no es asesoría legal. Verifica cada fecha límite en la carta original.';
+
+  @override
+  String get letterAskWhatToDo => '¿Qué hago primero?';
+
+  @override
+  String get letterAskDeadline => 'Explica la fecha límite';
+
+  @override
+  String get letterScanAnother => 'Leer otra carta';
+
+  @override
+  String get letterNeedSignIn =>
+      'Entra a tu cuenta para que Elpis lea una carta.';
+
+  @override
+  String get letterFailed =>
+      'Elpis no pudo leer esa carta. Prueba con una foto o un PDF más claro.';
+
+  @override
+  String get letterTooLarge =>
+      'Ese archivo es demasiado grande. Usa una foto o un PDF de menos de 10 MB.';
+
+  @override
+  String get letterUnsupported => 'Usa una foto JPEG, PNG o WebP, o un PDF.';
+
+  @override
+  String get letterRateLimited =>
+      'Hubo demasiadas cartas en esta hora. Espera e inténtalo de nuevo.';
+
+  @override
+  String get letterUnavailable =>
+      'La lectura de cartas no está disponible ahora. Inténtalo más tarde.';
+
+  @override
+  String get letterNoDeadlines =>
+      'No se encontró una fecha límite en esta carta.';
+
+  @override
+  String get letterNoAmounts => 'No se encontró un monto en esta carta.';
+
+  @override
+  String get letterFollowUpLead =>
+      'Fotografié una carta. Elpis la explicó así:';
 }
