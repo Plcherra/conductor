@@ -340,5 +340,11 @@
   "calendarUpcoming": "Próximos 14 dias",
   "chatRateLimited": "Houve mensagens demais nesta hora. Espere e tente de novo.",
   "chatTooLong": "Essa mensagem é longa demais. Encurte e tente de novo.",
-  "chatUnavailable": "O chat não está disponível agora. Tente mais tarde."
+  "chatUnavailable": "O chat não está disponível agora. Tente mais tarde.",
+  "appearance": "Aparência",
+  "appearanceHelp": "Escolha claro, escuro, Elpis, ou siga o ajuste do sistema.",
+  "themeSystem": "Sistema",
+  "themeLight": "Claro",
+  "themeDark": "Escuro",
+  "themeElpis": "Elpis"
 }

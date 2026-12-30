@@ -1185,4 +1185,23 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get chatUnavailable =>
       'O chat não está disponível agora. Tente mais tarde.';
+
+  @override
+  String get appearance => 'Aparência';
+
+  @override
+  String get appearanceHelp =>
+      'Escolha claro, escuro, Elpis, ou siga o ajuste do sistema.';
+
+  @override
+  String get themeSystem => 'Sistema';
+
+  @override
+  String get themeLight => 'Claro';
+
+  @override
+  String get themeDark => 'Escuro';
+
+  @override
+  String get themeElpis => 'Elpis';
 }

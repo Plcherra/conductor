@@ -23,18 +23,11 @@ class Composer extends StatelessWidget {
   Widget build(BuildContext context) {
     final narrow = MediaQuery.sizeOf(context).width < 380;
     return Container(
-      padding: EdgeInsets.fromLTRB(narrow ? 6 : 12, 10, narrow ? 8 : 12, 12),
+      padding: EdgeInsets.fromLTRB(narrow ? 4 : 8, 6, narrow ? 6 : 8, 6),
       decoration: BoxDecoration(
         color: ElpisColors.paper,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: ElpisColors.line),
-        boxShadow: [
-          BoxShadow(
-            color: ElpisColors.deep.withValues(alpha: 0.06),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
       ),
       child: Row(
         children: [
@@ -44,10 +37,7 @@ class Composer extends StatelessWidget {
             visualDensity: narrow
                 ? VisualDensity.compact
                 : VisualDensity.standard,
-            icon: const Icon(
-              Icons.mic_none_rounded,
-              color: ElpisColors.sage,
-            ),
+            icon: Icon(Icons.mic_none_rounded, color: ElpisColors.muted),
           ),
           Expanded(
             child: TextField(
@@ -62,8 +52,11 @@ class Composer extends StatelessWidget {
                 hintText: copy.composerHint,
                 hintMaxLines: 1,
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
                 counterText: "",
-                hintStyle: const TextStyle(color: ElpisColors.muted),
+                hintStyle: TextStyle(color: ElpisColors.muted),
               ),
             ),
           ),
@@ -72,9 +65,10 @@ class Composer extends StatelessWidget {
             onPressed: enabled ? onSend : null,
             style: FilledButton.styleFrom(
               backgroundColor: ElpisColors.sage,
-              foregroundColor: Colors.white,
+              foregroundColor: ElpisColors.ivory,
               shape: const CircleBorder(),
-              padding: const EdgeInsets.all(14),
+              minimumSize: const Size(44, 44),
+              padding: const EdgeInsets.all(12),
             ),
             child: const Icon(Icons.arrow_upward_rounded, size: 20),
           ),

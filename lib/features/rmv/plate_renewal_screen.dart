@@ -72,7 +72,7 @@ class _PlateRenewalScreenState extends State<PlateRenewalScreen> {
           const SizedBox(height: 8),
           Text(
             l10n.platePrivacy,
-            style: const TextStyle(color: ElpisColors.muted, height: 1.4),
+            style: TextStyle(color: ElpisColors.muted, height: 1.4),
           ),
           const SizedBox(height: 16),
           if (_ready) ...[

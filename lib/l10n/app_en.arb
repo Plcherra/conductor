@@ -445,5 +445,11 @@
   "calendarUpcoming": "Next 14 days",
   "chatRateLimited": "There were too many messages this hour. Wait and try again.",
   "chatTooLong": "That message is too long. Shorten it and try again.",
-  "chatUnavailable": "Chat is not available right now. Try again later."
+  "chatUnavailable": "Chat is not available right now. Try again later.",
+  "appearance": "Appearance",
+  "appearanceHelp": "Choose light, dark, Elpis, or follow the system setting.",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeElpis": "Elpis"
 }

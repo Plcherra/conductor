@@ -100,7 +100,7 @@ class _CallScreenState extends State<CallScreen> {
       children: [
         Text(
           copy.callIntro,
-          style: const TextStyle(height: 1.45, fontSize: 16),
+          style: TextStyle(height: 1.45, fontSize: 16),
         ),
         const SizedBox(height: 18),
         Container(
@@ -113,15 +113,15 @@ class _CallScreenState extends State<CallScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 "RMV Contact Center",
                 style: TextStyle(color: ElpisColors.muted),
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 RmvDirectory.contactCenterDisplay,
                 style: TextStyle(
-                  fontFamily: "Fraunces",
+                  fontFamily: "Inter",
                   fontSize: 32,
                   color: ElpisColors.deep,
                 ),

@@ -7,58 +7,137 @@
 
     The path provided below has to start and end with a slash "/" in order for
     it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-    Production builds use `--base-href /app/` so the Flutter app is served
-    under /app and the marketing site can stay at /.
   -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Bilingual AI assistant for Portuguese and Spanish speakers in the US.">
-
-  <!--
-    Uncomment the tag below to lay the app out underneath the parts of the
-    screen that the device obstructs, such as a display cutout, the rounded
-    corners of the screen, or a home indicator.
-
-    Without it, the browser keeps the app clear of them, and `SafeArea` and
-    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
-    screen, and it is up to the app to keep its own content out of the way,
-    which is what `SafeArea` is for.
-  -->
-  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
+  <meta name="description" content="AI assistant for Portuguese, Spanish, and English speakers in the US.">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Elpis">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 
   <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
   <link rel="icon" type="image/png" href="favicon.png"/>
 
   <title>Elpis</title>
   <style>
-    html, body { background: #F6F1E8; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #FFFFFF;
+    }
+    #elpis-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFFFFF;
+      transition: background-color 300ms ease;
+    }
+    #elpis-splash svg {
+      width: 112px;
+      height: 112px;
+    }
+    #elpis-top, #elpis-bottom {
+      transition: fill 300ms ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #elpis-splash,
+      #elpis-top,
+      #elpis-bottom {
+        transition: none;
+      }
+    }
   </style>
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <div id="elpis-splash" aria-hidden="true">
+    <svg viewBox="0 0 1024 1024" width="112" height="112">
+      <path id="elpis-top" fill="#125E50" d="M4.016,576 A512,512 0 1,1 1019.984,576 Z"/>
+      <path id="elpis-bottom" fill="#111111" d="M16.258,640 L1007.742,640 A512,512 0 0,1 16.258,640 Z"/>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      // Keep this in sync with splashAnimationMode in lib/core/splash_colors.dart.
+      // "together" is the default. Switch to "stepwise" to preview the 4-color version.
+      var MODE = "together";
+      var colors = MODE === "together"
+        ? ["#FFFFFF", "#111111", "#125E50"]
+        : ["#FFFFFF", "#111111", "#125E50", "#CFE0DA"];
+      var state = { bottom: "#111111", top: "#125E50", background: "#FFFFFF" };
+      var order = ["bottom", "top", "background"];
+      var index = 0;
+      var fadeMs = MODE === "together" ? 300 : 400;
+      var holdMs = MODE === "together" ? 700 : 160;
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var splash = document.getElementById("elpis-splash");
+      var top = document.getElementById("elpis-top");
+      var bottom = document.getElementById("elpis-bottom");
+      splash.style.transitionDuration = fadeMs + "ms";
+      top.style.transitionDuration = fadeMs + "ms";
+      bottom.style.transitionDuration = fadeMs + "ms";
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+      function apply() {
+        splash.style.background = state.background;
+        top.setAttribute("fill", state.top);
+        bottom.setAttribute("fill", state.bottom);
+      }
+
+      function pick(part) {
+        var others = order.filter(function (item) { return item !== part; })
+          .map(function (item) { return state[item]; });
+        var allowed = colors.filter(function (color) {
+          return others.indexOf(color) < 0;
+        });
+        var changing = allowed.filter(function (color) {
+          return color !== state[part];
+        });
+        var pool = changing.length ? changing : allowed;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function rotate() {
+        var nextBackground = state.top;
+        var nextTop = state.bottom;
+        var nextBottom = state.background;
+        state.background = nextBackground;
+        state.top = nextTop;
+        state.bottom = nextBottom;
+      }
+
+      function step() {
+        if (reduce || !document.getElementById("elpis-splash")) return;
+        if (MODE === "together") {
+          rotate();
+        } else {
+          var part = order[index % 3];
+          state[part] = pick(part);
+          index += 1;
+        }
+        apply();
+        window.setTimeout(step, fadeMs + holdMs);
+      }
+
+      apply();
+      if (!reduce) window.setTimeout(step, holdMs);
+
+      window.addEventListener("flutter-first-frame", function () {
+        var node = document.getElementById("elpis-splash");
+        if (node) node.remove();
+      });
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

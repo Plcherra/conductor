@@ -108,14 +108,18 @@ function layout({ lang, page, title, description, body }) {
     <meta property="og:description" content="${escapeHtml(description)}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="${canonical}">
-    <meta name="theme-color" content="#16352F">
-    <link rel="icon" href="/mark.svg" type="image/svg+xml">
-    <link rel="preload" href="/fonts/Fraunces-Regular.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="preload" href="/fonts/Outfit-Variable.ttf" as="font" type="font/ttf" crossorigin>
+    <meta name="theme-color" content="#125E50">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preload" href="/fonts/Inter-Regular.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="/fonts/Inter-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="stylesheet" href="/site.css">
     <style>
-      @font-face { font-family: Fraunces; src: url("/fonts/Fraunces-Regular.ttf") format("truetype"); font-display: swap; }
-      @font-face { font-family: Outfit; src: url("/fonts/Outfit-Variable.ttf") format("truetype"); font-display: swap; }
+      @font-face { font-family: Inter; src: url("/fonts/Inter-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+      @font-face { font-family: Inter; src: url("/fonts/Inter-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+      @font-face { font-family: Inter; src: url("/fonts/Inter-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+      @font-face { font-family: Inter; src: url("/fonts/Inter-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
     </style>
     <script src="/site.js" defer></script>
   </head>
@@ -124,8 +128,7 @@ function layout({ lang, page, title, description, body }) {
     <header class="site-header">
       <div class="wrap header-inner">
         <a class="brand" href="${pagePath(lang, "home")}">
-          <img src="/mark.svg" width="36" height="36" alt="">
-          ${t.brand}
+          <img src="/lockup.svg" width="92" height="36" alt="${t.brand}">
         </a>
         <nav class="nav" aria-label="${t.navHome}">
           ${nav}
@@ -187,12 +190,7 @@ function homeBody(lang) {
         </div>
       </div>
       <aside class="hero-card">
-        <svg class="bridge" viewBox="0 0 320 140" role="img" aria-label="${escapeHtml(t.kicker)}">
-          <rect width="320" height="140" rx="20" fill="#16352F"/>
-          <path d="M28 92c52-62 212-62 264 0" fill="none" stroke="#F6F1E8" stroke-width="8" stroke-linecap="round"/>
-          <path d="M70 92v24M160 70v46M250 92v24" stroke="#7BA89A" stroke-width="7" stroke-linecap="round"/>
-          <circle cx="160" cy="42" r="10" fill="#C46B4A"/>
-        </svg>
+        <img class="hero-mark" src="/mark.svg" width="96" height="96" alt="">
         <p>${t.heroNote}</p>
       </aside>
     </section>
@@ -305,18 +303,26 @@ function writeMetaFiles() {
 }
 
 mkdirSync(outRoot, { recursive: true });
-for (const name of ["site.css", "site.js", "mark.svg"]) {
+for (const name of [
+  "site.css",
+  "site.js",
+  "mark.svg",
+  "lockup.svg",
+  "favicon.svg",
+  "favicon.png",
+  "apple-touch-icon.png",
+]) {
   copyFileSync(join(siteRoot, "assets", name), join(outRoot, name));
 }
 mkdirSync(join(outRoot, "fonts"), { recursive: true });
-copyFileSync(
-  join(repoRoot, "assets/fonts/Fraunces-Regular.ttf"),
-  join(outRoot, "fonts/Fraunces-Regular.ttf"),
-);
-copyFileSync(
-  join(repoRoot, "assets/fonts/Outfit-Variable.ttf"),
-  join(outRoot, "fonts/Outfit-Variable.ttf"),
-);
+for (const name of [
+  "Inter-Regular.ttf",
+  "Inter-Medium.ttf",
+  "Inter-SemiBold.ttf",
+  "Inter-Bold.ttf",
+]) {
+  copyFileSync(join(repoRoot, "assets/fonts", name), join(outRoot, "fonts", name));
+}
 
 for (const lang of languages) {
   for (const page of pages) writePage(lang, page);

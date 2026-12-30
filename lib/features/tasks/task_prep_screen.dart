@@ -85,7 +85,7 @@ class _TaskPrepScreenState extends State<TaskPrepScreen> {
       backgroundColor: ElpisColors.ivory,
       appBar: AppBar(title: Text(widget.title)),
       body: !_ready
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(color: ElpisColors.sage),
             )
           : _showPacket
@@ -98,12 +98,12 @@ class _TaskPrepScreenState extends State<TaskPrepScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
       children: [
-        Text(widget.intro, style: const TextStyle(height: 1.45, fontSize: 16)),
+        Text(widget.intro, style: TextStyle(height: 1.45, fontSize: 16)),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: const Color(0xFFF3EBE0),
+            color: ElpisColors.paper,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Text(copy.privacyNote, style: const TextStyle(height: 1.4)),
@@ -159,8 +159,8 @@ class _TaskPrepScreenState extends State<TaskPrepScreen> {
       children: [
         Text(
           copy.packetTitle,
-          style: const TextStyle(
-            fontFamily: "Fraunces",
+          style: TextStyle(
+            fontFamily: "Inter",
             fontSize: 28,
             color: ElpisColors.deep,
           ),
@@ -174,7 +174,7 @@ class _TaskPrepScreenState extends State<TaskPrepScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   "•  ",
                   style: TextStyle(
                     color: ElpisColors.clay,

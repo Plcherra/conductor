@@ -100,7 +100,7 @@ class _FormPrepScreenState extends State<FormPrepScreen> {
         ),
       ),
       body: !_ready
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(color: ElpisColors.sage),
             )
           : _showPacket
@@ -115,13 +115,13 @@ class _FormPrepScreenState extends State<FormPrepScreen> {
       children: [
         Text(
           copy.formIntro,
-          style: const TextStyle(height: 1.45, fontSize: 16),
+          style: TextStyle(height: 1.45, fontSize: 16),
         ),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: const Color(0xFFF3EBE0),
+            color: ElpisColors.paper,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Text(copy.privacyNote, style: const TextStyle(height: 1.4)),
@@ -247,8 +247,8 @@ class _FormPrepScreenState extends State<FormPrepScreen> {
       children: [
         Text(
           copy.packetTitle,
-          style: const TextStyle(
-            fontFamily: "Fraunces",
+          style: TextStyle(
+            fontFamily: "Inter",
             fontSize: 28,
             color: ElpisColors.deep,
           ),
@@ -262,7 +262,7 @@ class _FormPrepScreenState extends State<FormPrepScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   "•  ",
                   style: TextStyle(
                     color: ElpisColors.clay,

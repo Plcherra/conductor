@@ -240,7 +240,7 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
       backgroundColor: ElpisColors.ivory,
       appBar: AppBar(title: Text(widget.service.title)),
       body: !_ready
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(color: ElpisColors.sage),
             )
           : ListView(
@@ -325,7 +325,7 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
                   const SizedBox(height: 16),
                   Text(
                     l10n.signedInRecorded,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: ElpisColors.muted,
                       height: 1.4,
                     ),
@@ -344,7 +344,7 @@ class _ServiceSessionScreenState extends State<ServiceSessionScreen>
         children: [
           Text(
             "$number.",
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w700,
               color: ElpisColors.sage,
             ),

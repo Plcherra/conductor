@@ -101,8 +101,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           children: [
             Text(
               l10n.appName,
-              style: const TextStyle(
-                fontFamily: "Fraunces",
+              style: TextStyle(
+                fontFamily: "Inter",
                 fontSize: 34,
                 color: ElpisColors.deep,
               ),
@@ -220,7 +220,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             const SizedBox(height: 8),
             Text(
               l10n.authPrivacy,
-              style: const TextStyle(color: ElpisColors.muted, height: 1.4),
+              style: TextStyle(color: ElpisColors.muted, height: 1.4),
             ),
             const SizedBox(height: 8),
             LegalLinks(
@@ -260,17 +260,17 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   Widget _modeButton(String label, bool selected, VoidCallback onTap) {
     return Material(
       color: selected ? ElpisColors.sage : ElpisColors.paper,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
           child: Text(
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: selected ? Colors.white : ElpisColors.ink,
+              color: selected ? ElpisColors.onAccent : ElpisColors.ink,
               fontWeight: FontWeight.w700,
             ),
           ),

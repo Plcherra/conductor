@@ -3,9 +3,9 @@
     "short_name": "Elpis",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#F6F1E8",
-    "theme_color": "#2F6F62",
-    "description": "Bilingual AI assistant for Portuguese and Spanish speakers in the US.",
+    "background_color": "#FFFFFF",
+    "theme_color": "#125E50",
+    "description": "AI assistant for Portuguese, Spanish, and English speakers in the US.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
