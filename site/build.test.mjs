@@ -42,11 +42,17 @@ test("builds every marketing page in English, Portuguese, and Spanish", () => {
   assert.match(privacy, /Lightning/);
   const home = readFileSync(join(out, "index.html"), "utf8");
   assert.match(home, /Hello Elpis/);
+  assert.match(home, /calm guide to life in the United States/);
+  assert.doesNotMatch(home, /immigrant/i);
   assert.match(home, /rel="canonical" href="https:\/\/helloelpis.com\/"/);
   const ptHome = readFileSync(join(out, "pt/index.html"), "utf8");
   assert.match(ptHome, /Olá, Elpis/);
+  assert.match(ptHome, /guia calmo para a vida nos Estados Unidos/);
+  assert.doesNotMatch(ptHome, /imigrante/i);
   const esHome = readFileSync(join(out, "es/index.html"), "utf8");
   assert.match(esHome, /Hola, Elpis/);
+  assert.match(esHome, /guía serena para la vida en Estados Unidos/);
+  assert.doesNotMatch(esHome, /inmigrante/i);
   assert.match(privacy, /Limited Use/);
   assert.match(privacy, /Supabase Auth/);
   assert.match(privacy, /under 13/);

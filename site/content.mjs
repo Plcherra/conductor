@@ -17,7 +17,7 @@ export const copy = {
     kicker: "Hello Elpis",
     heroTitle: "Your bridge for paperwork and English phone calls.",
     heroLead:
-      "Hello Elpis is a calm guide for Portuguese- and Spanish-speaking immigrants in the United States, with English now included. It prepares the steps for RMV and DMV visits, MyChart, MassHealth, USCIS, clinics, and forms. You still do the logins and payments yourself.",
+      "Hello Elpis is your calm guide to life in the United States. It helps Portuguese, Spanish, and English speakers with US paperwork, appointments, and calls, in your language. It prepares the steps for RMV and DMV visits, MyChart, MassHealth, USCIS, clinics, and forms. You still do the logins and payments yourself.",
     heroNote:
       "Elpis is Greek for hope. Hello Elpis is the greeting: a bridge between the language you think in and the office you have to deal with.",
     whatTitle: "What Elpis does",
@@ -123,7 +123,7 @@ export const copy = {
     kicker: "Olá, Elpis",
     heroTitle: "Sua ponte para a papelada e as ligações em inglês.",
     heroLead:
-      "Olá, Elpis. Este é um guia calmo para imigrantes que falam português ou espanhol nos Estados Unidos, e agora também em inglês. Ele prepara os passos do RMV e do DMV, do MyChart, do MassHealth, do USCIS, de clínicas e de formulários. Você continua fazendo o login e o pagamento.",
+      "Olá, Elpis. Este é o seu guia calmo para a vida nos Estados Unidos. Ele ajuda quem fala português, espanhol ou inglês com papelada, horários e ligações, no seu idioma. Ele prepara os passos do RMV e do DMV, do MyChart, do MassHealth, do USCIS, de clínicas e de formulários. Você continua fazendo o login e o pagamento.",
     heroNote:
       "Elpis, em grego, quer dizer esperança. Olá, Elpis é o cumprimento: uma ponte entre o idioma em que você pensa e o órgão com o qual você precisa falar.",
     whatTitle: "O que o Elpis faz",
@@ -229,7 +229,7 @@ export const copy = {
     kicker: "Hola, Elpis",
     heroTitle: "Tu puente para los trámites y las llamadas en inglés.",
     heroLead:
-      "Hola, Elpis. Esta es una guía serena para inmigrantes que hablan portugués o español en Estados Unidos, y ahora también en inglés. Prepara los pasos del RMV y del DMV, MyChart, MassHealth, USCIS, clínicas y formularios. Tú sigues haciendo el inicio de sesión y el pago.",
+      "Hola, Elpis. Esta es tu guía serena para la vida en Estados Unidos. Ayuda a quienes hablan portugués, español o inglés con trámites, citas y llamadas, en tu idioma. Prepara los pasos del RMV y del DMV, MyChart, MassHealth, USCIS, clínicas y formularios. Tú sigues haciendo el inicio de sesión y el pago.",
     heroNote:
       "Elpis, en griego, significa esperanza. Hola, Elpis es el saludo: un puente entre el idioma en el que piensas y la oficina con la que tienes que tratar.",
     whatTitle: "Qué hace Elpis",

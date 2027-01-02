@@ -28,6 +28,8 @@ import {
   validateChatInput,
 } from "./language.ts";
 import {
+  buildPhoneScriptPrompt,
+  buildTaskPlanPrompt,
   detectTaskTopic,
   extractJsonObject,
   parsePhoneScript,
@@ -162,6 +164,8 @@ Deno.test("system prompt stays in the user language and forbids secrets", () => 
   assertEquals(prompt.includes("Never ask for passwords"), true);
   assertEquals(prompt.includes("not legal advice"), true);
   assertEquals(prompt.includes("accredited representative"), true);
+  assertEquals(prompt.includes("Never call the user an immigrant"), true);
+  assertEquals(prompt.toLowerCase().includes("immigrants"), false);
   assertEquals(prompt.includes("Ana"), true);
   assertEquals(prompt.includes("RMV"), true);
   const withMail = buildSystemPrompt({
@@ -194,6 +198,26 @@ Deno.test("task plan parser keeps official https links and drops others", () => 
   assertEquals(plan.officialLinks[0]?.url, "https://www.mass.gov/myrmv");
   assertEquals(sanitizeHttpsUrl("https://www.uscis.gov"), "https://www.uscis.gov/");
   assertEquals(detectTaskTopic("Quero ver o status no USCIS."), "immigration");
+});
+
+Deno.test("task and phone prompts never label the user as an immigrant", () => {
+  const plan = buildTaskPlanPrompt({
+    language: "pt",
+    goal: "Quero ver o status no USCIS.",
+    displayName: "Ana",
+    stateCode: "MA",
+  });
+  const phone = buildPhoneScriptPrompt({
+    language: "es",
+    description: "Call MassHealth",
+    displayName: "Ana",
+    stateCode: "MA",
+  });
+  for (const prompt of [plan, phone]) {
+    assertEquals(prompt.includes("Never call the user an immigrant"), true);
+    assertEquals(prompt.toLowerCase().includes("immigrants"), false);
+  }
+  assertEquals(plan.includes("immigration lawyer"), true);
 });
 
 Deno.test("phone script parser requires an English opening", () => {

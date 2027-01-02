@@ -59,6 +59,8 @@ Deno.test("letter prompt stays in the user language and asks for JSON", () => {
   assertEquals(prompt.includes("whatItIs"), true);
   assertEquals(prompt.includes("Ana"), true);
   assertEquals(prompt.includes("not legal advice"), true);
+  assertEquals(prompt.includes("Never call the user an immigrant"), true);
+  assertEquals(prompt.toLowerCase().includes("immigrants"), false);
 });
 
 Deno.test("cleanup secrets match only when both values are present and equal", () => {
