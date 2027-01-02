@@ -31,16 +31,17 @@ The repository does not upload to App Store Connect. Do these steps after this c
    - Bundle ID: `com.helloelpis.app`
    - SKU: `elpis-ios`
    - User Access: Full Access
-4. Copy the **Team ID** from the Apple Developer membership page. It is a 10-character value such as `AB12CD34EF`.
+4. Team ID is `7N42NS8B9B`. Confirm it on the Apple Developer membership page if needed.
 
 ## Universal Links (optional for the first TestFlight, required later)
 
 Custom-scheme redirects work for TestFlight without this. Universal Links need the Team ID on the live site.
 
-1. Edit `site/well-known/apple-app-site-association` and replace `TEAMID` with the real Team ID. Keep `com.helloelpis.app`.
-2. Deploy the marketing site so this URL returns JSON with **no redirect**:
+1. `site/well-known/apple-app-site-association` already uses `7N42NS8B9B.com.helloelpis.app`. The Vercel build copies that file to `public/.well-known/apple-app-site-association`.
+2. Deploy the marketing site so this URL returns JSON with **Content-Type `application/json`** and **no redirect**:
    - `https://helloelpis.com/.well-known/apple-app-site-association`
-3. In Xcode, confirm Runner → Signing & Capabilities → Associated Domains lists:
+   - `vercel.json` already sets that Content-Type header. The `/app` rewrites do not apply to this path.
+3. In Xcode, confirm Runner → Signing & Capabilities uses Team `7N42NS8B9B` (`DEVELOPMENT_TEAM` is set on Debug, Release, and Profile) and Associated Domains lists:
    - `applinks:helloelpis.com`
    - `applinks:www.helloelpis.com`
 
@@ -90,7 +91,7 @@ In Xcode:
 1. Select the **Runner** target.
 2. Open **Signing & Capabilities**.
 3. Check **Automatically manage signing**.
-4. Team: the individual Apple Developer team.
+4. Team: `7N42NS8B9B` (the individual Apple Developer team).
 5. Bundle Identifier: `com.helloelpis.app`.
 6. Confirm Associated Domains is present. If Xcode asks to enable it, accept.
 

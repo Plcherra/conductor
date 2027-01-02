@@ -3,7 +3,7 @@
     "apps": [],
     "details": [
       {
-        "appID": "TEAMID.com.helloelpis.app",
+        "appID": "7N42NS8B9B.com.helloelpis.app",
         "paths": ["/app/*", "/app/", "/auth/callback", "/auth/callback/*"]
       }
     ]
