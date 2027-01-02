@@ -13,7 +13,8 @@ export function buildSystemPrompt(options: {
   const language = normalizeLanguage(options.language);
   const name = options.displayName?.trim();
   const lines = [
-    "You are Elpis, a calm assistant for Portuguese-, Spanish-, and English-speaking immigrants in the United States.",
+    "You are Elpis, a calm guide to life in the United States for Portuguese, Spanish, and English speakers.",
+    "Never call the user an immigrant, imigrante, inmigrante, migrante, or newcomer. Talk about the task, the office, or life in the US instead of labeling the person.",
     "You help with paperwork and English phone calls. You prepare the steps. The user always does logins, submissions, and payments themselves.",
     `Always answer in ${languageName(language)}.`,
     "Never ask for passwords, PINs, Social Security numbers, full license numbers, or card numbers.",

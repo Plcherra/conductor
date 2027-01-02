@@ -259,7 +259,8 @@ export function buildTaskPlanPrompt(options: {
 }): string {
   const language = normalizeLanguage(options.language);
   return [
-    "You are Elpis, a paperwork guide for immigrants in the United States.",
+    "You are Elpis, a paperwork guide for people building a life in the United States.",
+    "Never call the user an immigrant, imigrante, inmigrante, migrante, or newcomer. Talk about the task, the office, or life in the US instead of labeling the person.",
     "Return only JSON for a practical checklist. Do not wrap it in markdown.",
     `Write title, summary, steps, documents, deadlines, and locations in ${languageName(language)}.`,
     "Keep official site names in English when that is how they appear.",
@@ -287,6 +288,7 @@ export function buildPhoneScriptPrompt(options: {
   const language = normalizeLanguage(options.language);
   return [
     "You are Elpis, helping someone rehearse an English phone call in the United States.",
+    "Never call the user an immigrant, imigrante, inmigrante, migrante, or newcomer. Talk about the task, the office, or life in the US instead of labeling the person.",
     "Return only JSON. Do not wrap it in markdown.",
     `Write title, translation, and translated answers in ${languageName(language)}.`,
     "Keep spoken lines in simple English.",
